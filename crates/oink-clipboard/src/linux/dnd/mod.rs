@@ -7,7 +7,7 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use oink_foundation::Point;
-use oink_foundation::dnd::DragAnchor;
+use oink_foundation::dnd::{DragAnchor, DragImage};
 
 use super::sys::Wakeup;
 use super::platform;
@@ -19,6 +19,7 @@ use crate::dnd::{
 use crate::ClipboardError;
 
 mod foreign;
+mod ghost;
 mod own;
 mod run;
 mod source;
@@ -57,6 +58,10 @@ enum Command {
     Cancel {
         reply: mpsc::Sender<bool>,
     },
+    UpdateTargetImage {
+        operation: DragOperation,
+        image: Arc<ghost::Prepared>,
+    },
     Stop,
 }
 
@@ -66,6 +71,9 @@ struct Shared {
     press: OnceLock<SourcePress>,
     start: OnceLock<SourceStart>,
     source_data: Mutex<Option<(DragOperation, Arc<dyn content::Provider>)>>,
+    /// Artwork for the next own drag, decoded and premultiplied on the caller
+    /// thread so the drag thread never parses PNG data.
+    target_image: Mutex<Option<Arc<ghost::Prepared>>>,
 }
 
 impl Shared {
@@ -98,6 +106,7 @@ impl LinuxDnd {
             press: OnceLock::new(),
             start: OnceLock::new(),
             source_data: Mutex::new(None),
+            target_image: Mutex::new(None),
         });
         let wake = Arc::new(Wakeup::new().map_err(platform)?);
         let (commands, command_rx) = mpsc::channel();
@@ -220,6 +229,26 @@ impl DndBackend for LinuxDnd {
 
     fn cancel(&self) -> bool {
         self.ask(|reply| Command::Cancel { reply }).unwrap_or(false)
+    }
+
+    fn set_target_image(&self, image: Option<DragImage>) {
+        let prepared = image.as_ref().and_then(ghost::prepare).map(Arc::new);
+        *self
+            .shared
+            .target_image
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = prepared;
+    }
+
+    fn update_target_image(&self, operation: DragOperation, image: DragImage) {
+        // Decode on the caller thread, before the drag thread sees the image.
+        let Some(prepared) = ghost::prepare(&image) else {
+            return;
+        };
+        self.send(Command::UpdateTargetImage {
+            operation,
+            image: Arc::new(prepared),
+        });
     }
 }
 

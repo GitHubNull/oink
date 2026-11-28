@@ -61,7 +61,13 @@ pub(super) fn aware_version(conn: &Conn, xdnd: &Xdnd, window: u64) -> Option<u32
 /// The window a drag should talk to: the deepest XdndAware ancestor of the
 /// window under the pointer, honoring XdndProxy.
 pub(super) fn find_dest(conn: &Conn, xdnd: &Xdnd, skip: &[u64]) -> Option<(u64, u32)> {
-    let mut window = conn.pointer_leaf(skip)?;
+    dest_from_leaf(conn, xdnd, conn.pointer_leaf(skip)?)
+}
+
+/// Walk up from an already resolved leaf. The drag ghost resolves its own
+/// leaf because the shared pointer walk cannot see through a mapped window.
+pub(super) fn dest_from_leaf(conn: &Conn, xdnd: &Xdnd, leaf: u64) -> Option<(u64, u32)> {
+    let mut window = leaf;
     // Walk up from the leaf to the XdndAware client window.
     let mut depth = 0;
     while depth < 32 {

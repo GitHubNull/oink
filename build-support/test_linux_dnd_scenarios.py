@@ -180,6 +180,8 @@ class FramingTests(unittest.TestCase):
                  'crates/oink-clipboard/examples/phase5_files_probe.rs',
                  'crates/oink-clipboard/examples/phase5_dnd_probe.rs',
                  'crates/oink-clipboard/examples/phase5_fuse_probe.rs',
+                 'crates/oink-clipboard/examples/phase7_dnd_ghost_probe.rs',
+                 'linux_dnd_ghost_scenarios.py',
                  'linux_audio_enumerate_probe.py',
                  'test_linux_audio_enumerate_probe.py',
                  'crates/oink-audio/examples/linux_probe_outputs.rs',

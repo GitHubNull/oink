@@ -145,6 +145,13 @@ impl Conn {
         unsafe { (self.xlib.XDestroyWindow)(self.dpy, window) };
     }
 
+    /// Raw library handle and display for primitives with no safe wrapper
+    /// here (the drag ghost draws through Xlib directly). The same one-thread
+    /// ownership rule as every other method applies to the returned pointers.
+    pub(crate) fn raw(&self) -> (&Xlib, *mut Display) {
+        (&self.xlib, self.dpy)
+    }
+
     pub(crate) fn root_window(&self) -> u64 {
         // SAFETY: default screen and root window always exist for a live display.
         unsafe { (self.xlib.XDefaultRootWindow)(self.dpy) }
@@ -287,7 +294,6 @@ impl Conn {
     }
 
     /// Children of a window in bottom-to-top stacking order.
-    #[cfg(test)]
     pub(crate) fn query_tree(&self, window: u64) -> Vec<u64> {
         let (mut root_return, mut parent_return) = (0u64, 0u64);
         let mut children: *mut u64 = ptr::null_mut();

@@ -8,7 +8,7 @@ use oink_foundation::Point;
 use oink_foundation::dnd::DragAnchor;
 
 use super::window::Xdnd;
-use super::{Command, Shared, platform, source, target, window};
+use super::{Command, Shared, ghost, platform, source, target, window};
 use crate::ClipboardError;
 use crate::dnd::{DragOperation, PlatformDndEvent};
 use crate::linux::atoms::Atoms;
@@ -44,6 +44,9 @@ pub(super) struct Run {
     pub(super) foreign: Option<target::Foreign>,
     pub(super) held: Option<DragOperation>,
     pub(super) own: Option<source::Own>,
+    /// Drag ghost for the live own drag; destroyed at the single `end_own`
+    /// funnel so no exit path can leak the override-redirect window.
+    pub(super) ghost: Option<ghost::Ghost>,
 }
 
 impl Run {
@@ -158,6 +161,9 @@ impl Run {
             Command::Cancel { reply } => {
                 let ok = self.cancel_own();
                 let _ = reply.send(ok);
+            }
+            Command::UpdateTargetImage { operation, image } => {
+                self.update_target_image(operation, &image);
             }
             Command::Stop => {}
         }
@@ -318,6 +324,7 @@ pub(super) fn run(shared: Arc<Shared>, commands: mpsc::Receiver<Command>, wake: 
         foreign: None,
         held: None,
         own: None,
+        ghost: None,
     };
     let mut stopping = false;
     loop {

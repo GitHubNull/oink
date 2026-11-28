@@ -1,11 +1,14 @@
 //! Our own drag for remote content: the press, target tracking, the release
 //! handling and cancel. Runs entirely on the drag thread.
+use std::sync::Arc;
+
 use oink_foundation::Point;
 use oink_foundation::input::{InjectEvent, MouseButton};
 
 use super::run::Run;
 use super::source::{self, Own};
 use super::window::{self, Xdnd};
+use super::ghost;
 use crate::ClipboardError;
 use crate::Sensitivity;
 use crate::dnd::{DragOperation, DragSpec, PlatformDndEvent};
@@ -38,10 +41,35 @@ impl Run {
     }
 
     pub(super) fn end_own(&mut self) {
+        if let Some(ghost) = self.ghost.take() {
+            ghost.destroy(&self.conn);
+        }
         if let Some(own) = &self.own {
             publish::release_selection(&self.conn, self.xdnd.selection, own.source);
         }
         self.own = None;
+    }
+
+    /// Replace the ghost of the matching live drag with fresh artwork; the
+    /// image was decoded on the caller thread before the command was queued.
+    pub(super) fn update_target_image(&mut self, operation: DragOperation, prepared: &Arc<ghost::Prepared>) {
+        let Some(own) = &self.own else {
+            return;
+        };
+        if own.operation != operation {
+            return;
+        }
+        if let Some(ghost) = self.ghost.take() {
+            ghost.destroy(&self.conn);
+        }
+        let at = if own.last_point.0 == i32::MIN {
+            self.conn.query_pointer()
+        } else {
+            Some(own.last_point)
+        };
+        if let Some((x, y)) = at {
+            self.ghost = ghost::Ghost::create(&self.conn, prepared, (x, y));
+        }
     }
 
     pub(super) fn begin(&mut self, spec: DragSpec) -> Result<(), ClipboardError> {
@@ -80,6 +108,16 @@ impl Run {
             return Err(error);
         }
         self.own = Some(own);
+        let image = self
+            .shared
+            .target_image
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone();
+        if let Some(prepared) = image {
+            let point = (at.x.round() as i32, at.y.round() as i32);
+            self.ghost = ghost::Ghost::create(&self.conn, &prepared, point);
+        }
         Ok(())
     }
 
@@ -163,9 +201,13 @@ impl Run {
                 self.emit(PlatformDndEvent::Ended { operation, dropped: accepted });
             }
             Step::Track(x, y) => {
+                if let Some(ghost) = &self.ghost {
+                    ghost.move_to(&self.conn, x, y);
+                }
                 let skip = [self.source_window, self.catcher];
+                let ghost_window = self.ghost.as_ref().map(ghost::Ghost::window);
                 if let Some(own) = &mut self.own {
-                    track_target(&self.conn, &self.xdnd, &skip, own, x, y);
+                    track_target(&self.conn, &self.xdnd, &skip, ghost_window, own, x, y);
                 }
             }
         }
@@ -227,9 +269,14 @@ impl Run {
     }
 }
 
-/// Track the window under our drag and keep the XDND conversation going.
-fn track_target(conn: &Conn, xdnd: &Xdnd, skip: &[u64], own: &mut Own, x: i32, y: i32) {
-    let found = window::find_dest(conn, xdnd, skip);
+/// Track the window under our drag and keep the XDND conversation going. The
+/// ghost floats over the real target, so its leaf is resolved see-through.
+fn track_target(conn: &Conn, xdnd: &Xdnd, skip: &[u64], ghost: Option<u64>, own: &mut Own, x: i32, y: i32) {
+    let found = match ghost {
+        Some(window) => ghost::leaf_without_ghost(conn, window, skip)
+            .and_then(|leaf| window::dest_from_leaf(conn, xdnd, leaf)),
+        None => window::find_dest(conn, xdnd, skip),
+    };
     let current = own.target.as_ref();
     match (found, current) {
         (Some((dest, version)), Some(now)) if now.window != dest => {
