@@ -28,6 +28,10 @@ use std::time::Instant;
 const CAPTURE_TOTAL: u64 = REPRESENTATION_BYTES;
 /// Privacy control values are small metadata, never content payloads.
 const PRIVACY_INLINE: usize = 65536;
+/// Capture failure reason codes for `trace::capture_failed`.
+const CAPTURE_FAIL_OPEN: u8 = 1;
+const CAPTURE_FAIL_OWNER: u8 = 2;
+const CAPTURE_FAIL_EMPTY: u8 = 3;
 
 /// The capture outcome for one foreign drag, delivered by the worker thread.
 pub(super) enum ForeignResult {
@@ -175,10 +179,22 @@ fn capture(operation: DragOperation, source: u64, types: &[String]) -> io::Resul
     result
 }
 
-fn capture_read(operation: DragOperation, source: u64, types: &[String]) -> io::Result<Capture> {
+fn capture_read(operation: DragOperation, _source: u64, types: &[String]) -> io::Result<Capture> {
     let started = Instant::now();
-    let requestor = Requestor::open_for("XdndSelection")?;
-    if requestor.conn.selection_owner(requestor.selection) != source {
+    let requestor = match Requestor::open_for("XdndSelection") {
+        Ok(requestor) => requestor,
+        Err(_) => {
+            trace::capture_failed(operation.sequence, CAPTURE_FAIL_OPEN);
+            return Err(content::unavailable(Unavailable::ReadFailed));
+        }
+    };
+    // The XDND source window is not always the selection owner: Chromium
+    // drags own XdndSelection through a dedicated dummy window while the
+    // Enter names the aura window. Conversions address the selection, so
+    // they always reach the live owner; an absent owner is the only real
+    // dead-drag signal.
+    if requestor.conn.selection_owner(requestor.selection) == 0 {
+        trace::capture_failed(operation.sequence, CAPTURE_FAIL_OWNER);
         return Err(content::unavailable(Unavailable::NoSuchItem));
     }
     let mut remaining = CAPTURE_TOTAL;
@@ -215,6 +231,7 @@ fn capture_read(operation: DragOperation, source: u64, types: &[String]) -> io::
         }
     }
     if reps.is_empty() {
+        trace::capture_failed(operation.sequence, CAPTURE_FAIL_EMPTY);
         return Err(content::unavailable(Unavailable::ReadFailed));
     }
     let snapshot: Arc<Mutex<std::collections::HashMap<u32, Vec<u8>>>> = Arc::new(Mutex::new(

@@ -51,6 +51,10 @@ enum Kind {
     WatchdogLost = 26,
     /// A same-source Enter continued the live session (migration/finish churn).
     ReenterIgnored = 27,
+    /// A foreign capture failed before the provider could be built; `result`
+    /// carries the reason code (1 = requestor setup, 2 = selection unowned,
+    /// 3 = every offered type unreadable).
+    CaptureFail = 28,
 }
 
 fn admit_in(window: &mut (Instant, u32)) -> Option<bool> {
@@ -224,6 +228,12 @@ pub(super) fn reenter_ignored(session: u64) {
     let Some(truncated) = admitted() else { return };
     tracing::info!(target: "oink_dnd_x11", kind = Kind::ReenterIgnored as u8, session,
         truncated, "dnd x11");
+}
+
+pub(super) fn capture_failed(session: u64, reason: u8) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::CaptureFail as u8, session,
+        result = reason, truncated, "dnd x11");
 }
 
 #[cfg(test)]
