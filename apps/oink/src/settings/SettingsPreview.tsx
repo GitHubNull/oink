@@ -17,7 +17,7 @@ export function SettingsPreview() {
     ? failureParam as AutoUnlockFailure : null;
   const autoUnlockFixture = { enabled: failure !== null || q.get('enabled') === '1', failure, windows_hello_only: q.get('hello') === '1' };
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
-  const api = { prefs, set: (k: keyof Prefs, v: never) => setPrefs(p => ({ ...p, [k]: v })), canEdit: () => true } as unknown as PrefsApi;
+  const api = { prefs, set: (k: keyof Prefs, v: never) => setPrefs(p => ({ ...p, [k]: v })), canEdit: () => true, targetOs: platform === 'win' ? 'macos' : 'windows', keymapTargets: [], setTargetOs() {} } as unknown as PrefsApi;
   const perms: Record<PermissionId, PermState> = { accessibility: 'granted', input: 'granted', network: 'not_required', files: 'granted', audio: 'granted' };
   const section = q.get('section');
   return <OinkProvider defaultTheme={theme} defaultMotion="reduced">

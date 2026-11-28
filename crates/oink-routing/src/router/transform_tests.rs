@@ -2,6 +2,8 @@ use super::*;
 use oink_foundation::input::{CapturedEvent, LocalRewrite};
 use oink_foundation::input_transform::{InputTransform, KeyMapping, KeyPreset, KeyboardMapping, TargetOverride};
 
+mod linux;
+
 const ME: DeviceId = DeviceId([1; 32]);
 const SOURCE: DeviceId = DeviceId([2; 32]);
 fn router(os: Os) -> Router {
@@ -53,8 +55,8 @@ fn physical(r: &mut Router, code: KeyCode, pressed: bool) -> Disposition {
 
 #[test]
 fn peer_without_an_input_item_uses_source_os_defaults() {
-    for target_os in [Os::MacOS, Os::Windows] {
-        for source_os in [Os::MacOS, Os::Windows] {
+    for target_os in [Os::MacOS, Os::Windows, Os::Linux] {
+        for source_os in [Os::MacOS, Os::Windows, Os::Linux] {
             let mut r = router(target_os);
             r.test_connect(SOURCE, 0);
             r.peers.get_mut(&SOURCE).unwrap().os = source_os;
@@ -63,10 +65,16 @@ fn peer_without_an_input_item_uses_source_os_defaults() {
             assert!(!r.resolved_transform(SOURCE).reverse_wheel);
             r.target_key(SOURCE, KeyCode::RIGHT_GUI, true);
             r.target_key(SOURCE, KeyCode::RIGHT_GUI, false);
-            let output = if source_os == target_os {
-                KeyCode::RIGHT_GUI
-            } else {
+            // initial() only installs the MacFeel table between macOS and
+            // Windows; a Linux side on either end keeps the identity table.
+            let swapped = matches!(
+                (source_os, target_os),
+                (Os::MacOS, Os::Windows) | (Os::Windows, Os::MacOS)
+            );
+            let output = if swapped {
                 KeyCode::RIGHT_CTRL
+            } else {
+                KeyCode::RIGHT_GUI
             };
             assert_eq!(keys(&mut r), [(output, true), (output, false)]);
         }
@@ -189,11 +197,12 @@ fn mac_local_rewrite_pairs_keys_and_keeps_shortcuts_physical() {
 
 #[test]
 fn wheel_both_axes_reverse_but_continuous_input_never_does() {
-    for os in [Os::MacOS, Os::Windows] {
+    for os in [Os::MacOS, Os::Windows, Os::Linux] {
         let mut r = router(os);
         let mut s = InputTransform::initial("macos");
         s.macos.reverse_wheel = true;
         s.windows.reverse_wheel = true;
+        s.linux.reverse_wheel = true;
         r.set_input_transforms([(SOURCE, s.clone()), (ME, s)].into());
         for (source, phase, sign) in [
             (SourceKind::Mouse, ScrollPhase::None, -1.),

@@ -14,7 +14,7 @@ beforeAll(() => {
 afterEach(cleanup);
 function Mapping({ observed, initial }: { observed: boolean | null; initial?: Prefs }) {
   const [prefs, setPrefs] = useState(initial ?? { ...DEFAULT_PREFS, keyPreset: 'mac' });
-  return <OinkProvider defaultMotion="reduced"><KeyMapControl platform="mac" api={{ prefs, setPrefs } as PrefsApi} capsIme={observed} label="Windows key mapping" onLog={() => {}} /></OinkProvider>;
+  return <OinkProvider defaultMotion="reduced"><KeyMapControl platform="mac" api={{ prefs, setPrefs, targetOs: 'windows', keymapTargets: [], setTargetOs() {} } as unknown as PrefsApi} capsIme={observed} label="Windows key mapping" onLog={() => {}} /></OinkProvider>;
 }
 describe('native Caps mapping presentation', () => {
   it.each(['en', 'zh-Hans'] as const)('shows Caps Lock for an unavailable observation in %s', language => {

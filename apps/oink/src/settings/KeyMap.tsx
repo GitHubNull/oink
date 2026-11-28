@@ -2,8 +2,8 @@ import { tr } from '../i18n';
 import type { CSSProperties } from 'react';
 import { DropdownMenu, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, Row, Segmented, Switch } from 'oink-ui';
 import type { Platform } from '../window/DesktopWindow';
-import { KEY_NAMES, MAC_KEYS, WIN_KEYS, presetMap } from './prefs';
-import type { KeyMap, KeyPreset, PrefsApi } from './prefs';
+import { KEY_NAMES, MAC_KEYS, WIN_KEYS, osFamily, presetMap, sourceOs, targetKeyNames } from './prefs';
+import type { KeyMap, KeyPreset, PrefsApi, TargetOs } from './prefs';
 type Cap = {
     id?: string;
     u: number;
@@ -23,10 +23,11 @@ const ROWS: Record<Platform, Cap[][]> = {
     win: WIN_ROWS,
     linux: WIN_ROWS,
 };
-const targetName = (platform: Platform, t: string) => {
+const targetOsName = (targetOs: TargetOs) => ({ macos: 'macOS', windows: 'Windows', linux: 'Linux' })[targetOs];
+const targetName = (targetOs: TargetOs, t: string) => {
     if (t === 'none') return tr('mapping|无');
     const sided = { rightCtrl: tr('右 Ctrl'), rightAlt: tr('右 Alt'), rightShift: tr('右 Shift'), rightWin: tr('右 Win') };
-    return sided[t as keyof typeof sided] ?? KEY_NAMES[platform === 'mac' ? 'win' : 'mac'][t]?.name ?? t;
+    return sided[t as keyof typeof sided] ?? targetKeyNames(targetOs)[t]?.name ?? t;
 };
 export function KeyMapControl({ platform, api, capsIme, label, onLog }: {
     platform: Platform;
@@ -35,22 +36,23 @@ export function KeyMapControl({ platform, api, capsIme, label, onLog }: {
     label: string;
     onLog: (text: string) => void;
 }) {
-    const { prefs, setPrefs } = api;
+    const { prefs, setPrefs, targetOs } = api;
     const preset = prefs.keyPreset;
     const custom = preset === 'custom';
+    const crossFamily = osFamily(sourceOs(platform)) !== osFamily(targetOs);
     const split = platform === 'mac' && custom && prefs.capsSplit;
-    const map: KeyMap = custom ? prefs.keyCustom[platform] : presetMap(platform, preset, capsIme === true);
-    const targets = platform === 'mac' ? ['ctrl', 'win', 'alt', 'shift', 'caps'] : ['control', 'option', 'command', 'shift', 'caps'];
+    const map: KeyMap = custom ? prefs.keyCustom[platform] : presetMap(platform, preset, capsIme === true, targetOs);
+    const targets = osFamily(targetOs) === 'mac' ? ['control', 'option', 'command', 'shift', 'caps'] : ['ctrl', 'win', 'alt', 'shift', 'caps'];
     const sources: string[] = platform === 'mac' ? [...MAC_KEYS, ...(custom && prefs.allowFnMapping ? ['fn'] : [])] : WIN_KEYS;
     const choosePreset = (v: KeyPreset) => {
         setPrefs((p) => {
             if (v === 'custom' && !p.keyCustomTouched[platform] && p.keyPreset !== 'custom') {
-                const from = presetMap(platform, p.keyPreset, capsIme === true);
+                const from = presetMap(platform, p.keyPreset, capsIme === true, targetOs);
                 return { ...p, keyPreset: v, keyCustom: { ...p.keyCustom, [platform]: from }, keyCustomTouched: { ...p.keyCustomTouched, [platform]: true }, capsSplit: platform === 'mac' ? !!from.capsLong : p.capsSplit };
             }
             return { ...p, keyPreset: v, keyCustomTouched: { ...p.keyCustomTouched, [platform]: p.keyCustomTouched[platform] || p.keyPreset === 'custom' } };
         });
-        onLog(tr('按键映射 → {0}', { mac: tr('Mac 手感'), win: tr('Windows 手感'), custom: tr('自定义') }[v]));
+        onLog(tr('按键映射 → {0}', { mac: tr('Mac 手感'), win: tr('Windows 手感'), custom: tr('自定义'), none: tr('无映射') }[v]));
     };
     const setKey = (src: string, t: string, long = false) => {
         setPrefs((p) => {
@@ -58,7 +60,7 @@ export function KeyMapControl({ platform, api, capsIme, label, onLog }: {
             const next: KeyMap = long ? { ...cur, capsLong: t } : { ...cur, keys: { ...cur.keys, [src]: t } };
             return { ...p, keyCustom: { ...p.keyCustom, [platform]: next }, keyCustomTouched: { ...p.keyCustomTouched, [platform]: true } };
         });
-        onLog(tr('自定义映射：{0}{1} → {2}', KEY_NAMES[platform][src].name, long ? tr('（长按）') : split && src === 'caps' ? tr('（短按）') : '', targetName(platform, t)));
+        onLog(tr('自定义映射：{0}{1} → {2}', KEY_NAMES[platform][src].name, long ? tr('（长按）') : split && src === 'caps' ? tr('（短按）') : '', targetName(targetOs, t)));
     };
     const setSplit = (on: boolean) => {
         setPrefs((p) => {
@@ -69,8 +71,8 @@ export function KeyMapControl({ platform, api, capsIme, label, onLog }: {
         onLog(tr('Caps Lock 短按 / 长按分开映射：{0}', on ? tr('开') : tr('关')));
     };
     const mapped = (src: string) => {
-        const short = targetName(platform, map.keys[src] ?? (src === 'fn' ? 'ctrl' : src));
-        const long = src === 'caps' && (custom ? split : !!map.capsLong) && map.capsLong ? targetName(platform, map.capsLong) : null;
+        const short = targetName(targetOs, map.keys[src] ?? (src === 'fn' ? 'ctrl' : src));
+        const long = src === 'caps' && (custom ? split : !!map.capsLong) && map.capsLong ? targetName(targetOs, map.capsLong) : null;
         return long ? `${short} / ${long}` : short;
     };
     const capFace = (src: string) => (<>
@@ -84,7 +86,7 @@ export function KeyMapControl({ platform, api, capsIme, label, onLog }: {
         const name = KEY_NAMES[platform][src].name;
         const group = (label: string, value: string | undefined, onChange: (v: string) => void) => (<MenuRadioGroup aria-label={label} value={value ?? null} onChange={onChange}>
         
-        {[...targets.filter(t => src !== 'fn' || t !== 'caps'), ...(src === 'fn' ? ['rightCtrl', 'rightAlt', 'rightShift', 'rightWin'] : []), 'none'].map((t) => <MenuRadioItem key={t} value={t} closeOnSelect={!(src === 'caps' && split)}>{targetName(platform, t)}</MenuRadioItem>)}
+        {[...targets.filter(t => src !== 'fn' || t !== 'caps'), ...(src === 'fn' && osFamily(targetOs) === 'pc' ? ['rightCtrl', 'rightAlt', 'rightShift', 'rightWin'] : []), 'none'].map((t) => <MenuRadioItem key={t} value={t} closeOnSelect={!(src === 'caps' && split)}>{targetName(targetOs, t)}</MenuRadioItem>)}
       </MenuRadioGroup>);
         return (<DropdownMenu key={src} matchTriggerWidth={false} trigger={<button type="button" className="kmap__key ok-focusable" data-key={src} aria-label={tr('{0}：映射为 {1}，点击修改', name, mapped(src))}>
             {capFace(src)}
@@ -102,13 +104,22 @@ export function KeyMapControl({ platform, api, capsIme, label, onLog }: {
         ? platform === 'mac' && preset === 'mac' && !capsIme ? tr('Caps Lock 跟随系统设置：按原样发送 Caps Lock') : null
         : tr('点按键修改它对应的键');
     return (<div className="kmap">
-      <Segmented<KeyPreset> size="sm" aria-label={tr('{0}：预设', label)} value={preset} onChange={choosePreset} options={[{ value: 'mac', get label() {
-                return tr('Mac 手感');
-            } }, { value: 'win', get label() {
-                return tr('Windows 手感');
-            } }, { value: 'custom', get label() {
-                return tr('自定义');
-            } }]}/>
+      {api.keymapTargets.length > 1
+        ? <Segmented<TargetOs> size="sm" aria-label={tr('目标设备系统')} value={targetOs} onChange={api.setTargetOs} options={api.keymapTargets.map((t) => ({ value: t, label: targetOsName(t) }))}/>
+        : <p className="kmap__target">{tr('控制目标：{0}', targetOsName(targetOs))}</p>}
+      <Segmented<KeyPreset> size="sm" aria-label={tr('{0}：预设', label)} value={preset} onChange={choosePreset} options={crossFamily
+            ? [{ value: 'mac' as const, get label() {
+                    return tr('Mac 手感');
+                } }, { value: 'win' as const, get label() {
+                    return tr('Windows 手感');
+                } }, { value: 'custom' as const, get label() {
+                    return tr('自定义');
+                } }]
+            : [{ value: 'none' as const, get label() {
+                    return tr('无映射');
+                } }, { value: 'custom' as const, get label() {
+                    return tr('自定义');
+                } }]}/>
       <div className="kmap__board" data-custom={custom ? '' : undefined} role="group" aria-label={tr('修饰键映射')}>
         {ROWS[platform].map((row, r) => (<div className="kmap__row" key={r}>
             {row.map((c, i) => {

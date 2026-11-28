@@ -74,6 +74,8 @@ pub use windows::raw_capture::dispatch_guard as dispatch_raw_clip_guard;
 #[cfg(windows)]
 pub use windows::service as windows_service;
 
+#[path = "linux/keymap.rs"]
+mod linux_keymap;
 /// Pure native key tables are available on both OSes so an editor on either
 /// device can validate a different source/target without guessing its key set.
 #[path = "macos/keymap.rs"]
@@ -85,6 +87,7 @@ pub fn native_key_supported(os: &str, code: KeyCode) -> bool {
     match os {
         "macos" => mac_keymap::hid_to_mac(code).is_some() || mac_keymap::hid_to_nx(code).is_some(),
         "windows" => win_keymap::lookup_hid(code).is_some(),
+        "linux" => linux_keymap::x_keycode(code).is_some(),
         _ => false,
     }
 }

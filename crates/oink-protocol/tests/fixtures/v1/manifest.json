@@ -81693,6 +81693,99 @@
       "file": "dto-DeviceOrderEntry.hex",
       "kind": "dto",
       "schema": "DeviceOrderEntry"
+    },
+    {
+      "expected": {
+        "map": {
+          "1": {
+            "map": {
+              "1": {
+                "bool": false
+              },
+              "2": {
+                "map": {
+                  "1": {
+                    "uint": "2"
+                  },
+                  "2": {
+                    "list": []
+                  },
+                  "3": {
+                    "map": {
+                      "1": {
+                        "uint": "458977"
+                      },
+                      "2": {
+                        "uint": "458809"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "2": {
+            "map": {
+              "1": {
+                "bool": false
+              },
+              "2": {
+                "map": {
+                  "1": {
+                    "uint": "2"
+                  },
+                  "2": {
+                    "list": []
+                  },
+                  "3": {
+                    "map": {
+                      "1": {
+                        "uint": "458977"
+                      },
+                      "2": {
+                        "uint": "458809"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "3": {
+            "list": []
+          },
+          "4": {
+            "map": {
+              "1": {
+                "bool": false
+              },
+              "2": {
+                "map": {
+                  "1": {
+                    "uint": "2"
+                  },
+                  "2": {
+                    "list": []
+                  },
+                  "3": {
+                    "map": {
+                      "1": {
+                        "uint": "458977"
+                      },
+                      "2": {
+                        "uint": "458809"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "file": "dto-InputTransformValue-linux-slot.hex",
+      "kind": "dto",
+      "schema": "InputTransformValue"
     }
   ],
   "frozen": false,
@@ -81705,5 +81798,5 @@
     "reliable_frame": 16384
   },
   "revision": "2026-10-15-ui-freeze",
-  "schema_sha256": "0faed4990c3284491febce65a1038e43b2405f371fc2f56fcd2785c9a22d815d"
+  "schema_sha256": "bc71b6ce7500bd8ee562b851e4c64a3eea242bdff067cfb7f19efd34bf388d4a"
 }

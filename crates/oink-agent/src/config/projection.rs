@@ -218,6 +218,7 @@ pub(crate) fn transform(value: &input::InputTransform) -> RawValue {
                 RawValue::Map(raw)
             })),
         ),
+        (4, target(&value.linux)),
     ])
 }
 fn read_keyboard(value: dto::KeyboardMapping) -> Result<input::KeyboardMapping, StoreError> {
@@ -283,6 +284,7 @@ pub(crate) fn read_transform(value: dto::InputTransformValue) -> Result<input::I
     Ok(input::InputTransform {
         macos: read_target(value.macos()?)?,
         windows: read_target(value.windows()?)?,
+        linux: value.linux()?.map(read_target).transpose()?.unwrap_or_default(),
         overrides: value
             .overrides()?
             .0

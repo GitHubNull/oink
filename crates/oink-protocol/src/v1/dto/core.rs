@@ -221,12 +221,6 @@ wire_map!(LayoutValue, no_validation, {
     4 => topology: TopologySettings = required;
 });
 
-wire_map!(InputTransformValue, no_validation, {
-    1 => macos: TargetTransform = required;
-    2 => windows: TargetTransform = required;
-    3 => overrides: List<TargetOverride,16> = required;
-});
-
 wire_map!(Digest, validate_digest, {
     1 => algorithm: AlgorithmId = required;
     2 => bytes: Bytes<64> = required;

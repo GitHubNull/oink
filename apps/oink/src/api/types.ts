@@ -177,7 +177,7 @@ export interface SavedCustomKeymap { table: KeyMapping[]; caps_hold?: number | n
 export interface KeyboardMapping { preset: KeyPreset; table: KeyMapping[]; caps_tap_hold?: { tap: number; hold: number } | null; saved_custom?: SavedCustomKeymap | null }
 export interface TargetTransform { reverse_wheel: boolean; keyboard: KeyboardMapping }
 export interface InputLocalExclusion { scope: string; target: DeviceKey | null; mapping: KeyMapping; reason: string }
-export interface InputTransform { local_exclusions?: InputLocalExclusion[]; macos: TargetTransform; windows: TargetTransform; overrides: { target: DeviceKey; reverse_wheel: boolean | null; keyboard: KeyboardMapping | null }[] }
+export interface InputTransform { local_exclusions?: InputLocalExclusion[]; macos: TargetTransform; windows: TargetTransform; linux: TargetTransform; overrides: { target: DeviceKey; reverse_wheel: boolean | null; keyboard: KeyboardMapping | null }[] }
 export interface ScrollSettings { speed: number }
 export type PointerReference = { type: "last_screen" } | { type: "fixed"; display: string };
 export type PointerScaling = "physical" | "proportional";
@@ -185,7 +185,7 @@ export interface PointerSettings { reference: PointerReference; scaling: Pointer
 export type HotkeyAction = "switch_layout" | "lock_remote_windows" | "toggle_microphone_mute" | "lock_escape" | "lock_focus" | "return_pointer_home" | "toggle_sharing" | "open_window" | "toggle_game_mode" | "pause_all" | "move_pointer_to" | "move_pointer_next";
 export interface Hotkey { action: HotkeyAction; device?: DeviceKey; profile?: string; keys: string[]; enabled: boolean }
 export type EventFrequency = "hz125" | "hz250" | "hz500" | "unlimited";
-export interface KeySupport { macos: number[]; windows: number[] }
+export interface KeySupport { macos: number[]; windows: number[]; linux: number[] }
 export interface InputSettings {
   /** Read-only recovery chord provided by the router. */
   keyboard_release_keys: string[];

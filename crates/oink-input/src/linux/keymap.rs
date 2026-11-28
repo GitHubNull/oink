@@ -15,7 +15,7 @@ pub(super) fn x_button(button: MouseButton) -> Option<u32> {
 
 /// HID 用法 → X11 键码。现代 X server 的 evdev 键码表固定为「evdev code + 8」，
 /// 与键盘布局无关；布局只影响键符解释，不影响扫描码。
-pub(super) fn x_keycode(code: KeyCode) -> Option<u32> {
+pub(crate) fn x_keycode(code: KeyCode) -> Option<u32> {
     if code.page() != KeyCode::PAGE_KEYBOARD {
         return None;
     }

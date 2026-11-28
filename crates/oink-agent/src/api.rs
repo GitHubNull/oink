@@ -793,6 +793,9 @@ fn bounds_of_rects(rects: &[Rect]) -> Option<Rect> {
 pub struct InputTransform {
     pub macos: oink_foundation::input_transform::TargetTransform,
     pub windows: oink_foundation::input_transform::TargetTransform,
+    /// Appended slot; older peers and settings predate it.
+    #[serde(default)]
+    pub linux: oink_foundation::input_transform::TargetTransform,
     pub overrides: Vec<InputTargetOverride>,
     /// Read-only per-entry self limitations; ignored when sending an edit.
     #[serde(default, skip_deserializing)]
@@ -850,6 +853,7 @@ impl From<oink_foundation::input_transform::InputTransform> for InputTransform {
             local_exclusions: Vec::new(),
             macos: value.macos,
             windows: value.windows,
+            linux: value.linux,
             overrides: value
                 .overrides
                 .into_iter()
@@ -867,6 +871,7 @@ impl From<InputTransform> for oink_foundation::input_transform::InputTransform {
         Self {
             macos: value.macos,
             windows: value.windows,
+            linux: value.linux,
             overrides: value
                 .overrides
                 .into_iter()
@@ -1011,12 +1016,15 @@ pub use oink_display::layout::EventFrequency;
 pub struct KeySupport {
     pub macos: Vec<oink_foundation::input::KeyCode>,
     pub windows: Vec<oink_foundation::input::KeyCode>,
+    #[serde(default)]
+    pub linux: Vec<oink_foundation::input::KeyCode>,
 }
 impl Default for KeySupport {
     fn default() -> Self {
         Self {
             macos: oink_input::supported_key_codes("macos"),
             windows: oink_input::supported_key_codes("windows"),
+            linux: oink_input::supported_key_codes("linux"),
         }
     }
 }
@@ -3041,6 +3049,9 @@ mod sharing_state_tests {
 }
 
 #[cfg(test)]
+mod linux_slot_tests;
+
+#[cfg(test)]
 mod input_transform_contract_tests {
     use super::*;
     use oink_foundation::{
@@ -3083,6 +3094,16 @@ mod input_transform_contract_tests {
     #[test]
     fn input_transform_key_support_is_optional_read_only_api_data() {
         let settings = test_input_settings();
+        assert!(
+            !settings.key_support.linux.is_empty(),
+            "the pure X11 key table backs Linux target validation on every host"
+        );
+        assert!(
+            settings
+                .key_support
+                .linux
+                .contains(&oink_foundation::input::KeyCode::LEFT_CTRL)
+        );
         let mut value = serde_json::to_value(&settings).unwrap();
         value.as_object_mut().unwrap().remove("key_support");
         let without: InputSettings = serde_json::from_value(value.clone()).unwrap();

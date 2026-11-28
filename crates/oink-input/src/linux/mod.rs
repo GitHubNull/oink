@@ -22,8 +22,9 @@ mod devices;
 mod event;
 mod hotkeys;
 mod inject;
-mod keymap;
 mod session;
+
+use crate::linux_keymap as keymap;
 
 pub(crate) fn backend() -> Result<Box<dyn InputBackend>, InputError> {
     Ok(Box::new(make_backend()?))

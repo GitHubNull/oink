@@ -24460,6 +24460,12 @@
           "key": 3,
           "name": "overrides",
           "shape": "List<TargetOverride,16>"
+        },
+        {
+          "absence": "optional",
+          "key": 4,
+          "name": "linux",
+          "shape": "Option<TargetTransform>"
         }
       ],
       "name": "InputTransformValue"

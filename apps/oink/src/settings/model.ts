@@ -5,7 +5,7 @@ import { agent, useAgent } from '../api/store';
 import type { InputTransform, KeyboardMapping } from '../api/types';
 import { setLanguage } from '../i18n';
 import { shortcutId } from './Shortcuts';
-import { DEFAULT_PREFS, presetMap, type Prefs, type PrefsApi, type KeyMap } from './prefs';
+import { DEFAULT_PREFS, presetMap, osFamily, type Prefs, type PrefsApi, type KeyMap, type TargetOs } from './prefs';
 import type { Platform } from '../window/DesktopWindow';
 
 export type LocalPreferences = import('../api/cards').UiPreferences;
@@ -27,8 +27,8 @@ function readPresentation(): PresentationPreferences {
   try { const stored = JSON.parse(localStorage.getItem('oink:prefs') ?? '{}'); return { motion: ['auto','reduced','full'].includes(stored.motion) ? stored.motion : 'auto', hide_sponsor: stored.hide_sponsor === true, compact_layout: stored.compact_layout !== false }; }
   catch { return {motion:'auto',hide_sponsor:false,compact_layout:true}; }
 }
-export function editTransform(current: InputTransform, platform: Platform, prefs: Prefs, reverseWheel?: boolean): InputTransform {
-  const target = platform === 'mac' ? 'windows' : 'macos';
+export function editTransform(current: InputTransform, platform: Platform, targetOs: TargetOs, prefs: Prefs, reverseWheel?: boolean): InputTransform {
+  const target = targetOs;
   const previous=current[target].keyboard, map=prefs.keyCustom[platform];
   const entries=Object.entries(map.keys);
   if(platform==='mac'&&prefs.allowFnMapping&&!entries.some(([from])=>from==='fn'))entries.push(['fn','ctrl']);
@@ -41,11 +41,14 @@ export function editTransform(current: InputTransform, platform: Platform, prefs
   const saved=prefs.keyPreset==='custom'||prefs.keyCustomTouched[platform]?{
     table:customTable,caps_hold:map.capsLong===undefined?null:keyCode(map.capsLong),caps_split:prefs.capsSplit,allow_fn:platform==='mac'&&prefs.allowFnMapping,
   }:previous.saved_custom;
-  const presetEntries=prefs.keyPreset==='custom'?[]:Object.entries(presetMap(platform,prefs.keyPreset,false).keys).map(([from,to])=>({from:usage[from],to:keyCode(to)}));
+  // 'none' means no remapping at all: an empty table, never identity entries.
+  // Same-family targets resolve every named preset to identity, so those
+  // entries drop out here as well and a Mac layout never reaches a PC target.
+  const presetEntries=prefs.keyPreset==='custom'||prefs.keyPreset==='none'?[]:Object.entries(presetMap(platform,prefs.keyPreset,false,targetOs).keys).filter(([from,to])=>from!==to).map(([from,to])=>({from:usage[from],to:keyCode(to)}));
   const table=prefs.keyPreset==='custom'
     ?customTable.filter(m=>platform!=='mac'||prefs.allowFnMapping||m.from!==usage.fn)
     :presetEntries.flatMap(m=>m.from>=hid(224)&&m.from<=hid(227)&&m.to>=hid(224)&&m.to<=hid(227)?[m,{from:m.from+4,to:m.to+4}]:[m]);
-  const keyboard:KeyboardMapping={preset:prefs.keyPreset==='custom'?'custom':prefs.keyPreset==='mac'?'mac_feel':'win_feel',table,saved_custom:saved,
+  const keyboard:KeyboardMapping={preset:prefs.keyPreset==='custom'?'custom':prefs.keyPreset==='mac'?'mac_feel':prefs.keyPreset==='none'?'none':'win_feel',table,saved_custom:saved,
     caps_tap_hold:prefs.keyPreset==='custom'&&prefs.capsSplit&&map.capsLong!==undefined?{tap:keyCode(map.keys.caps??'caps'),hold:keyCode(map.capsLong)}:null};
   if(keyboard.caps_tap_hold)keyboard.table=table.filter(m=>m.from!==usage.caps);
   const result = {...current,[target]:{...current[target],keyboard}};
@@ -54,13 +57,14 @@ export function editTransform(current: InputTransform, platform: Platform, prefs
   if (reverseWheel !== undefined) {
     result.macos = {...result.macos,reverse_wheel:reverseWheel};
     result.windows = {...result.windows,reverse_wheel:reverseWheel};
+    result.linux = {...result.linux,reverse_wheel:reverseWheel};
     result.overrides = result.overrides.filter(o=>o.keyboard!==null).map(o=>({...o,reverse_wheel:null}));
   }
   return result;
 }
 /** Decode the source-owned table without inventing a disabled Fn identity mapping. */
-export function readKeyboardMapping(keyboard: KeyboardMapping, platform: Platform) {
-  const destinationNames=platform==='mac'?['ctrl','win','alt','shift','caps','none','rightCtrl','rightShift','rightAlt','rightWin']:['control','option','command','shift','caps','none'];
+export function readKeyboardMapping(keyboard: KeyboardMapping, platform: Platform, targetOs: TargetOs) {
+  const destinationNames=osFamily(targetOs)==='mac'?['control','option','command','shift','caps','none']:['ctrl','win','alt','shift','caps','none',...(platform==='mac'?['rightCtrl','rightShift','rightAlt','rightWin']:[])];
   const saved=keyboard.saved_custom,activeCustom=keyboard.preset==='custom';
   // Old writers preserve unknown metadata but can still edit the active table.
   // In Custom, that table wins; the backup only supplies disabled assignments.
@@ -71,7 +75,7 @@ export function readKeyboardMapping(keyboard: KeyboardMapping, platform: Platfor
   const name=(code:number)=>destinationNames.find(n=>usage[n]===code)??`hid:${code}`;
   const caps=activeCustom||!saved?keyboard.caps_tap_hold:null,hold=caps?.hold??saved?.caps_hold;
   const map:KeyMap={keys:Object.fromEntries(sourceNames.map(n=>[n,name(caps&&n==='caps'?caps.tap:table.find(m=>m.from===usage[n])?.to??(n==='fn'?rememberedFn?.to:undefined)??usage[n])])),capsLong:hold==null?undefined:name(hold)};
-  const keyPreset=keyboard.preset==='mac_feel'?'mac' as const:keyboard.preset==='win_feel'?'win' as const:'custom' as const;
+  const keyPreset=keyboard.preset==='mac_feel'?'mac' as const:keyboard.preset==='win_feel'?'win' as const:keyboard.preset==='none'?'none' as const:'custom' as const;
   return {map,keyPreset,allowFnMapping,capsSplit:activeCustom?!!keyboard.caps_tap_hold:saved?.caps_split??!!keyboard.caps_tap_hold,hasCustom:!!saved||activeCustom};
 }
 export function usePreferences(): PrefsApi {
@@ -79,6 +83,9 @@ export function usePreferences(): PrefsApi {
   const [prefs,setPrefs] = useState(DEFAULT_PREFS);
   const [presentation,setPresentation] = useState(readPresentation);
   const [transform,setTransform] = useState<InputTransform|null>(null);
+  // Peer operating systems decide which transform slot the keymap edits.
+  const [targets,setTargets] = useState<TargetOs[]>([]);
+  const [targetPick,setTargetPick] = useState<TargetOs|null>(null);
   // The keymap is editable only once prefs show the loaded transform: the
   // effect below decodes it one render after it arrives.
   const [shownTransform,setShownTransform] = useState<InputTransform|null>(null);
@@ -88,12 +95,20 @@ export function usePreferences(): PrefsApi {
   latest.current = prefs;
   const local = state.localPreferences;
   const platform = state.boot?.platform === 'windows' ? 'win' : state.boot?.platform === 'linux' ? 'linux' : 'mac';
+  // Slot being edited: the single peer's OS, the picked one among several, or
+  // a same-feel fallback while no peer is known.
+  const fallbackTarget: TargetOs = platform === 'win' ? 'macos' : 'windows';
+  const targetOs: TargetOs = targetPick && (targets.length === 0 || targets.includes(targetPick)) ? targetPick : targets[0] ?? fallbackTarget;
+  const readGroup = (members: { is_self: boolean; device: { os: string }; input_transform: InputTransform | null }[]) => {
+    setTransform(members.find(m=>m.is_self)?.input_transform??null);
+    setTargets([...new Set(members.filter(m=>!m.is_self).map(m=>m.device.os).filter((os): os is TargetOs => os==='macos'||os==='windows'||os==='linux'))]);
+  };
   useEffect(()=>{
-    void api.group().then(group=>setTransform(group.members.find(m=>m.is_self)?.input_transform??null)).catch(()=>{});
+    void api.group().then(group=>readGroup(group.members)).catch(()=>{});
     const refresh = () => {void Promise.allSettled([agent.query('launch',api.launchAtLoginStatus),agent.query('fileProvider',api.fileProviderStatus)]);};
     window.addEventListener('focus',refresh); return () => window.removeEventListener('focus',refresh);
   },[]);
-  useEffect(()=>agent.onEvent(event=>{if(event.type==='group')setTransform(event.data.members.find(m=>m.is_self)?.input_transform??null);else if(event.type==='input_transform_edited')void api.group().then(group=>setTransform(group.members.find(m=>m.is_self)?.input_transform??null)).catch(()=>{});}),[]);
+  useEffect(()=>agent.onEvent(event=>{if(event.type==='group')readGroup(event.data.members);else if(event.type==='input_transform_edited')void api.group().then(group=>readGroup(group.members)).catch(()=>{});}),[]);
   useEffect(()=>{
     if(local) setLanguage(local.ui_language);
     if(busy.current)return;
@@ -112,13 +127,13 @@ export function usePreferences(): PrefsApi {
   },[local,state.input,state.clipboard,state.audio,state.launch,state.diagnostics,report,presentation,pending]);
   useEffect(()=>{
     if(!transform||busy.current)return;
-    const target=platform==='mac'?'windows':'macos',keyboard=transform[target].keyboard;
-    const decoded=readKeyboardMapping(keyboard,platform);
-    setPrefs(p=>{const next={...p,keyPreset:decoded.keyPreset,scrollInvert:transform[platform==='mac'?'macos':'windows'].reverse_wheel,capsSplit:decoded.capsSplit,allowFnMapping:decoded.allowFnMapping,
+    const keyboard=transform[targetOs].keyboard;
+    const decoded=readKeyboardMapping(keyboard,platform,targetOs);
+    setPrefs(p=>{const next={...p,keyPreset:decoded.keyPreset,scrollInvert:transform[targetOs].reverse_wheel,capsSplit:decoded.capsSplit,allowFnMapping:decoded.allowFnMapping,
       keyCustom:{...p.keyCustom,[platform]:decoded.map},keyCustomTouched:{...p.keyCustomTouched,[platform]:decoded.hasCustom}};
       committed.current=next;return next;});
     setShownTransform(transform);
-  },[transform,platform,pending]);
+  },[transform,platform,targetOs,pending]);
   const save = async(next:Prefs):Promise<void>=>{
     setPrefs(next);
     if(busy.current){queued.current=next;return;}
@@ -162,7 +177,7 @@ export function usePreferences(): PrefsApi {
       }
       if((['scrollInvert','keyPreset','keyCustom','capsSplit','allowFnMapping'] as const).some(changed)){
         if(!transform||!current.overview)throw new Error('unavailable');
-        const edited=editTransform(transform,platform,next,changed('scrollInvert')?next.scrollInvert:undefined);await api.setInputTransform(current.overview.this_device.id,edited);setTransform(edited);
+        const edited=editTransform(transform,platform,targetOs,next,changed('scrollInvert')?next.scrollInvert:undefined);await api.setInputTransform(current.overview.this_device.id,edited);setTransform(edited);
       }
       if(changed('crashReports')){
         if(!report)throw new Error('unavailable');
@@ -173,7 +188,7 @@ export function usePreferences(): PrefsApi {
     }catch(error){setPrefs(previous);queued.current=null;const failure=toFailure(error);agent.fail(failure.problem.code,failure.detail);}
     finally{busy.current=false;setPending(false);const follow=queued.current;queued.current=null;if(follow)void save(follow);}
   };
-  return{prefs,pending,launchStatus:state.launch,canEdit: key => {
+  return{prefs,pending,launchStatus:state.launch,keymapTargets:targets,targetOs,setTargetOs:setTargetPick,canEdit: key => {
       if(['pasteAsFile','language','showInMenuBar','confirmQuit','notificationLevel','logLevel','logMaxMb','theme','accent'].includes(key))return local!==null;
       if(['keymap','scrollInvert'].includes(key))return shownTransform!==null;
       if(['pollLimit','pointerGain','keepAwake','pointerTrail','touchpadInject','nativeMultifinger','macScrollFeel','forwardWheelByLines','forwardInjectedInput','takeForegroundOnLeave','quickerCompat','syncUnlock','escStop'].includes(key)||key.startsWith('sc-'))return state.input!==null;

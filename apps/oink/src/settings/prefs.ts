@@ -3,7 +3,9 @@ import { DEFAULT_SHORTCUTS } from './Shortcuts';
 import type { ShortcutId, ShortcutPref } from './Shortcuts';
 export type MacKey = 'control' | 'option' | 'command' | 'shift' | 'caps';
 export type WinKey = 'ctrl' | 'win' | 'alt' | 'shift' | 'caps';
-export type KeyPreset = 'mac' | 'win' | 'custom';
+/** The machine being controlled: the transform slot a keymap edit writes to. */
+export type TargetOs = 'macos' | 'windows' | 'linux';
+export type KeyPreset = 'mac' | 'win' | 'custom' | 'none';
 export interface KeyMap {
     keys: Record<string, string>;
     capsLong?: string;
@@ -22,7 +24,18 @@ export const KEY_NAMES: Record<Platform, Record<string, {
     win: KEY_NAMES_WIN,
     linux: KEY_NAMES_WIN,
 };
-export function presetMap(platform: Platform, preset: Exclude<KeyPreset, 'custom'>, capsIme: boolean): KeyMap {
+/** Modifier family: Mac and PC-style machines never share preset tables. */
+export const osFamily = (os: TargetOs): 'mac' | 'pc' => (os === 'macos' ? 'mac' : 'pc');
+export const sourceOs = (platform: Platform): TargetOs => (platform === 'mac' ? 'macos' : platform === 'win' ? 'windows' : 'linux');
+/** Key naming follows the machine being controlled, not the source. */
+export const targetKeyNames = (targetOs: TargetOs): Record<string, { name: string; sym?: string }> => (targetOs === 'macos' ? KEY_NAMES.mac : KEY_NAMES_WIN);
+export function presetMap(platform: Platform, preset: Exclude<KeyPreset, 'custom'>, capsIme: boolean, targetOs: TargetOs): KeyMap {
+    const identity: KeyMap = platform === 'mac'
+        ? { keys: { control: 'control', option: 'option', command: 'command', shift: 'shift', caps: 'caps' } }
+        : { keys: { ctrl: 'ctrl', win: 'win', alt: 'alt', shift: 'shift', caps: 'caps' } };
+    // Same-family targets (and the explicit no-mapping preset) stay identical;
+    // a Mac Command layout is never applied to a PC-style target.
+    if (preset === 'none' || osFamily(sourceOs(platform)) === osFamily(targetOs)) return identity;
     if (platform === 'mac') {
         return preset === 'mac'
             ? { keys: { control: 'win', option: 'alt', command: 'ctrl', shift: 'shift', caps: capsIme ? 'shift' : 'caps' }, capsLong: capsIme ? 'caps' : undefined }
@@ -84,7 +97,7 @@ export const DEFAULT_PREFS: Prefs = {
     escStop: true,
     language: 'auto',
     keyPreset: 'mac',
-    keyCustom: { mac: presetMap('mac', 'mac', false), win: presetMap('win', 'win', false), linux: presetMap('linux', 'win', false) },
+    keyCustom: { mac: presetMap('mac', 'mac', false, 'windows'), win: presetMap('win', 'win', false, 'macos'), linux: presetMap('linux', 'none', false, 'windows') },
     keyCustomTouched: { mac: false, win: false, linux: false },
     capsSplit: false,
     allowFnMapping: false,
@@ -118,6 +131,11 @@ export const DEFAULT_PREFS: Prefs = {
 export type PrefsApi = {
     pending: boolean;
     launchStatus: import('../api/types').LaunchAtLoginStatus | null;
+    /** Peer operating systems the keymap can target, in group order. */
+    keymapTargets: TargetOs[];
+    /** The transform slot keymap edits currently write to. */
+    targetOs: TargetOs;
+    setTargetOs: (target: TargetOs) => void;
     canEdit: (key:string) => boolean;
     presentation: import('./model').PresentationPreferences;
     report: import('./model').ReportStatus | null;

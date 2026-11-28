@@ -51,6 +51,12 @@ pub struct KeyboardMapping {
 impl KeyboardMapping {
     pub fn preset(preset: KeyPreset, source_os: &str, target_os: &str) -> Self {
         use KeyCode as K;
+        // Linux shares the PC modifier layout: preset tables only depend on
+        // whether each side is a Mac or a PC-style machine.
+        fn pc(os: &str) -> &str {
+            if os == "linux" { "windows" } else { os }
+        }
+        let (source_os, target_os) = (pc(source_os), pc(target_os));
         let pairs: &[(KeyCode, KeyCode)] = match (preset, source_os, target_os) {
             (KeyPreset::MacFeel, "macos", "windows") | (KeyPreset::MacFeel, "windows", "macos") => &[
                 (K::LEFT_CTRL, K::LEFT_GUI),
@@ -76,7 +82,9 @@ impl KeyboardMapping {
     pub fn caps_tap_hold(&self, source_os: &str, target_os: &str, mac_caps_switch: bool) -> Option<CapsTapHold> {
         match self.preset {
             KeyPreset::Custom => self.caps_tap_hold,
-            KeyPreset::MacFeel if source_os == "macos" && target_os == "windows" && mac_caps_switch => {
+            KeyPreset::MacFeel
+                if source_os == "macos" && matches!(target_os, "windows" | "linux") && mac_caps_switch =>
+            {
                 Some(CapsTapHold {
                     tap: KeyCode::LEFT_SHIFT,
                     hold: KeyCode::CAPS_LOCK,
@@ -153,6 +161,8 @@ pub struct TargetOverride {
 pub struct InputTransform {
     pub macos: TargetTransform,
     pub windows: TargetTransform,
+    /// Appended slot; absent in settings written before Linux targets existed.
+    pub linux: TargetTransform,
     pub overrides: Vec<TargetOverride>,
 }
 impl InputTransform {
@@ -170,6 +180,7 @@ impl InputTransform {
         let mut value = match target_os {
             "macos" => self.macos.clone(),
             "windows" => self.windows.clone(),
+            "linux" => self.linux.clone(),
             _ => TargetTransform::default(),
         };
         if let Some(o) = self.overrides.iter().find(|o| o.target == target) {
@@ -185,6 +196,7 @@ impl InputTransform {
     pub fn validate(&self) -> Result<(), String> {
         self.macos.keyboard.validate()?;
         self.windows.keyboard.validate()?;
+        self.linux.keyboard.validate()?;
         if self.overrides.len() > 16 {
             return Err("目标设备覆盖最多 16 项".into());
         }

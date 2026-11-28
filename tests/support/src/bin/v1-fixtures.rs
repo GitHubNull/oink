@@ -408,6 +408,22 @@ fn append_compatible() -> Result<(), Box<dyn std::error::Error>> {
             RawValue::Map(link),
         )?;
     }
+    // Appended Linux transform slot: released readers skip the unknown key 4
+    // while new readers decode the same slot semantics from old bytes.
+    let file = "dto-InputTransformValue-linux-slot.hex";
+    if !directory.join(file).exists() {
+        let mut value = support::sample_named("InputTransformValue");
+        value.insert(4, RawValue::Map(support::sample_named("TargetTransform")));
+        registry::validate_schema("InputTransformValue", &value)?;
+        append_value(
+            &directory,
+            &mut manifest,
+            file,
+            "dto",
+            "InputTransformValue",
+            RawValue::Map(value),
+        )?;
+    }
     // Explicit forward-compatibility witness: the released retaining Facts
     // decoder must preserve both the new token and the new owner option.
     let file = "dto-DeviceFacts-layout-profiles.hex";

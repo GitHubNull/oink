@@ -769,6 +769,10 @@ mod keymap_compatibility_tests {
                 reverse_wheel: false,
                 keyboard: keyboard.clone(),
             },
+            linux: TargetTransform {
+                reverse_wheel: true,
+                keyboard: keyboard.clone(),
+            },
             overrides: vec![TargetOverride {
                 target: DeviceId([4; 32]),
                 reverse_wheel: Some(true),

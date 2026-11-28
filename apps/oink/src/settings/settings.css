@@ -138,6 +138,7 @@ mark.setp__hit { background: var(--ok-accent-tint); color: inherit; border-radiu
 .kmap__board[data-custom] .kmap__key:active { transform: translateY(1px); }
 
 .kmap__key.ok-focusable:focus-visible { outline-offset: -3px; }
+.kmap__target { margin: 0 0 -2px 2px; font: 500 12.5px/1.45 var(--ok-font); color: var(--ok-text-2); }
 .kmap__note { margin: -2px 0 0 2px; font: 450 12.5px/1.45 var(--ok-font); color: var(--ok-text-2); }
 .kmap__options { justify-self: stretch; margin: 0 calc(-1 * var(--_inset, var(--ok-s-5))) calc(-1 * var(--_row, var(--ok-s-3))); }
 .kmap__options > .kmap__fn { border-top: 0; }

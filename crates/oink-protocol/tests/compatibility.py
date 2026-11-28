@@ -61,8 +61,10 @@ def negotiation_matrix(older, newer):
             elif not result.get("ok") or result["major"] != 1 or result["minor"] != minor:
                 raise RuntimeError("negotiation version selection mismatch")
             else:
-                expected_aim = "oink.aim/1" in a.get("capabilities", []) and "oink.aim/1" in b.get("capabilities", [])
-                if ("oink.aim/1" in result["enabled"]) != expected_aim or "vendor.future/1" in result["enabled"]:
+                # oink.aim/1 is a reserved allocation, not an implemented
+                # capability: both the frozen v0.3.7 peer and HEAD refuse to
+                # enable it even when both offers carry it.
+                if "oink.aim/1" in result["enabled"] or "vendor.future/1" in result["enabled"]:
                     raise RuntimeError("negotiation enabled an unimplemented or nonshared capability")
                 for peer in [older, newer]:
                     retained = run(peer, [{"kind": "dto", "schema": "Negotiated", "hex": result["hex"]}])[0]
@@ -127,7 +129,10 @@ def main():
     malformed=[{"kind":"frame","hex":value} for value in [
         "341201000000a0", "00f001000000a0", "050103000000a101", "050103000000a10107ff",
         "050105000000a201070108", "050104000000a1011807"]]
-    expected=[6,6,4,4,4,4]
+    # The last two are well-formed frames with an unregistered type: decode
+    # rejects them as UnknownMessage(6) without parsing the payload. Both the
+    # frozen v0.3.7 codec and HEAD return this exact sequence.
+    expected=[6,6,4,4,6,6]
     for peer in [args.head,args.baseline]:
         actual=run(peer,malformed)
         if [item.get("code") for item in actual]!=expected:

@@ -20,9 +20,9 @@ beforeEach(()=>{
 });
 afterEach(cleanup);
 it.each(['macos','windows','linux'])('persists a separate custom map through preset changes and a fresh webview on %s',async platform=>{
-  const mac=platform==='macos',source=platform==='macos'?'mac':platform==='windows'?'win':'linux',target=mac?'windows':'macos';
+  const mac=platform==='macos',source=platform==='macos'?'mac':platform==='windows'?'win':'linux',target=platform==='windows'?'macos':'windows';
   const keyboard:InputTransform['windows']['keyboard']={preset:'custom',table:[{from:0x700e0,to:0},{from:0x700e1,to:0x700e3},{from:0x700e2,to:0x700e0},{from:0x700e3,to:0x700e6},...(mac?[{from:0xff0003,to:0}]:[])],caps_tap_hold:{tap:0,hold:0}};
-  let stored:InputTransform={macos:{reverse_wheel:false,keyboard:{preset:'none',table:[]}},windows:{reverse_wheel:false,keyboard:{preset:'none',table:[]}},overrides:[],[target]:{reverse_wheel:false,keyboard}};
+  let stored:InputTransform={macos:{reverse_wheel:false,keyboard:{preset:'none',table:[]}},windows:{reverse_wheel:false,keyboard:{preset:'none',table:[]}},linux:{reverse_wheel:false,keyboard:{preset:'none',table:[]}},overrides:[],[target]:{reverse_wheel:false,keyboard}};
   mocks.state={...mocks.state,boot:{platform},overview:{this_device:{id:'self'}}};
   mocks.group.mockImplementation(async()=>({members:[{is_self:true,input_transform:JSON.parse(JSON.stringify(stored))}]}));
   mocks.transform.mockImplementation(async(_device,value)=>{stored=JSON.parse(JSON.stringify(value));});
@@ -50,7 +50,7 @@ it.each(['macos','windows','linux'])('persists a separate custom map through pre
 });
 it('makes the keymap editable only in the render that shows the loaded map', async()=>{
   const keyboard:InputTransform['windows']['keyboard']={preset:'custom',table:[{from:0x700e0,to:0x700e3}],caps_tap_hold:null};
-  const stored:InputTransform={macos:{reverse_wheel:false,keyboard:{preset:'none',table:[]}},windows:{reverse_wheel:false,keyboard},overrides:[]};
+  const stored:InputTransform={macos:{reverse_wheel:false,keyboard:{preset:'none',table:[]}},windows:{reverse_wheel:false,keyboard},linux:{reverse_wheel:false,keyboard:{preset:'none',table:[]}},overrides:[]};
   mocks.state={...mocks.state,boot:{platform:'macos'},overview:{this_device:{id:'self'}}};
   mocks.group.mockResolvedValue({members:[{is_self:true,input_transform:stored}]});
   const renders:{editable:boolean,map:unknown}[]=[];
