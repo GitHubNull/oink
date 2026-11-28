@@ -24,7 +24,7 @@
 
 ## 索引
 
-当前续作入口：[第九轮：阶段 5 交接（完整剪贴板、文件与跨机拖放）](2026-11-21-linux-x11-phase5-handoff.md)。阶段 4 已完成并本地提交（未推送），真实会话验收清单待用户执行；前八轮保持历史快照。
+当前续作入口：[第十二轮：阶段 7 续作（验收收尾与阶段 7 任务）](2026-11-28-linux-x11-phase7-continuation.md)。阶段 1–6 已收口并推送至 `GitHubNull/oink`（HEAD `6827051`）；阶段 5/6 真实会话验收已按用户决定收尾，阶段 7/8 未开始；此前各轮保持历史快照。
 
 | 日期 | 范围 | 文档 | 状态 |
 |---|---|---|---|
@@ -36,7 +36,10 @@
 | 2026-11-21 | Linux X11 阶段 3 W1–W3 完成与 W4 待办（第六轮） | [2026-11-21-linux-x11-phase3-w3-handoff.md](2026-11-21-linux-x11-phase3-w3-handoff.md) | 历史快照：W0–W3 完成并推送（72e22a2）；W4 随后完成 |
 | 2026-11-21 | Linux X11 阶段 3 收口（第七轮） | [2026-11-21-linux-x11-phase3-closure.md](2026-11-21-linux-x11-phase3-closure.md) | 历史快照：阶段 3 完成；C4 `9de8223` 与验收记录 `a2ab43c` 已推送，真实会话托盘已由用户确认 |
 | 2026-11-21 | Linux X11 阶段 4 续作（第八轮） | [2026-11-21-linux-x11-phase4-continuation.md](2026-11-21-linux-x11-phase4-continuation.md) | 历史快照：阶段 4 当时未开始；W1–W5 随后完成并本地提交 |
-| 2026-11-21 | Linux X11 阶段 5 交接（第九轮） | [2026-11-21-linux-x11-phase5-handoff.md](2026-11-21-linux-x11-phase5-handoff.md) | 阶段 5 未开始：剪贴板/文件/DnD/FUSE 待实施；阶段 4 待真实会话验收 |
+| 2026-11-21 | Linux X11 阶段 5 交接（第九轮） | [2026-11-21-linux-x11-phase5-handoff.md](2026-11-21-linux-x11-phase5-handoff.md) | 历史快照：阶段 5 后续已完成并收口（6270bb6） |
+| 2026-11-22 | Linux X11 阶段 6 交接（第十轮） | [2026-11-22-linux-x11-phase6-handoff.md](2026-11-22-linux-x11-phase6-handoff.md) | 历史快照：阶段 6 后续已完成并收口 |
+| 2026-11-23 | Linux X11 阶段 7 交接（第十一轮） | [2026-11-23-linux-x11-phase7-handoff.md](2026-11-23-linux-x11-phase7-handoff.md) | 历史快照：阶段 6 已完成；真实会话验收随后完成 |
+| 2026-11-28 | Linux X11 阶段 7 续作（第十二轮） | [2026-11-28-linux-x11-phase7-continuation.md](2026-11-28-linux-x11-phase7-continuation.md) | 当前续作入口：验收收尾、门禁全绿、已推送（6827051）；阶段 7 P7-1–P7-7 未开始 |
 
 ## 长期计划
 

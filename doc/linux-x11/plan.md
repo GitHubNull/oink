@@ -573,3 +573,13 @@ python3 -m unittest discover -s build-support -p 'test_*.py' -v
 - **修复**：新增 `Router::dnd_wall_push`（`crates/oink-routing/src/router/dnd.rs`），`RawPointerDelta` 分发时若正处于本机原生拖拽的 probing 手势、光标被钳在探测边、设备原始增量仍朝外，则用同一原始增量走既有 `dnd_push` 累加压力；阈值 `dnd_push_fraction`、边缘身份与全部闸门不变，其他平台只在同样的贴墙场景下获得同一修正。
 - **验证**：新单测 `wall_pinned_raw_push_completes_a_native_drag_handoff`（贴边实测 0 增量的控制帧不越阈；切向/向内原始增量不加压；短帧不越阈；持续外推帧越过阈值进入 leaving）；`cargo test -p oink-routing` 459 通过 0 失败。`oink-backend`/`oink` 已按矩阵重建并重启整套，对端在线 2/2，UI 窗口保持开启。
 - **状态**：用户真实桌面手势复测通过（2026-11-27 晚，本机→Win11 与 Win11→本机拖文件均正常）；本批已本地提交、未推送。
+
+## 2026-11-27 ～ 11-28 真实会话验收收尾、推送与阶段 7 交接
+
+- **阶段 5 验收**（清单回填见 `phase5-gate-2026-11-21/w7/real-session-checklist.md`）：A1–A7、B1/B2/B5、C1–C3、D1/D2 通过；B3 因用户无磁盘满条件延期；C4 受限（Linux→Win 浏览器拖拽出向未进入捕获，诊断窗口内仅有 Nemo 文件拖拽；下一步加不含正文的 pickup/catcher 结构化记录后复测）；E 用户暂不测。
+- **阶段 6 验收**：F1/F2/F3/F5、G1–G4、H 通过；F4 为 Linux 设计隐藏（截图确认）；F6 缺第二发送端、30 分钟混合负载按用户决定暂缓。
+- **B5 与离线占位定性**：主界面“灰色显示器+斜杠”磁贴 = 对端离线占位（`Arrangement.tsx`，双向对称、设计行为）；Nemo/GVfs 不列原始 FUSE 挂载，挂载在驻时侧栏亦无 oink 入口；正常退出后进程/挂载/挂载目录全 0 → B5 通过。
+- **本批修复（8 个提交）**：`84496df` 本机键盘 Esc 取消对端托管/待处理拖拽；`27daf6c` rustfmt；`6827051` Nemo 注册门改由后端解析兄弟 GUI；`d4ab6e2` 贴边原生拖拽交接；`e62dde3` 退出先强取消 FUSE 在读再 shutdown、卸载虚拟麦；`91d90da` 停止时卸载桥接共享；`7ec35d9` FUSE 目录/符号链接属性；`3932a36` 文件列表无可读根显式失败。
+- **门禁**（HEAD `6827051`）：fmt rc=0；clippy `-D warnings` rc=0 零告警（bounded）；全量 workspace 测试 rc=101、12 failed 与登记基线逐字一致（零新增，不加 bounded）；前端 typecheck 0 错、vitest 108 文件 / 1598 测试、build 绿；Python 探针单测 rc=0。汇总：`phase6-gate-2026-11-23/w7/gates/final-gates-2026-11-27.txt`。
+- **推送**：经用户当次明确授权，`ec69bb7..6827051` 共 25 个提交推送至公开 fork `GitHubNull/oink` main（含上游 v0.3.6/v0.3.7 合并与本批修复）；HEAD `6827051` = `origin/main`；未 tag、未发 Release。用户授权 `git stash drop`，阶段 5 调试夹具 `stash@{0}`（570a1ed2）已删除，stash 为空。
+- 交接：阶段 7 续作文档 [2026-11-28-linux-x11-phase7-continuation.md](../handover/2026-11-28-linux-x11-phase7-continuation.md)。
