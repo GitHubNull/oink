@@ -3288,6 +3288,7 @@ dependencies = [
  "oink-foundation",
  "serde",
  "serde_json",
+ "tempfile",
  "tracing",
  "windows",
 ]

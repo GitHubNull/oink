@@ -1,7 +1,7 @@
 //! OS login item registration and login-launch detection.
 //!
 //! - **状态以系统为准**：不另存开关。[`status`] 每次都问系统（macOS 的 `SMAppService.mainApp`、Windows 的
-//!   `HKCU\…\Run` 注册表项），用户在系统设置里关掉它时界面能看到。
+//!   `HKCU\…\Run` 注册表项、Linux 的 XDG autostart 桌面项），用户在系统设置里关掉它时界面能看到。
 //! - Registration follows a Settings edit, an onboarding confirmation, or an MSI choice.
 //!   Merely starting Oink or reading preferences never registers a login item.
 //! - [`launched_at_login`] / [`handle_autostart_arg`]：本次是否由登录项启动（是的话界面不弹主窗口）。
@@ -15,6 +15,8 @@ use std::process::ExitCode;
 
 use serde::{Deserialize, Serialize};
 
+#[cfg(target_os = "linux")]
+mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(any(windows, test))]
@@ -183,7 +185,9 @@ fn user_status() -> LaunchAtLoginStatus {
     return macos::status();
     #[cfg(windows)]
     return windows::status();
-    #[cfg(not(any(target_os = "macos", windows)))]
+    #[cfg(target_os = "linux")]
+    return linux::status();
+    #[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
     LaunchAtLoginStatus::unavailable(LaunchAtLoginProblem::UnsupportedPlatform)
 }
 
@@ -192,7 +196,9 @@ fn set_user_enabled(enabled: bool) -> Result<LaunchAtLoginStatus, String> {
     return macos::set_enabled(enabled);
     #[cfg(windows)]
     return windows::set_enabled(enabled);
-    #[cfg(not(any(target_os = "macos", windows)))]
+    #[cfg(target_os = "linux")]
+    return linux::set_enabled(enabled);
+    #[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
     {
         let _ = enabled;
         Err("unsupported_platform".into())
@@ -272,7 +278,9 @@ pub fn open_system_settings() -> Result<(), String> {
     return macos::open_system_settings();
     #[cfg(windows)]
     return windows::open_system_settings();
-    #[cfg(not(any(target_os = "macos", windows)))]
+    #[cfg(target_os = "linux")]
+    return linux::open_system_settings();
+    #[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
     Err("unsupported_platform".into())
 }
 
