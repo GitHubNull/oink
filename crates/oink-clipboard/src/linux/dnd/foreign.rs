@@ -13,6 +13,23 @@ use crate::linux::atoms;
 const FINISH_WATCHDOG: Duration = Duration::from_secs(2);
 const MAX_TYPE_LIST: usize = 256;
 
+/// What a same-source Enter means for the session already on the catcher.
+#[derive(Debug, PartialEq, Eq)]
+enum Reenter {
+    /// Migration churn or a finish in flight: the live session continues.
+    Continue,
+    /// The old drag ended without protocol teardown; this is a new drag.
+    Replace,
+}
+
+fn reenter_action(held: bool, finishing: bool, had_migration: bool) -> Reenter {
+    if held || finishing || had_migration {
+        Reenter::Continue
+    } else {
+        Reenter::Replace
+    }
+}
+
 impl Run {
     pub(super) fn foreign_message(&mut self, kind: u64, data: [u32; 5]) {
         enum Kind {
@@ -33,7 +50,8 @@ impl Run {
         } else {
             Kind::Other
         };
-        if self.migration.is_some() || self.migration_left.is_some() {
+        let had_migration = self.migration.is_some() || self.migration_left.is_some();
+        if had_migration {
             // A live message reached the replacement catcher, so the source's
             // hit test has moved; the former window's only pending message is
             // the absorbed Leave. Destroy it to keep the root clean.
@@ -43,7 +61,7 @@ impl Run {
             }
         }
         match kind {
-            Kind::Enter => self.foreign_enter(data),
+            Kind::Enter => self.foreign_enter(data, had_migration),
             Kind::Position => {
                 if let Some(foreign) = &mut self.foreign {
                     foreign.positions += 1;
@@ -56,7 +74,7 @@ impl Run {
         }
     }
 
-    fn foreign_enter(&mut self, data: [u32; 5]) {
+    fn foreign_enter(&mut self, data: [u32; 5], had_migration: bool) {
         let source = u64::from(data[0]);
         let version = data[1] >> 24;
         if !(3..=window::XDND_VERSION).contains(&version) {
@@ -77,8 +95,26 @@ impl Run {
         if names.is_empty() {
             return;
         }
-        if self.foreign.as_ref().is_some_and(|foreign| foreign.source == source) {
-            return; // Duplicate Enter for the same session.
+        let existing = self
+            .foreign
+            .as_ref()
+            .filter(|foreign| foreign.source == source)
+            .map(|foreign| (foreign.operation, foreign.finishing));
+        if let Some((operation, finishing)) = existing {
+            let held = self.held == Some(operation);
+            match reenter_action(held, finishing, had_migration) {
+                Reenter::Continue => {
+                    trace::reenter_ignored(operation.sequence);
+                    return;
+                }
+                Reenter::Replace => {
+                    // The previous drag from this source window ended without
+                    // a Leave/Drop (a Chromium cancel sends neither); keeping
+                    // it would swallow this and every later Enter.
+                    trace::reenter_replace(operation.sequence);
+                    self.retire_foreign();
+                }
+            }
         }
         let operation = DragOperation::new();
         trace::enter(operation.sequence, version, names.len(), &names);
@@ -188,6 +224,7 @@ impl Run {
             && let Some(foreign) = &self.foreign
         {
             let operation = foreign.operation;
+            trace::watchdog_lost(operation.sequence);
             self.retire_foreign();
             self.emit(PlatformDndEvent::SourceCatcherLost { operation });
         }
@@ -222,6 +259,7 @@ impl Run {
         }
         // Replacement churn is followed by an Enter on the new catcher; a
         // leave with no follow-up within the settle window is a real loss.
+        trace::migration_leave(foreign.operation.sequence);
         self.migration_left = Some((foreign.operation, std::time::Instant::now()));
     }
 
@@ -235,6 +273,7 @@ impl Run {
             return;
         }
         self.migration_left = None;
+        trace::migration_settle(operation.sequence, self.held == Some(operation));
         if self.held == Some(operation) {
             self.retire_foreign();
             self.emit(PlatformDndEvent::SourceCatcherLost { operation });
@@ -245,5 +284,29 @@ impl Run {
             }
             self.foreign = None;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_same_source_enter_without_teardown_replaces_the_stale_session() {
+        // A Chromium cancel sends neither Leave nor Drop: the leftover
+        // session is unheld, unfinished and has no migration pending, so the
+        // next Enter from the same source window must start a new session
+        // instead of being swallowed as a duplicate.
+        assert_eq!(reenter_action(false, false, false), Reenter::Replace);
+    }
+
+    #[test]
+    fn a_same_source_enter_during_migration_or_finish_continues_the_session() {
+        // Hold/resume replace the catcher mid-drag; the source's re-Enter on
+        // the new window is the same drag. A finish waits for its Drop.
+        assert_eq!(reenter_action(true, false, false), Reenter::Continue);
+        assert_eq!(reenter_action(false, true, false), Reenter::Continue);
+        assert_eq!(reenter_action(false, false, true), Reenter::Continue);
+        assert_eq!(reenter_action(true, true, true), Reenter::Continue);
     }
 }

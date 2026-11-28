@@ -23,6 +23,26 @@ const IDLE_TICK: Duration = Duration::from_millis(60);
 /// a replacement leave is followed immediately by an Enter on the new catcher.
 pub(super) const MIGRATION_SETTLE: Duration = Duration::from_millis(300);
 
+/// What an UnprobeSource (the router forgot the session) means for the
+/// foreign session still sitting on the catcher.
+#[derive(Debug, PartialEq, Eq)]
+enum UnprobeSourceAction {
+    /// No matching session; the command is not ours.
+    Ignore,
+    /// A finish is in flight: hide the catcher, keep the session for the Drop.
+    HideOnly,
+    /// No teardown will ever arrive: retire the session now.
+    Retire,
+}
+
+fn unprobe_source_action(matched: bool, finishing: bool) -> UnprobeSourceAction {
+    match (matched, finishing) {
+        (false, _) => UnprobeSourceAction::Ignore,
+        (true, true) => UnprobeSourceAction::HideOnly,
+        (true, false) => UnprobeSourceAction::Retire,
+    }
+}
+
 /// Everything the drag thread owns. The X connection lives and dies here.
 pub(super) struct Run {
     pub(super) shared: Arc<Shared>,
@@ -140,11 +160,29 @@ impl Run {
                 trace::unprobe();
             }
             Command::UnprobeSource(operation) => {
-                if self.foreign.as_ref().is_some_and(|foreign| foreign.operation == operation) {
-                    // Hide immediately; the source's Leave retires the session.
-                    self.held = None;
-                    self.probing = false;
-                    self.conn.unmap_window(self.catcher);
+                let matched = self
+                    .foreign
+                    .as_ref()
+                    .is_some_and(|foreign| foreign.operation == operation);
+                let finishing = matched && self.foreign.as_ref().is_some_and(|foreign| foreign.finishing);
+                trace::unprobe_source(operation.sequence, matched);
+                match unprobe_source_action(matched, finishing) {
+                    UnprobeSourceAction::Ignore => {}
+                    UnprobeSourceAction::HideOnly => {
+                        // A finish is waiting for the source's Drop on the
+                        // (now hidden) catcher; that Drop retires the session.
+                        self.held = None;
+                        self.probing = false;
+                        self.conn.unmap_window(self.catcher);
+                    }
+                    UnprobeSourceAction::Retire => {
+                        // The router forgot the session and no Leave/Drop may
+                        // ever come (a Chromium cancel sends neither), so
+                        // waiting would leave a zombie that swallows the next
+                        // drag's Enter from the same source window.
+                        self.probing = false;
+                        self.retire_foreign();
+                    }
                 }
             }
             Command::HoldSource { operation, reply } => {
@@ -159,6 +197,7 @@ impl Run {
             }
             Command::FinishSource { operation, accept, reply } => {
                 let ok = self.finish(operation, accept);
+                trace::finish_source(operation.sequence, accept, ok);
                 let _ = reply.send(ok);
             }
             Command::Begin { spec, reply } => {
@@ -374,5 +413,25 @@ pub(super) fn run(shared: Arc<Shared>, commands: mpsc::Receiver<Command>, wake: 
         };
         let _ = crate::linux::sys::wait_readable2(run.conn.fd(), wake.fd(), timeout);
         wake.drain();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unprobe_source_retires_a_session_that_can_never_see_teardown() {
+        // The router forgot the session; a cancel may never produce the
+        // Leave/Drop the old hide-only path waited for, so the session must
+        // be retired here or it swallows the next drag's Enter.
+        assert_eq!(unprobe_source_action(true, false), UnprobeSourceAction::Retire);
+    }
+
+    #[test]
+    fn unprobe_source_keeps_a_finishing_session_for_its_drop() {
+        assert_eq!(unprobe_source_action(true, true), UnprobeSourceAction::HideOnly);
+        assert_eq!(unprobe_source_action(false, false), UnprobeSourceAction::Ignore);
+        assert_eq!(unprobe_source_action(false, true), UnprobeSourceAction::Ignore);
     }
 }

@@ -37,6 +37,20 @@ enum Kind {
     Grab = 19,
     /// Hosted-drag target status; `result` carries accept | want-position << 1.
     OwnStatus = 20,
+    /// Router forgot the source session; `result` says a session matched.
+    UnprobeSource = 21,
+    /// finish_source command: `accepted` is the requested verdict, `result` the outcome.
+    FinishSource = 22,
+    /// Leave absorbed on the replaced catcher; the settle window decides.
+    MigrationLeave = 23,
+    /// Migration settle expired; `held` says the loss was reported upstream.
+    MigrationSettle = 24,
+    /// A same-source Enter replaced a session that never saw protocol teardown.
+    ReenterReplace = 25,
+    /// A finishing session timed out waiting for the source's Drop.
+    WatchdogLost = 26,
+    /// A same-source Enter continued the live session (migration/finish churn).
+    ReenterIgnored = 27,
 }
 
 fn admit_in(window: &mut (Instant, u32)) -> Option<bool> {
@@ -167,6 +181,48 @@ pub(super) fn own_status(session: u64, accepted: bool, want_position: bool) {
 pub(super) fn grab(status: u8) {
     let Some(truncated) = admitted() else { return };
     tracing::info!(target: "oink_dnd_x11", kind = Kind::Grab as u8, result = status,
+        truncated, "dnd x11");
+}
+
+pub(super) fn unprobe_source(session: u64, matched: bool) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::UnprobeSource as u8, session,
+        result = u8::from(matched), truncated, "dnd x11");
+}
+
+pub(super) fn finish_source(session: u64, accept: bool, ok: bool) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::FinishSource as u8, session,
+        accepted = u8::from(accept), result = u8::from(ok), truncated, "dnd x11");
+}
+
+pub(super) fn migration_leave(session: u64) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::MigrationLeave as u8, session,
+        truncated, "dnd x11");
+}
+
+pub(super) fn migration_settle(session: u64, held: bool) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::MigrationSettle as u8, session,
+        held = u8::from(held), truncated, "dnd x11");
+}
+
+pub(super) fn reenter_replace(session: u64) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::ReenterReplace as u8, session,
+        truncated, "dnd x11");
+}
+
+pub(super) fn watchdog_lost(session: u64) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::WatchdogLost as u8, session,
+        truncated, "dnd x11");
+}
+
+pub(super) fn reenter_ignored(session: u64) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::ReenterIgnored as u8, session,
         truncated, "dnd x11");
 }
 
