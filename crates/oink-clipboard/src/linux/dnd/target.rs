@@ -268,6 +268,7 @@ fn capture_read(operation: DragOperation, source: u64, types: &[String]) -> io::
         roots: Vec::new(),
     };
     inventory.validate().map_err(content::unavailable)?;
+    ship_native(&mut items, &inventory);
     let read_snapshot = snapshot.clone();
     let read: content::clipboard::ReadRepresentation = Box::new(move |id| {
         let bytes = read_snapshot
@@ -306,6 +307,14 @@ fn representation(id: u32, name: &str, standard: Option<StandardFormat>, size: u
         data: RepresentationData::Reader {
             size: ContentSize::Known(size),
         },
+    }
+}
+
+/// The peer rebuilds the drag inventory from native items only; without one
+/// the offer arrives empty and the target rejects it as Unsupported.
+fn ship_native(items: &mut Vec<ClipData>, inventory: &Inventory) {
+    if let Some(item) = inventory.items.first() {
+        items.push(ClipData::Native { platform: ClipPlatform::Linux, item: item.clone() });
     }
 }
 
@@ -427,30 +436,8 @@ pub(super) fn catcher_geometry(at: Point, root: (u32, u32)) -> (i32, i32, u32, u
     }
 }
 
+// The bare `target/` gitignore rule swallows a `target/` module directory, so
+// the test file lives beside this module instead.
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn catcher_geometry_extends_along_the_near_edge_and_clamps() {
-        let root = (1920, 1080);
-        assert_eq!(catcher_geometry(Point::new(2.0, 500.0), root), (0, 468, 8, 64));
-        assert_eq!(catcher_geometry(Point::new(1918.0, 500.0), root), (1912, 468, 8, 64));
-        assert_eq!(catcher_geometry(Point::new(900.0, 1.0), root), (868, 0, 64, 8));
-        assert_eq!(catcher_geometry(Point::new(900.0, 1078.0), root), (868, 1072, 64, 8));
-        assert_eq!(catcher_geometry(Point::new(1.0, 3.0), root), (0, 0, 8, 64));
-        assert_eq!(catcher_geometry(Point::new(0.0, 1075.0), root), (0, 1016, 8, 64));
-        assert_eq!(catcher_geometry(Point::new(100.0, 100.0), root), (96, 68, 8, 64));
-    }
-
-    #[test]
-    fn text_translation_decodes_latin1_and_drops_bad_png() {
-        assert_eq!(
-            translate_item(atoms::STRING, b"A\xe9"),
-            vec![ClipData::Text("A\u{e9}".into())]
-        );
-        assert_eq!(translate_item(atoms::UTF8, "hi".as_bytes()), vec![ClipData::Text("hi".into())]);
-        assert!(translate_item(atoms::IMAGE_PNG, b"notpng").is_empty());
-        assert!(translate_item(atoms::URI_LIST, b"file:///x").is_empty());
-    }
-}
+#[path = "target_tests.rs"]
+mod tests;

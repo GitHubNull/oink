@@ -186,6 +186,8 @@ class FramingTests(unittest.TestCase):
                  'linux_dnd_trace_scenarios.py',
                  'crates/oink-clipboard/src/linux/dnd/ghost.rs',
                  'crates/oink-clipboard/src/linux/dnd/ghost/tests.rs',
+                 'crates/oink-clipboard/src/linux/dnd/target.rs',
+                 'crates/oink-clipboard/src/linux/dnd/target_tests.rs',
                  'crates/oink-clipboard/src/linux/dnd/trace.rs',
                  'linux_audio_enumerate_probe.py',
                  'test_linux_audio_enumerate_probe.py',
