@@ -192,6 +192,13 @@ impl Conn {
         unsafe { (self.xlib.XMapRaised)(self.dpy, window) };
     }
 
+    /// Raise on an already-mapped window: XMapRaised is a no-op there, but
+    /// the catcher must return to the top of the stack on every probe.
+    pub(crate) fn raise_window(&self, window: u64) {
+        // SAFETY: window was created on this connection.
+        unsafe { (self.xlib.XRaiseWindow)(self.dpy, window) };
+    }
+
     pub(crate) fn unmap_window(&self, window: u64) {
         // SAFETY: window was created on this connection.
         unsafe { (self.xlib.XUnmapWindow)(self.dpy, window) };

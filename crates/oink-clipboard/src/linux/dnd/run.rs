@@ -84,19 +84,21 @@ impl Run {
         }
         self.foreign = None;
         self.held = None;
-        if self.probing {
-            // Probe means "watch this point until unprobe"; park the catcher
-            // back on the probe point for the next drag.
-            self.place_catcher(self.probe_at);
-        } else {
-            self.conn.unmap_window(self.catcher);
-        }
+        // Probe means "watch this point until unprobe"; park the catcher back
+        // on the probe point for the next drag. The strip is never unmapped:
+        // a foreign drag's hit-test cache is built when the drag starts, so
+        // the window must be mapped and correctly placed before it begins.
+        self.place_catcher(self.probe_at);
     }
 
     fn place_catcher(&mut self, at: Point) {
         let (x, y, w, h) = target::catcher_geometry(at, self.conn.root_size());
         self.conn.move_resize_window(self.catcher, x, y, w, h);
         self.conn.map_raised(self.catcher);
+        // XMapRaised is a no-op on an already-mapped window; re-raise so
+        // overlays mapped above us since the last probe cannot steal the
+        // source's hit test.
+        self.conn.raise_window(self.catcher);
     }
 
     fn new_catcher_window(&self) -> Option<u64> {
@@ -107,6 +109,7 @@ impl Run {
             self.atoms.atom_type,
             &[window::XDND_VERSION],
         );
+        window::name_catcher(&self.conn, window);
         Some(window)
     }
 
@@ -155,7 +158,10 @@ impl Run {
             Command::Unprobe => {
                 self.probing = false;
                 if self.held.is_none() {
-                    self.conn.unmap_window(self.catcher);
+                    // Keep the strip mapped; hiding it between probes would
+                    // make us invisible to a drag whose hit-test cache was
+                    // already built.
+                    self.place_catcher(self.probe_at);
                 }
                 trace::unprobe();
             }
@@ -170,10 +176,10 @@ impl Run {
                     UnprobeSourceAction::Ignore => {}
                     UnprobeSourceAction::HideOnly => {
                         // A finish is waiting for the source's Drop on the
-                        // (now hidden) catcher; that Drop retires the session.
+                        // catcher; that Drop retires the session.
                         self.held = None;
                         self.probing = false;
-                        self.conn.unmap_window(self.catcher);
+                        self.place_catcher(self.probe_at);
                     }
                     UnprobeSourceAction::Retire => {
                         // The router forgot the session and no Leave/Drop may
@@ -339,6 +345,7 @@ pub(super) fn run(shared: Arc<Shared>, commands: mpsc::Receiver<Command>, wake: 
         let xdnd = Xdnd::load(&conn).map_err(platform)?;
         let catcher = conn.create_override_window(0).map_err(platform)?;
         conn.change_property32(catcher, xdnd.aware, atoms.atom_type, &[window::XDND_VERSION]);
+        window::name_catcher(&conn, catcher);
         // The drag source endpoint stays unmapped; only protocol peers see
         // it. PropertyChangeMask lets ownership installs round-trip a server
         // timestamp through this window.
@@ -378,6 +385,10 @@ pub(super) fn run(shared: Arc<Shared>, commands: mpsc::Receiver<Command>, wake: 
         own: None,
         ghost: None,
     };
+    // Map the catcher before any drag can start: Chromium builds its drag
+    // hit-test cache from the window tree at drag start, so the edge strip
+    // must exist, mapped and correctly placed, from the very first frame.
+    run.place_catcher(run.probe_at);
     let mut stopping = false;
     loop {
         while let Ok(command) = commands.try_recv() {

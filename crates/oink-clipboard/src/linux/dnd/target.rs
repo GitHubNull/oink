@@ -415,24 +415,34 @@ pub(super) fn detected_event(operation: DragOperation, items: Vec<ClipData>) -> 
 }
 
 /// Normalize the requested probe point into catcher window geometry: 8 px
-/// across the approached edge, 64 px along it. The normal axis keeps the old
-/// footprint, but the tangent length covers probe follow lag (12 reference
-/// units between `Probe` updates) so a drag sliding along the edge cannot
-/// leave the window before an authorized hold replaces it with the root span.
+/// across the approached edge, spanning the whole edge. Chromium's drag
+/// hit-test caches every window's mapped-state and geometry when the drag
+/// starts (WindowCache, ui/gfx/x/window_cache.cc) and, inside its modal drag
+/// loop, may never dispatch the structure events that would update them. A
+/// permanently mapped strip that covers the entire edge is therefore the only
+/// shape that is guaranteed visible and correctly positioned in that cache,
+/// no matter where along the edge the pointer arrives.
 pub(super) fn catcher_geometry(at: Point, root: (u32, u32)) -> (i32, i32, u32, u32) {
     const DEPTH: i64 = 8;
-    const LONG: i64 = 64;
     let width = i64::from(root.0);
     let height = i64::from(root.1);
     let x = at.x.round() as i64;
     let y = at.y.round() as i64;
-    let along = |start: i64, limit: i64| start.clamp(0, (limit - LONG).max(0)) as i32;
-    let near = |value: i64, limit: i64| (value - DEPTH / 2).clamp(0, (limit - DEPTH).max(0)) as i32;
     let left_or_right = x.abs().min((width - 1 - x).abs()) <= y.abs().min((height - 1 - y).abs());
     if left_or_right {
-        (near(x, width), along(y - LONG / 2, height), DEPTH as u32, LONG as u32)
+        let edge = if (width - 1 - x).abs() < x.abs() {
+            (width - DEPTH).max(0)
+        } else {
+            0
+        };
+        (edge as i32, 0, DEPTH as u32, root.1)
     } else {
-        (along(x - LONG / 2, width), near(y, height), LONG as u32, DEPTH as u32)
+        let edge = if (height - 1 - y).abs() < y.abs() {
+            (height - DEPTH).max(0)
+        } else {
+            0
+        };
+        (0, edge as i32, root.0, DEPTH as u32)
     }
 }
 

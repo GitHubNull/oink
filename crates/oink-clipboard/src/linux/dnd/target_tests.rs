@@ -2,15 +2,15 @@ use super::*;
 use super::*;
 
 #[test]
-fn catcher_geometry_extends_along_the_near_edge_and_clamps() {
+fn catcher_geometry_spans_the_whole_near_edge() {
     let root = (1920, 1080);
-    assert_eq!(catcher_geometry(Point::new(2.0, 500.0), root), (0, 468, 8, 64));
-    assert_eq!(catcher_geometry(Point::new(1918.0, 500.0), root), (1912, 468, 8, 64));
-    assert_eq!(catcher_geometry(Point::new(900.0, 1.0), root), (868, 0, 64, 8));
-    assert_eq!(catcher_geometry(Point::new(900.0, 1078.0), root), (868, 1072, 64, 8));
-    assert_eq!(catcher_geometry(Point::new(1.0, 3.0), root), (0, 0, 8, 64));
-    assert_eq!(catcher_geometry(Point::new(0.0, 1075.0), root), (0, 1016, 8, 64));
-    assert_eq!(catcher_geometry(Point::new(100.0, 100.0), root), (96, 68, 8, 64));
+    assert_eq!(catcher_geometry(Point::new(2.0, 500.0), root), (0, 0, 8, 1080));
+    assert_eq!(catcher_geometry(Point::new(1918.0, 500.0), root), (1912, 0, 8, 1080));
+    assert_eq!(catcher_geometry(Point::new(900.0, 1.0), root), (0, 0, 1920, 8));
+    assert_eq!(catcher_geometry(Point::new(900.0, 1078.0), root), (0, 1072, 1920, 8));
+    assert_eq!(catcher_geometry(Point::new(1.0, 3.0), root), (0, 0, 8, 1080));
+    assert_eq!(catcher_geometry(Point::new(0.0, 1075.0), root), (0, 0, 8, 1080));
+    assert_eq!(catcher_geometry(Point::new(100.0, 100.0), root), (0, 0, 8, 1080));
 }
 
 #[test]

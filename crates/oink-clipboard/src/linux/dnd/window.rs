@@ -7,6 +7,17 @@ use std::io;
 pub(super) const XDND_VERSION: u32 = 5;
 pub(super) const MAX_INLINE_TYPES: usize = 3;
 
+/// Predefined X11 atoms that need no interning; required so Chromium's
+/// WindowCache walk (has_wm_name) returns the catcher at all.
+const XA_WM_NAME: u64 = 39;
+const XA_STRING: u64 = 31;
+
+/// Name a catcher window; without WM_NAME Chromium's cached hit-test walk
+/// skips the window and targets whatever is stacked below it.
+pub(super) fn name_catcher(conn: &Conn, window: u64) {
+    conn.change_property(window, XA_WM_NAME, XA_STRING, 8, b"Oink drag catcher");
+}
+
 pub(super) struct Xdnd {
     pub(super) selection: u64,
     pub(super) aware: u64,
