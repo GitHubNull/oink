@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run native probes against private X11, D-Bus and hardware-free audio services."""
 import argparse
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,18 @@ import subprocess
 import sys
 import tempfile
 import time
+
+PR_SET_PDEATHSIG = 1
+
+
+def die_with_parent():
+    # Children run in their own session (killpg cleanup), so a SIGKILLed
+    # harness would orphan them; PDEATHSIG makes the kernel deliver SIGTERM
+    # when the harness dies. The getppid recheck closes the fork/prctl race.
+    ctypes.CDLL(None).prctl(PR_SET_PDEATHSIG, signal.SIGTERM)
+    if os.getppid() == 1:
+        os._exit(1)
+
 
 PIPEWIRE_CONFIG = '''context.properties = {
     core.daemon = true
@@ -133,7 +146,8 @@ class Session:
         self.logs.append(log)
         process = subprocess.Popen(command, env=environment or self.env,
                                    stdin=subprocess.DEVNULL, stdout=log, stderr=log,
-                                   start_new_session=True, pass_fds=pass_fds)
+                                   start_new_session=True, preexec_fn=die_with_parent,
+                                   pass_fds=pass_fds)
         self.processes.append((name, process))
         return process
 
@@ -244,7 +258,8 @@ class Session:
                 f'Private audio service exposed unexpected nodes: sinks={sink_names} sources={source_names}')
 
     def execute(self, command, timeout):
-        process = subprocess.Popen(command, env=self.env, start_new_session=True)
+        process = subprocess.Popen(command, env=self.env, start_new_session=True,
+                                   preexec_fn=die_with_parent)
         self.processes.append(('probe', process))
         try:
             return process.wait(timeout=timeout)
