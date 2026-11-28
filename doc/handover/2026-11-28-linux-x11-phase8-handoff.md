@@ -2,12 +2,12 @@
 
 ## 0. 一句话状态
 
-**阶段 7（协议、设置与桌面配套）W1–W8 全部实现并逐波本地提交：Unknown 解码门、InputTransform Linux 槽全链、XDG 登录项、崩溃信号数值胶囊、本地 .deb 更新、设置面收尾、Win→Linux 拖拽虚影、C4 出向仪器化。** 全部门禁绿（全量 workspace 测试 10 failed ⊆ 登记基线 12，W1 顺带修复 2 条，零新增）。**未推送**；阶段 8（打包/安装态）未开始；C4 待用户按 §4 流程复测一次。
+**阶段 7（协议、设置与桌面配套）W1–W8 全部实现并逐波本地提交：Unknown 解码门、InputTransform Linux 槽全链、XDG 登录项、崩溃信号数值胶囊、本地 .deb 更新、设置面收尾、Win→Linux 拖拽虚影、C4 出向仪器化；C4（Linux→Windows 浏览器拖拽）四轮根因修复后已闭环——2026-11-29 用户目视确认 Chrome 文字拖入 Win11 记事本成功。** 全部门禁绿（全量 workspace 测试 10 failed ⊆ 登记基线 12，W1 顺带修复 2 条，零新增）。**21 个提交未推送**；阶段 8（打包/安装态）未开始；反向遗留项（Win11→Linux Chrome 页面区打开链接）见 §4.3。
 
 ## 1. 仓库、环境与 git 状态
 
 - 仓库：`/home/wgh/dev/cross_platform_app/oink`，分支 `main`，工作区干净；未创建任何 tag/release。
-- 远端：`origin` = `git@github.com:GitHubNull/oink`（**公开仓库**，commit 内容勿写入内网地址/主机名/凭证）。本地领先 `origin/main`（`6827051`）**14 个提交**，推送须用户当次明确授权。
+- 远端：`origin` = `git@github.com:GitHubNull/oink`（**公开仓库**，commit 内容勿写入内网地址/主机名/凭证）。本地领先 `origin/main`（`6827051`）**21 个提交**，推送须用户当次明确授权。
 - 基线环境：Linux Mint（Cinnamon，X11，真实会话 `DISPLAY=:0`）；私有 Xephyr 供探针；bounded = `systemd-run --user --scope -p MemoryMax=4G -p CPUQuota=200% -p TasksMax=1024`（全量 cargo test **不加** bounded）。
 - 登记失败基线：`.release-tools/linux-probes/phase5-gate-2026-11-21/w7/gates/failed-names.txt`（12 条；其中两条 echo marker 已被 W1 修复，现行期望 = 10 条）。
 
@@ -28,6 +28,13 @@
 | `5de7d12` | 测试基建 | native harness 子进程 PDEATHSIG（harness 被 SIGKILL 时 Xephyr 等不再孤儿化，实测随死） |
 | `23e6433` | W7 | Win→Linux 拖拽虚影（depth-32 ARGB ghost、跟随/换图/单点销毁、穿透命中测试、无 visual 降级） |
 | `a5bcd0a` | W8 | C4 出向仪器化（`linux/dnd/trace.rs` 纯数值轨迹 kind 10–18 + agent 白名单 `x11_dnd_numeric_field`） |
+| `416cd02` | 收尾 | 阶段 7 实施记录 + 阶段 8 交接文档初版 |
+| `c2b91ba` | 测试 | dpkg-deb 真实打包 staging、C4 trace 端到端（kind 15→10→14→12→13→16）、虚影像素验证 |
+| `0d1f919` | W7 修复 | 虚影在场时对端文件夹拖放恢复 |
+| `29dcdc6` | C4-1 | 拖拽捕获发出 Native 项——此前捕获不产 Native → 空 wire inventory → 0.3.5 wanted(Windows)=0 → 对端 Unsupported |
+| `d818280` | C4-2 | 会话拆除全路径埋点（kind 21–27）+ 僵尸会话自愈（Chromium 取消可不发 Leave/Drop） |
+| `9bca908` | C4-3 | catcher 永久边缘条 + WM_NAME + 每次 probe XRaiseWindow——Chromium WindowCache 拖拽起始即固化 mapped/几何，且 walk 要求 WM_NAME |
+| `c3bde64` | C4-4 | capture 所有权校验放宽 owner!=0——Chromium 用 dummy window 持有 XdndSelection 而 Enter 报 aura 窗口；新增 kind=28 失败原因码 |
 
 ## 3. 阶段 8 登记事项（打包时必须处理）
 
@@ -38,19 +45,26 @@
 5. **虚影退化口径**：无 depth-32 TrueColor visual 的 X 服务器（极少见）与无效/超限 DragImage 均降级为无影拖拽，仅发纯数值 `oink_dnd_x11` 事件（kind 1–4）；无合成器环境下 override-redirect ARGB 窗由 X 服务器直接合成，实测 Xephyr 24-bit（含 32 位 visual）正常。
 6. **架构口径**：.deb `Architecture` 按 `std::env::consts::ARCH`（amd64/arm64）；非 dpkg 系发行版报「缺 dpkg-deb」明确错误，不误判包损坏。
 
-## 4. C4 复测流程（需用户操作一次）
+## 4. C4 闭环记录（2026-11-29）
 
-目的：判别 Linux→Windows 浏览器拖拽的 XdndEnter 是否到达过 Linux catcher（此前诊断窗口内只有 Nemo 文件拖拽，无浏览器源记录）。
+**结论：已闭环。** 2026-11-29 用户目视确认：Chrome 选中文字慢拖到屏幕左缘进入 Windows，Win11 记事本出现该文字；此前的「到边缘变 + 图标、寸步难行」已消失。
 
-1. 双方在线，打开设置→诊断开关（诊断记录开启）。
-2. 从 Linux 浏览器（Chromium/Firefox 各试一次更佳）拖一段文字/链接到屏幕边缘，尝试移交给 Windows；无论成功与否都做下一步。
-3. 导出诊断包（设置→诊断→导出），解出 `merged.ndjson`。
-4. 检索 `"oink_dnd_x11"` 行（时间戳为 UTC，本机 +8 换算）：
-   - `kind=15`（probe）应有：证明探测窗在边缘就位；
-   - `kind=10`（enter，含 version/types/kind_mask）：**有** = 浏览器源到过 catcher，问题在后续链路；**无** = 浏览器 XDND 源从未 enter（坐实此前判定，转平台限制定性）；
-   - `kind=14`（capture，含 result/reps/bytes/elapsed_us）、`kind=11/12/13`（leave/drop/finish）按实际路径出现；
-   - `kind=1–4` 为拖拽虚影事件（本机作为源时）。
-5. 把 ndjson 中 `oink_dnd_x11` 行交给代理定性（纯数值、无正文，可直接粘贴）。
+### 4.1 四轮根因与修复
+
+1. `29dcdc6` **数据面**：捕获不发 `ClipData::Native` → wire inventory 空 → 0.3.5 对端 `wanted(Windows)=0` → Unsupported。修复 `ship_native`。
+2. `d818280` **生命周期**：拆除路径不可见 + 僵尸会话（Chromium 取消可不发 Leave/Drop）。新增 kind 21–27 埋点与自愈。
+3. `9bca908` **命中测试**：Chromium `WindowCache` 在拖拽起始固化窗口 mapped/几何，模态拖拽循环不派结构事件，probe 时才映射的 catcher 对其不可见；且其 walk 要求 `has_wm_name`，无名的 catcher 被跳过、拖拽落到下方窗口。修复为永久全跨边缘条 + WM_NAME + 每次 probe `XRaiseWindow`。
+4. `c3bde64` **所有权**：Chromium 用 dummy window（其 `XOSExchangeDataProvider` 的 `x_window_`）持有 XdndSelection，而 `XdndEnter` data[0] 报 aura 窗口 → 我们的 `owner==source` 校验 1ms 内拒捕。放宽为 `owner!=0`（转换寻址 selection，永远到达真 owner），并加 kind=28 失败原因码。
+
+### 4.2 复测证据
+
+- `oink_dnd_x11` 轨迹（`/tmp/oink-live-agent.log`，11-28 晚用户复测共 26 个会话）：Chrome 外来拖拽会话完整走通 `kind=10`（version=5，types 7–12）→ `kind=14 result=1 reps=7–12 bytes=1600–1851 elapsed_us≈8.6ms` → `kind=13 accepted=1`；Firefox 双向同时正常。
+- 后续取证入口：检索 `"oink_dnd_x11"` 行（UTC，+8 换算），正常序列 15→10→14→12→13→16（probe→enter→capture→drop→finish→unprobe_source）。
+
+### 4.3 遗留项（独立登记，未修）
+
+- **反向 Win11→Linux：Chrome 链接拖到 Linux Chrome 页面区不打开**（拖到地址栏可以；拖到 Linux Firefox 可以；从 Linux Firefox 拖到 Win11 Chrome 也可以）。本机 own-drag 轨迹里对应落点 `OwnStatus result=0`（目标拒绝），属 Linux Chrome 作为 XDND 目标的接收侧问题，与 C4 数据/投递管线无关，待排。
+- Chrome 链接的 Linux→Windows 方向与文字同一管线（capture rep 集合含 uri-list，轨迹已见 7–12 rep 成功），用户下次顺手复测即可关闭。
 
 ## 5. 真会话复测清单（用户按需）
 
@@ -60,7 +74,7 @@
 | 登录项 | 设置→通用→开机启动 开/关 | `~/.config/autostart/oink.desktop` 出现/消失，重登生效（调试栈按设计不注册，需安装态；调试栈拒绝注册与状态查询已于 11-28 晚活测，见 §8） |
 | .deb 安装 | 设置→升级→拖入阶段 8 产物 .deb | 校验通过→「打开系统安装器并退出 Oink」；坏包/降级/缺 X-Oink-Build 明确拒绝（stage 校验链已用真实 dpkg-deb 活测，见 §8） |
 | 虚影目视 | Win11 拖文件/文本到本机（本机为源反向也试） | 本机作为源拖出时指针旁有缩略虚影跟随，落点/取消后消失 |
-| C4 取证 | 按 §4 | `oink_dnd_x11` 数值行 |
+| C4 | 按 §4.2 | 文字方向已目视确认（11-29）；链接方向顺手复测；反向页面区问题见 §4.3 |
 
 ## 6. 环境坑与排障实证（本轮新增）
 
@@ -86,5 +100,5 @@
 - **autostart 活测（只读+拒绝路径）**：`launch_at_login_status` 返回 `state=unavailable / problem=main_app_required / prelogin=unsupported`（如实上报）；`set_launch_at_login(true)` 被 `invalid_state` 拒绝且 `~/.config/autostart/oink.desktop` 零写盘（调试栈 packaged() 门按设计生效）。
 - **.deb stage 真实工具活测**：`local_deb.rs` 新增测试用真实 `dpkg-deb --build` 造包跑真 `stage()`——好包字段全对（version/build/arch/source_tree/sha256），错产品 WrongProduct，缺 X-Oink-Build CorruptPackage；dpkg-deb 缺失时优雅跳过。
 - **roles 二进制坑（后续代理注意）**：`.release-tools/linux-probes/dnd-roles` 是 11-17 旧协议版（R 帧字段数与现行 `linux_dnd_protocol.FIELDS` 不符，报 invalid report shape/status）；现行二进制用 `.release-tools/linux-probes/phase5-gate-2026-11-21/w7/bin/dnd-roles`（sha256 c157533e…，phase6 同哈希）。
-- **残留说明**：测试令牌 b3 留在本机剪贴板（原内容为空被覆盖前未备份——Windows 侧初始为空，本机侧为临时令牌链）；实栈 `oink-agent run`（后台任务）仍在跑，供用户直接做 §4 C4 复测，不需要时 `oink-agent stop` 或杀进程即可。
-- **仍属用户物理项**：C4 真浏览器拖拽（Chromium 无视 XTEST 拖拽起始，已登记平台限制）、键映射真键注入（红线）、虚影真链目视、.deb 实际安装（阶段 8 产物 + 系统安装器）。
+- **残留说明**：测试令牌 b3 留在本机剪贴板（原内容为空被覆盖前未备份——Windows 侧初始为空，本机侧为临时令牌链）；实栈 `oink-agent run` + UI（后台任务）仍在跑，供用户继续做链接方向/反向遗留复测，不需要时 `oink-agent stop` 或杀进程即可。C4 已于 11-29 闭环（§4）。
+- **仍属用户物理项**：键映射真键注入（红线）、虚影真链目视、.deb 实际安装（阶段 8 产物 + 系统安装器）；C4 真浏览器拖拽已于 11-29 目视确认（§4）。
