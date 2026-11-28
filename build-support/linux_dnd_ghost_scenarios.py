@@ -43,7 +43,7 @@ def png_rgba(width, height, pixel):
 def ghosts(probe):
     probe.send({'cmd': 'inspect'})
     return [window for window in probe.event('ghost')['windows']
-            if window['depth'] == 32 and window['viewable']]
+            if window['depth'] == 32 and window['viewable'] and window['override']]
 
 
 def wait_ghost(probe, predicate, seconds=5):

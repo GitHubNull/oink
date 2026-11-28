@@ -38,6 +38,9 @@ pub(super) struct Run {
     /// out the settle window to tell replacement churn from a real loss.
     pub(super) migration_left: Option<(DragOperation, std::time::Instant)>,
     pub(super) source_window: u64,
+    /// Mapped only while our constructed drag holds the pointer grab; the
+    /// grab window itself never takes part in hit testing (skip lists).
+    pub(super) grip: u64,
     pub(super) serve: serve::State,
     pub(super) probing: bool,
     pub(super) probe_at: Point,
@@ -257,6 +260,7 @@ impl Run {
                     operation,
                     dropped: false,
                 });
+                trace::own_finish(operation.sequence, false);
             }
             return;
         }
@@ -290,7 +294,7 @@ impl Run {
 }
 
 pub(super) fn run(shared: Arc<Shared>, commands: mpsc::Receiver<Command>, wake: Arc<Wakeup>) {
-    let setup = || -> Result<(Conn, Atoms, Xdnd, u64, u64), ClipboardError> {
+    fn setup() -> Result<(Conn, Atoms, Xdnd, u64, u64, u64), ClipboardError> {
         let conn = Conn::open().map_err(platform)?;
         let atoms = Atoms::load(&conn).map_err(platform)?;
         let xdnd = Xdnd::load(&conn).map_err(platform)?;
@@ -301,9 +305,13 @@ pub(super) fn run(shared: Arc<Shared>, commands: mpsc::Receiver<Command>, wake: 
         // timestamp through this window.
         let source_window =
             conn.create_override_window(x11::PROPERTY_CHANGE_MASK).map_err(platform)?;
-        Ok((conn, atoms, xdnd, catcher, source_window))
-    };
-    let Ok((conn, atoms, xdnd, catcher, source_window)) = setup() else {
+        // XGrabPointer needs a viewable window; the grip is a 1x1 InputOnly
+        // corner window mapped only for the grab lifetime.
+        let grip = conn.create_override_window(0).map_err(platform)?;
+        conn.move_resize_window(grip, 0, 0, 1, 1);
+        Ok((conn, atoms, xdnd, catcher, source_window, grip))
+    }
+    let Ok((conn, atoms, xdnd, catcher, source_window, grip)) = setup() else {
         return;
     };
     let (jobs_tx, jobs_rx) = mpsc::channel();
@@ -322,6 +330,7 @@ pub(super) fn run(shared: Arc<Shared>, commands: mpsc::Receiver<Command>, wake: 
         migration: None,
         migration_left: None,
         source_window,
+        grip,
         serve: serve::State::default(),
         probing: false,
         probe_at: Point::default(),

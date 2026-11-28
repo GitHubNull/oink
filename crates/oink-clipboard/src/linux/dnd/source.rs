@@ -1,6 +1,7 @@
 //! Source side of XDND: our own drag, driven by an injected left press. The
 //! thread polls the pointer (button mask included), discovers the XdndAware
 //! window under it, sends Enter/Position and finishes with Drop/Finished.
+use super::trace;
 use super::window::{self, Xdnd};
 use crate::dnd::DragOperation;
 use crate::linux::x11::Conn;
@@ -10,6 +11,9 @@ pub(super) const POLL_INTERVAL: Duration = Duration::from_millis(40);
 pub(super) const POSITION_INTERVAL: Duration = Duration::from_millis(120);
 /// A target that never answers Finished cannot hold the session hostage.
 pub(super) const FINISH_TIMEOUT: Duration = Duration::from_secs(2);
+/// A release into a target whose first XdndStatus is still in flight waits
+/// this long for the verdict instead of leaving immediately.
+pub(super) const RELEASE_GRACE: Duration = Duration::from_millis(250);
 
 /// The target our drag is currently talking to.
 pub(super) struct Current {
@@ -28,6 +32,13 @@ pub(super) struct Own {
     pub(super) wants_position: bool,
     pub(super) last_position: Instant,
     pub(super) last_point: (i32, i32),
+    /// Total Position messages sent in this session (diagnostics only).
+    pub(super) positions: u32,
+    /// Whether the current target has answered at least one XdndStatus.
+    pub(super) status_seen: bool,
+    /// Set when the button released into a target that has not answered yet;
+    /// the verdict is awaited for [`RELEASE_GRACE`].
+    pub(super) release_at: Option<Instant>,
     /// Set once the button release submits the drop; waits for Finished.
     pub(super) awaiting_finished: Option<Instant>,
 }
@@ -46,6 +57,9 @@ impl Own {
             wants_position: false,
             last_position: Instant::now(),
             last_point: (i32::MIN, i32::MIN),
+            positions: 0,
+            status_seen: false,
+            release_at: None,
             awaiting_finished: None,
         }
     }
@@ -57,6 +71,7 @@ impl Own {
     }
 
     pub(super) fn send_enter(&self, conn: &Conn, xdnd: &Xdnd, dest: u64, version: u32) {
+        trace::own_enter(self.operation.sequence, version, self.types.len());
         let data = window::enter(self.source, version, &self.types, self.more);
         conn.send_client_message(dest, xdnd.enter, data);
     }
@@ -66,6 +81,7 @@ impl Own {
         conn.send_client_message(dest, xdnd.position, data);
         self.last_position = Instant::now();
         self.last_point = (x, y);
+        self.positions = self.positions.saturating_add(1);
     }
 
     /// Position is re-sent when the pointer moved or the target asked for
@@ -73,6 +89,12 @@ impl Own {
     pub(super) fn position_due(&self, x: i32, y: i32) -> bool {
         self.last_position.elapsed() >= POSITION_INTERVAL
             && (self.wants_position || self.last_point != (x, y))
+    }
+
+    /// A release is waiting for the target's first XdndStatus verdict and
+    /// the grace window has elapsed without one.
+    pub(super) fn release_due(&self) -> bool {
+        self.release_at.is_some_and(|at| at.elapsed() > RELEASE_GRACE)
     }
 
     pub(super) fn send_leave(&self, conn: &Conn, xdnd: &Xdnd, dest: u64) {

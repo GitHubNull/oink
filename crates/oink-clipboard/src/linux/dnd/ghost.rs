@@ -314,13 +314,21 @@ fn map_window(
 }
 
 /// The window under the pointer as if the ghost (and the ordinary skip list)
-/// were not mapped; the shared pointer walk cannot look past a mapped window,
-/// so the ghost resolves its own leaf here.
-pub(super) fn leaf_without_ghost(conn: &Conn, ghost: u64, skip: &[u64]) -> Option<u64> {
-    let mut window = child_at(conn, conn.root_window(), ghost, skip)?;
+/// were not mapped. The ghost is a root child floating over the pointer, so
+/// the sprite trace leaves the real windows' subtrees and the server reports
+/// no child at those levels; every level instead translates the pointer
+/// geometrically and scans the stacking order below whatever covers it.
+pub(super) fn leaf_without_ghost(
+    conn: &Conn,
+    ghost: u64,
+    skip: &[u64],
+    x: i32,
+    y: i32,
+) -> Option<u64> {
+    let mut window = child_below(conn, conn.root_window(), ghost, skip, x, y)?;
     let mut depth = 0;
     while depth < 32 {
-        let Some(child) = child_at(conn, window, ghost, skip) else {
+        let Some(child) = child_below(conn, window, ghost, skip, x, y) else {
             break;
         };
         window = child;
@@ -329,169 +337,73 @@ pub(super) fn leaf_without_ghost(conn: &Conn, ghost: u64, skip: &[u64]) -> Optio
     Some(window)
 }
 
-fn child_at(conn: &Conn, window: u64, ghost: u64, skip: &[u64]) -> Option<u64> {
-    let (xlib, dpy) = conn.raw();
-    let (mut root_return, mut child_return) = (0u64, 0u64);
-    let (mut root_x, mut root_y, mut win_x, mut win_y) = (0i32, 0i32, 0i32, 0i32);
-    let mut mask = 0u32;
-    // SAFETY: all out pointers are valid stack variables.
-    let ok = unsafe {
-        (xlib.XQueryPointer)(
-            dpy,
-            window,
-            &mut root_return,
-            &mut child_return,
-            &mut root_x,
-            &mut root_y,
-            &mut win_x,
-            &mut win_y,
-            &mut mask,
-        )
-    };
-    if ok == 0 || child_return == 0 {
-        return None;
+/// The topmost child of `window` containing the pointer `(x, y)` in root
+/// coordinates, looking through the ghost and the skip windows.
+fn child_below(conn: &Conn, window: u64, ghost: u64, skip: &[u64], x: i32, y: i32) -> Option<u64> {
+    let (px, py, top) = translate(conn, window, x, y)?;
+    if top != 0 && top != ghost && !skip.contains(&top) {
+        return Some(top);
     }
-    if child_return != ghost && !skip.contains(&child_return) {
-        return Some(child_return);
+    // The topmost window at the point is ours: scan the stacking order below
+    // it for the topmost viewable foreign window containing the point.
+    let mut tree = conn.query_tree(window);
+    if let Some(hidden) = tree.iter().position(|&entry| entry == top) {
+        tree.truncate(hidden);
     }
-    // The ghost hides the real child: scan the stacking order below it for
-    // the topmost window containing the pointer.
-    let tree = conn.query_tree(window);
-    let hidden = tree.iter().position(|&entry| entry == child_return)?;
-    for &candidate in tree[..hidden].iter().rev() {
+    for &candidate in tree.iter().rev() {
         if candidate == ghost || skip.contains(&candidate) {
             continue;
         }
-        let Some((x, y, width, height)) = geometry(conn, candidate) else {
+        let Some((cx, cy, width, height, viewable)) = placement(conn, candidate) else {
             continue;
         };
-        if win_x >= x && win_x < x + width as i32 && win_y >= y && win_y < y + height as i32 {
+        if viewable && px >= cx && px < cx + width as i32 && py >= cy && py < cy + height as i32 {
             return Some(candidate);
         }
     }
     None
 }
 
-fn geometry(conn: &Conn, window: u64) -> Option<(i32, i32, u32, u32)> {
+/// Pointer root coordinates expressed in `window`'s frame, plus the topmost
+/// mapped child of `window` that geometrically contains the point.
+fn translate(conn: &Conn, window: u64, x: i32, y: i32) -> Option<(i32, i32, u64)> {
     let (xlib, dpy) = conn.raw();
-    let (mut root, mut x, mut y) = (0u64, 0i32, 0i32);
-    let (mut width, mut height, mut border, mut depth) = (0u32, 0u32, 0u32, 0u32);
-    // SAFETY: all out pointers are valid; a stale window id fails the call.
+    let (mut px, mut py) = (0i32, 0i32);
+    let mut child = 0u64;
+    // SAFETY: all out pointers are valid stack variables.
     let ok = unsafe {
-        (xlib.XGetGeometry)(
+        (xlib.XTranslateCoordinates)(
             dpy,
+            conn.root_window(),
             window,
-            &mut root,
-            &mut x,
-            &mut y,
-            &mut width,
-            &mut height,
-            &mut border,
-            &mut depth,
+            x,
+            y,
+            &mut px,
+            &mut py,
+            &mut child,
         )
     };
-    (ok != 0).then_some((x, y, width, height))
+    (ok != 0).then_some((px, py, child))
+}
+
+fn placement(conn: &Conn, window: u64) -> Option<(i32, i32, u32, u32, bool)> {
+    let (xlib, dpy) = conn.raw();
+    let mut attrs = std::mem::MaybeUninit::<xlib::XWindowAttributes>::zeroed();
+    // SAFETY: XGetWindowAttributes fills the structure on success.
+    let ok = unsafe { (xlib.XGetWindowAttributes)(dpy, window, attrs.as_mut_ptr()) };
+    if ok == 0 {
+        return None;
+    }
+    // SAFETY: the call succeeded and initialized the structure.
+    let attrs = unsafe { attrs.assume_init() };
+    Some((
+        attrs.x,
+        attrs.y,
+        attrs.width as u32,
+        attrs.height as u32,
+        attrs.map_state == xlib::IsViewable,
+    ))
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn png_with(width: u32, height: u32, pixels: &[[u8; 4]]) -> Vec<u8> {
-        let mut out = Vec::new();
-        {
-            let mut encoder = png::Encoder::new(&mut out, width, height);
-            encoder.set_color(png::ColorType::Rgba);
-            encoder.set_depth(png::BitDepth::Eight);
-            let mut writer = encoder.write_header().unwrap();
-            let data: Vec<u8> = pixels.iter().flat_map(|p| p.to_vec()).collect();
-            writer.write_image_data(&data).unwrap();
-        }
-        out
-    }
-
-    fn image(png: Vec<u8>, width: f64, height: f64, hx: f64, hy: f64) -> DragImage {
-        DragImage {
-            png: std::sync::Arc::new(png),
-            width,
-            height,
-            hotspot_x: hx,
-            hotspot_y: hy,
-        }
-    }
-
-    #[test]
-    fn opaque_pixel_passes_through_unchanged() {
-        let png = png_with(1, 1, &[[255, 255, 255, 255]]);
-        let prepared = prepare(&image(png, 1.0, 1.0, 0.0, 0.0)).unwrap();
-        assert_eq!((prepared.width, prepared.height), (1, 1));
-        assert_eq!(prepared.pixels, vec![0xFFFF_FFFF]);
-        assert_eq!(prepared.hotspot, (0.0, 0.0));
-    }
-
-    #[test]
-    fn translucent_channels_premultiply_with_rounding() {
-        let png = png_with(3, 1, &[[255, 0, 0, 128], [1, 1, 1, 128], [9, 200, 30, 0]]);
-        let prepared = prepare(&image(png, 3.0, 1.0, 1.0, 0.0)).unwrap();
-        assert_eq!(
-            prepared.pixels,
-            vec![0x8080_0000, 0x8001_0101, 0x0000_0000]
-        );
-    }
-
-    #[test]
-    fn logical_size_scales_with_nearest_neighbor() {
-        let png = png_with(2, 2, &[[255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255], [9, 9, 9, 255]]);
-        let prepared = prepare(&image(png, 4.0, 4.0, 2.0, 2.0)).unwrap();
-        assert_eq!((prepared.width, prepared.height), (4, 4));
-        let at = |x: usize, y: usize| prepared.pixels[y * 4 + x];
-        assert_eq!(at(0, 0), 0xFFFF_0000);
-        assert_eq!(at(1, 1), 0xFFFF_0000);
-        assert_eq!(at(2, 0), 0xFF00_FF00);
-        assert_eq!(at(0, 2), 0xFF00_00FF);
-        assert_eq!(at(3, 3), 0xFF09_0909);
-    }
-
-    #[test]
-    fn fractional_logical_size_rounds_and_clamps_the_hotspot() {
-        let png = png_with(2, 2, &[[1, 2, 3, 255]; 4]);
-        let prepared = prepare(&image(png.clone(), 1.6, 0.4, 1.6, 0.4)).unwrap();
-        assert_eq!((prepared.width, prepared.height), (2, 1));
-        assert_eq!(prepared.hotspot, (1.6, 0.4));
-        // A hotspot inside the declared size can exceed the rounded pixel size.
-        let prepared = prepare(&image(png, 8.4, 8.4, 8.4, 8.4)).unwrap();
-        assert_eq!((prepared.width, prepared.height), (8, 8));
-        assert_eq!(prepared.hotspot, (8.0, 8.0));
-    }
-
-    #[test]
-    fn invalid_envelope_and_broken_png_are_rejected() {
-        let png = png_with(1, 1, &[[255, 255, 255, 255]]);
-        assert!(prepare(&image(png.clone(), 1.0, 1.0, 2.0, 0.0)).is_none());
-        assert!(prepare(&image(png, 1.0, f64::NAN, 0.0, 0.0)).is_none());
-        assert!(prepare(&image(b"not a png at all".to_vec(), 8.0, 8.0, 0.0, 0.0)).is_none());
-        let truncated = png_with(4, 4, &[[7, 7, 7, 255]; 16]);
-        assert!(prepare(&image(truncated[..40].to_vec(), 4.0, 4.0, 0.0, 0.0)).is_none());
-    }
-
-    #[test]
-    fn grayscale_and_rgb_expand_to_rgba() {
-        let mut out = Vec::new();
-        {
-            let mut encoder = png::Encoder::new(&mut out, 2, 1);
-            encoder.set_color(png::ColorType::Grayscale);
-            encoder.set_depth(png::BitDepth::Eight);
-            let mut writer = encoder.write_header().unwrap();
-            writer.write_image_data(&[10, 200]).unwrap();
-        }
-        let prepared = prepare(&image(out, 2.0, 1.0, 0.0, 0.0)).unwrap();
-        assert_eq!(prepared.pixels, vec![0xFF0A_0A0A, 0xFFC8_C8C8]);
-    }
-
-    #[test]
-    fn origin_offsets_the_window_by_the_hotspot() {
-        assert_eq!(origin((100, 100), (4.0, 4.0)), (96, 96));
-        assert_eq!(origin((0, 0), (8.0, 8.0)), (-8, -8));
-        assert_eq!(origin((10, 10), (4.5, 4.4)), (6, 6));
-    }
-}
+mod tests;

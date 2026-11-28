@@ -197,6 +197,36 @@ impl Conn {
         unsafe { (self.xlib.XUnmapWindow)(self.dpy, window) };
     }
 
+    /// Active pointer grab on a viewable window: the synthetic press of a
+    /// hosted drag must not reach the window under the pointer (desktop
+    /// rubber band, the target starting its own drag and taking
+    /// XdndSelection). Returns the raw GrabSuccess/AlreadyGrabbed/... code;
+    /// zero means the grab is held.
+    pub(crate) fn grab_pointer(&self, window: u64) -> i32 {
+        // SAFETY: the window is viewable on this connection; no events are
+        // requested, both modes are async and no confine/cursor is set.
+        unsafe {
+            (self.xlib.XGrabPointer)(
+                self.dpy,
+                window,
+                0,
+                0,
+                x11_dl::xlib::GrabModeAsync,
+                x11_dl::xlib::GrabModeAsync,
+                0,
+                0,
+                0,
+            )
+        }
+    }
+
+    /// Release a pointer grab taken by [`Conn::grab_pointer`]; releasing a
+    /// grab this client does not hold is a no-op.
+    pub(crate) fn ungrab_pointer(&self) {
+        // SAFETY: plain request on a live connection.
+        unsafe { (self.xlib.XUngrabPointer)(self.dpy, 0) };
+    }
+
     /// Root coordinates of the pointer; None when it is on another screen.
     pub(crate) fn query_pointer(&self) -> Option<(i32, i32)> {
         self.query_pointer_full().map(|(x, y, _)| (x, y))

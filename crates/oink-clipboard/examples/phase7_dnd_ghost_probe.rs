@@ -2,7 +2,10 @@
 //! remote drag artwork inside the disposable Xephyr session. Emits one JSON
 //! object per line; payloads are reported as lengths and SHA-256 only.
 //!
-//!   phase7_dnd_ghost_probe --x N --y N --image PATH --w F --h F --hx F --hy F [--gen N]
+//!   phase7_dnd_ghost_probe --x N --y N --image PATH --w F --h F --hx F --hy F [--gen N] [--file PATH]
+//!
+//! Without `--file` the drag offers text/plain; with it the drag offers the
+//! file as text/uri-list, which is what a real file-manager target accepts.
 //!
 //! Then reads one JSON command per line on stdin:
 //!   {"cmd":"move","x":N,"y":N} {"cmd":"release"} {"cmd":"cancel"}
@@ -25,6 +28,7 @@ mod imp {
     use oink_clipboard::ClipData;
     use oink_clipboard::dnd::{self, DragOperation, DragOps, DragSpec, PlatformDndEvent};
     use oink_foundation::Point;
+    use oink_foundation::clipboard::FileEntry;
     use oink_foundation::dnd::DragImage;
     use oink_foundation::input::{InjectEvent, MouseButton};
     use serde_json::{Value, json};
@@ -104,6 +108,33 @@ mod imp {
         })
     }
 
+    fn items_from(opts: &HashMap<String, String>) -> io::Result<(Vec<ClipData>, usize, String)> {
+        let Some(file) = opts.get("file") else {
+            return Ok((
+                vec![ClipData::Text(TEXT.to_owned())],
+                TEXT.len(),
+                digest(TEXT.as_bytes()),
+            ));
+        };
+        let path = std::path::Path::new(file);
+        let metadata = std::fs::metadata(path)?;
+        let name = path
+            .file_name()
+            .ok_or_else(|| bad_input("file"))?
+            .to_string_lossy()
+            .into_owned();
+        let payload = std::fs::read(path)?;
+        let digest = digest(&payload);
+        let entry = FileEntry {
+            path: name,
+            is_dir: metadata.is_dir(),
+            size: metadata.len(),
+            modified_ms: None,
+            local_path: Some(path.to_path_buf()),
+        };
+        Ok((vec![ClipData::Files(vec![entry])], payload.len(), digest))
+    }
+
     fn source(opts: &HashMap<String, String>) -> io::Result<()> {
         let backend = dnd::platform_dnd().map_err(|error| io::Error::other(format!("{error:?}")))?;
         let xtest = Arc::new(XTest::open()?);
@@ -111,6 +142,7 @@ mod imp {
             let xtest = xtest.clone();
             Arc::new(move |event| xtest.inject(event))
         };
+        let (items, payload_length, payload_digest) = items_from(opts)?;
         backend
             .start(
                 Arc::new(move |event| {
@@ -129,7 +161,7 @@ mod imp {
         let spec = DragSpec {
             operation: DragOperation::new(),
             at: Point::new(number(opts, "x")?, number(opts, "y")?),
-            items: vec![ClipData::Text(TEXT.to_owned())],
+            items,
             files: None,
             native: None,
             ops: DragOps::COPY,
@@ -149,8 +181,8 @@ mod imp {
             "operation": operation.sequence,
             "selection_owner": owner,
             "generation": generation.unwrap_or(0),
-            "length": TEXT.len(),
-            "sha256": digest(TEXT.as_bytes()),
+            "length": payload_length,
+            "sha256": payload_digest,
         }));
         let (command_tx, command_rx) = std::sync::mpsc::channel::<io::Result<Value>>();
         std::thread::spawn(move || {

@@ -33,6 +33,10 @@ enum Kind {
     Unprobe = 16,
     Hold = 17,
     Resume = 18,
+    /// Hosted-drag pointer grab result (0 = GrabSuccess).
+    Grab = 19,
+    /// Hosted-drag target status; `result` carries accept | want-position << 1.
+    OwnStatus = 20,
 }
 
 fn admit_in(window: &mut (Instant, u32)) -> Option<bool> {
@@ -126,6 +130,44 @@ pub(super) fn resume(session: u64, ok: bool) {
     let Some(truncated) = admitted() else { return };
     tracing::info!(target: "oink_dnd_x11", kind = Kind::Resume as u8, session,
         result = u8::from(ok), truncated, "dnd x11");
+}
+
+/// Hosted (own) drag lifecycle: the same kind numbers as the foreign
+/// session, keyed by the drag operation; type names never reach this file.
+pub(super) fn own_enter(session: u64, version: u32, types: usize) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Enter as u8, session, version,
+        types = types as u32, kind_mask = 0u32, truncated, "dnd x11");
+}
+
+pub(super) fn own_leave(session: u64, positions: u32) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Leave as u8, session, positions,
+        held = 0u8, truncated, "dnd x11");
+}
+
+pub(super) fn own_drop(session: u64, positions: u32) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Drop as u8, session,
+        accepted = 1u8, positions, truncated, "dnd x11");
+}
+
+pub(super) fn own_finish(session: u64, dropped: bool) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Finish as u8, session,
+        accepted = u8::from(dropped), truncated, "dnd x11");
+}
+
+pub(super) fn own_status(session: u64, accepted: bool, want_position: bool) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::OwnStatus as u8, session,
+        result = u8::from(accepted) | (u8::from(want_position) << 1), truncated, "dnd x11");
+}
+
+pub(super) fn grab(status: u8) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Grab as u8, result = status,
+        truncated, "dnd x11");
 }
 
 #[cfg(test)]
