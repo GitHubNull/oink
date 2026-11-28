@@ -241,9 +241,26 @@ it('hides macOS-only and Linux-unimplemented rows and describes the Linux shell'
   expect(container.querySelector('[data-section="permissions"]')).toBeNull();
   expect(container.querySelector('[data-item="removeDsStore"]')).toBeNull();
   expect(container.querySelector('[data-item="virtualMicrophone"]')).toBeNull();
+  expect(container.querySelector('[data-item="autoUnlock"]')).toBeNull();
+  expect(container.querySelector('[data-item="syncUnlock"]')).toBeNull();
   expect(container.querySelector('[data-item="showInMenuBar"]')?.textContent).toContain('系统托盘的图标');
   expect(container.querySelector('[data-item="pasteAsFile"]')?.textContent).toContain('文件管理器');
   expect(sectionsFor('win').find(section=>section.id==='audio')!.items.some(item=>item.id==='virtualMicrophone')).toBe(true);
+});
+
+it('gates the Linux settings surface to what the backend implements',()=>{
+  const sections=sectionsFor('linux');
+  const ids=sections.flatMap(section=>section.items.map(item=>item.id));
+  // Unlock helpers, local playback monitoring, the virtual microphone install
+  // step, the macOS uninstaller and Finder metadata cleanup have no Linux
+  // backend; XDG autostart, the tray and the rest stay.
+  for(const absent of ['autoUnlock','syncUnlock','keepLocalPlayback','virtualMicrophone','uninstall','removeDsStore'])
+    expect(ids).not.toContain(absent);
+  for(const present of ['launchAtLogin','showInMenuBar','language','cache','diagnostics','keymap','pasteAsFile'])
+    expect(ids).toContain(present);
+  expect(sections.map(section=>section.id)).not.toContain('permissions');
+  for(const kept of ['general','appearance','layout','input','clipboard','audio','tools','diagnostics'])
+    expect(sections.map(section=>section.id)).toContain(kept);
 });
 
 it.each([['zh-Hans','释放磁盘空间。仍在原设备上的文件可以再次下载，其他文件会被删除'],['en','Frees disk space. Files still on the original device can be downloaded again; others are deleted'],['ja','ディスク容量を空けます。元のデバイスにあるファイルは再ダウンロードでき、それ以外は削除されます'],['ko','디스크 공간을 확보합니다. 원래 기기에 있는 파일은 다시 내려받을 수 있고, 나머지는 삭제됩니다']] as const)('describes received cleanup accurately in %s', (language,copy)=>{
