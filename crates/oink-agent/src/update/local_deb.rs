@@ -322,4 +322,62 @@ mod tests {
             Err(Error::Busy)
         ));
     }
+
+    fn live_control(package: &str, build: Option<u32>) -> String {
+        let mut text = format!(
+            "Package: {package}\nVersion: 0.3.8\nArchitecture: {}\nMaintainer: Oink <team@example.com>\nDescription: live dpkg-deb staging check\nX-Oink-Source-Tree: {}\n",
+            deb_arch(),
+            "a".repeat(64)
+        );
+        if let Some(build) = build {
+            text.push_str(&format!("X-Oink-Build: {build}\n"));
+        }
+        text
+    }
+
+    fn build_deb(dir: &Path, name: &str, control: &str, tool: &str) -> std::path::PathBuf {
+        let root = dir.join(name);
+        std::fs::create_dir_all(root.join("DEBIAN")).unwrap();
+        std::fs::create_dir_all(root.join("usr/share/oink-live")).unwrap();
+        std::fs::write(root.join("usr/share/oink-live/placeholder"), b"live").unwrap();
+        std::fs::write(root.join("DEBIAN/control"), control).unwrap();
+        let out = dir.join(format!("{name}.deb"));
+        let status = Command::new(tool)
+            .arg("--build")
+            .arg("--root-owner-group")
+            .arg(&root)
+            .arg(&out)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .unwrap();
+        assert!(status.success(), "dpkg-deb --build {name} failed");
+        out
+    }
+
+    /// The unit matrix above fakes the tool; this drives the real `dpkg-deb`
+    /// subprocess against real archives so a format drift in either direction
+    /// fails here instead of in front of a user with a downloaded package.
+    #[test]
+    fn stage_reads_a_real_dpkg_deb_package_and_rejects_bad_controls() {
+        let Some(tool) = dpkg_deb() else {
+            eprintln!("dpkg-deb unavailable; skipping live staging check");
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let good = build_deb(dir.path(), "good", &live_control("oink", Some(57)), tool);
+        let staged = stage(&good).unwrap();
+        assert_eq!(staged.package.product, oink_update::PRODUCT);
+        assert_eq!(staged.package.version, "0.3.8");
+        assert_eq!(staged.package.build, 57);
+        assert_eq!(staged.package.architecture, deb_arch());
+        assert_eq!(staged.package.source_tree_sha256, "a".repeat(64));
+        assert!(staged.package.length > 0);
+        assert_eq!(staged.package.sha256.len(), 64);
+        let wrong = build_deb(dir.path(), "wrong", &live_control("other", Some(57)), tool);
+        assert!(matches!(stage(&wrong), Err(Error::WrongProduct)));
+        let unbuilt = build_deb(dir.path(), "unbuilt", &live_control("oink", None), tool);
+        assert!(matches!(stage(&unbuilt), Err(Error::CorruptPackage)));
+    }
 }

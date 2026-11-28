@@ -57,8 +57,8 @@
 | 项 | 操作 | 期望 |
 |---|---|---|
 | 键映射双向 | 设置→输入映射，分别连 Win/mac 对端编辑槽位 | 单对端自动选槽；多对端出 Segmented；Linux 目标无 Mac Command 预设 |
-| 登录项 | 设置→通用→开机启动 开/关 | `~/.config/autostart/oink.desktop` 出现/消失，重登生效（调试栈按设计不注册，需安装态） |
-| .deb 安装 | 设置→升级→拖入阶段 8 产物 .deb | 校验通过→「打开系统安装器并退出 Oink」；坏包/降级/缺 X-Oink-Build 明确拒绝 |
+| 登录项 | 设置→通用→开机启动 开/关 | `~/.config/autostart/oink.desktop` 出现/消失，重登生效（调试栈按设计不注册，需安装态；调试栈拒绝注册与状态查询已于 11-28 晚活测，见 §8） |
+| .deb 安装 | 设置→升级→拖入阶段 8 产物 .deb | 校验通过→「打开系统安装器并退出 Oink」；坏包/降级/缺 X-Oink-Build 明确拒绝（stage 校验链已用真实 dpkg-deb 活测，见 §8） |
 | 虚影目视 | Win11 拖文件/文本到本机（本机为源反向也试） | 本机作为源拖出时指针旁有缩略虚影跟随，落点/取消后消失 |
 | C4 取证 | 按 §4 | `oink_dnd_x11` 数值行 |
 
@@ -75,3 +75,16 @@
 ## 7. 红线复述
 
 不 sudo、不装系统包、不改 CI、不 tag/Release；push/合并须用户当次明确授权；不记录正文/按键/音频/凭证（诊断仅结构化数值）；严禁向 `DISPLAY=:0` 注入合成键鼠（探针走私有 Xephyr）；破坏性操作须用户点名；原生测试跑完收尸（pgrep -x Xephyr 核实）；全量 cargo test 不加 bounded；交付构建顺序 `npm run build` → `cargo build -p oink-ui --features custom-protocol --bin oink` → `cargo build -p oink-agent --bins`，live 验证前逐二进制核对 mtime。
+
+## 8. 2026-11-28 晚自测波（代理可及项全做，用户物理项见 §4/§5）
+
+交付构建 BUILD_OK（npm build → custom-protocol UI 19:19:54 → agent bins 19:20:46）；`oink-agent run` 实栈（:0）起后对端 sz_win11（0.3.5 build 900001，protocol_baseline 1）秒连。sz_win11 侧由 Qoder peer 会话配合执行（工作区 E:\devs\cross_plamform_app\oink）。
+
+- **剪贴板双向回环 3/3（跨版本实链）**：Win SET a1 19:22:45.354 → Linux xclip 读到；Linux SET b1 19:22:58 → Win GOT 19:23:00.436；b2 19:23:13 → GOT 19:23:15.488；a3 19:23:15.491 → Linux 19:23:16 读到；b3 19:23:19 → GOT 19:23:20.499。双向时延 1.5–2.5 s（轮询粒度 5 s 内），无回声/无令牌拍打（W1 MARKER_LINUX 抑制自写回环生效）。本机→对端与对端→本机均通，旧端（无 wire key 4）与新端互通正常。
+- **C4 仪器化端到端**：探针加 `OINK_DND_TRACE_STDERR` 环境门（默认关闭，不影响解析 stdout 的既有场景）；新场景 `build-support/linux_dnd_trace_scenarios.py`（catcher-trace）在私有 Xephyr 用真实 GTK XDND 源跑通：kind 序列 **[15,10,14,12,13,16]**（probe→enter→capture→drop→finish→unprobe）顺序正确，trace 行零正文/atom 名/类型串泄漏。用户在真会话复测（§4）时同链事件必落 merged.ndjson。
+- **虚影像素级验证**：双色测试图（左红右蓝 8×8→24×24）经 PNG→预乘 BGRA→depth-32 窗口，xwd 落盘两帧（映射原位/移动后）目视正确——无 R/B 通道翻转、无步长错乱、移动后内容保持。
+- **autostart 活测（只读+拒绝路径）**：`launch_at_login_status` 返回 `state=unavailable / problem=main_app_required / prelogin=unsupported`（如实上报）；`set_launch_at_login(true)` 被 `invalid_state` 拒绝且 `~/.config/autostart/oink.desktop` 零写盘（调试栈 packaged() 门按设计生效）。
+- **.deb stage 真实工具活测**：`local_deb.rs` 新增测试用真实 `dpkg-deb --build` 造包跑真 `stage()`——好包字段全对（version/build/arch/source_tree/sha256），错产品 WrongProduct，缺 X-Oink-Build CorruptPackage；dpkg-deb 缺失时优雅跳过。
+- **roles 二进制坑（后续代理注意）**：`.release-tools/linux-probes/dnd-roles` 是 11-17 旧协议版（R 帧字段数与现行 `linux_dnd_protocol.FIELDS` 不符，报 invalid report shape/status）；现行二进制用 `.release-tools/linux-probes/phase5-gate-2026-11-21/w7/bin/dnd-roles`（sha256 c157533e…，phase6 同哈希）。
+- **残留说明**：测试令牌 b3 留在本机剪贴板（原内容为空被覆盖前未备份——Windows 侧初始为空，本机侧为临时令牌链）；实栈 `oink-agent run`（后台任务）仍在跑，供用户直接做 §4 C4 复测，不需要时 `oink-agent stop` 或杀进程即可。
+- **仍属用户物理项**：C4 真浏览器拖拽（Chromium 无视 XTEST 拖拽起始，已登记平台限制）、键映射真键注入（红线）、虚影真链目视、.deb 实际安装（阶段 8 产物 + 系统安装器）。

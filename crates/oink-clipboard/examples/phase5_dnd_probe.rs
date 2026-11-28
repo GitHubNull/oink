@@ -39,6 +39,16 @@ mod imp {
     const GENERATION_ATOM: &str = "_OINK_TEST_DND_GENERATION";
 
     pub(crate) fn run() {
+        // C4 evidence runs set OINK_DND_TRACE_STDERR to mirror the numeric
+        // oink_dnd_x11 session trace onto stderr; scenarios that parse this
+        // probe's stdout JSON never set it.
+        if std::env::var_os("OINK_DND_TRACE_STDERR").is_some() {
+            tracing_subscriber::fmt()
+                .with_writer(io::stderr)
+                .with_max_level(tracing::Level::INFO)
+                .with_ansi(false)
+                .init();
+        }
         let mut args = std::env::args().skip(1);
         let mode = args.next().unwrap_or_default();
         let mut opts = HashMap::new();
