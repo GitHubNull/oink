@@ -22,6 +22,8 @@ pub fn open_file(path: &Path) -> Option<io::Result<crate::FileReader>> {
     return crate::windows::cloud::native::open_path(path);
     #[cfg(not(any(target_os = "macos", windows)))]
     {
+        // Linux received files are real files, never provider placeholders, so
+        // there is no native reader catalog to consult.
         let _ = path;
         None
     }

@@ -1220,6 +1220,42 @@ mod tests {
         assert_eq!(supported.wanted(ClipPlatform::Unknown).count(), 0);
         supported.validate().unwrap();
     }
+    /// A clip-marker atom that reaches the wire (legacy or tampered peer)
+    /// decodes back into a format the receiver still recognises as a marker.
+    #[test]
+    fn linux_marker_atom_round_trips_and_stays_a_recognised_marker() {
+        let source = crate::content::tests::fixture().inventory();
+        let mut raw = inventory(&source).unwrap().into_raw();
+        raw.insert(2, V::Text("linux".into()));
+        let V::Array(items) = raw.get_mut(&3).unwrap() else {
+            panic!()
+        };
+        let V::Map(item) = &mut items[0] else { panic!() };
+        let V::Array(reps) = item.get_mut(&3).unwrap() else {
+            panic!()
+        };
+        for (rep, format) in reps
+            .iter_mut()
+            .zip([format!("linux-atom:{}", crate::dedupe::MARKER_LINUX), "linux-atom:UTF8_STRING".into()])
+        {
+            let V::Map(rep) = rep else { panic!() };
+            rep.insert(2, V::Text(format));
+        }
+        let original = wire::Inventory::from_raw(raw).unwrap();
+        let decoded = wire::Inventory::from_raw(
+            v1::cbor::decode_map(
+                &original.encode(domain::INVENTORY_BYTES).unwrap(),
+                domain::INVENTORY_BYTES,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(original, decoded);
+        let supported = local_inventory(&decoded).unwrap();
+        assert_eq!(supported.platform, ClipPlatform::Linux);
+        assert!(crate::dedupe::is_marker(&supported.items[0].representations[0].format));
+        supported.validate().unwrap();
+    }
     #[test]
     fn every_content_operation_uses_the_shared_v1_frames() {
         let inventory = crate::content::tests::fixture().inventory();

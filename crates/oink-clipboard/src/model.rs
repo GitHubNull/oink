@@ -154,6 +154,9 @@ impl Inventory {
                         (Some(StandardFormat::Png), NativeFormat::Mac(name), _) if name != "public.png" => {
                             ContentSize::Unknown
                         }
+                        (Some(StandardFormat::Png), NativeFormat::LinuxAtom(name), _) if name != "image/png" => {
+                            ContentSize::Unknown
+                        }
                         (Some(StandardFormat::Png), NativeFormat::WindowsPredefined(_), _) => ContentSize::Unknown,
                         _ => size,
                     };

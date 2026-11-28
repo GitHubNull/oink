@@ -490,6 +490,7 @@ fn native_png(format: &crate::model::NativeFormat) -> bool {
                     matches!(mime.trim().to_ascii_lowercase().as_str(), "image/png" | "image/x-png")
                 })
         }
+        NativeFormat::LinuxAtom(name) => name == "image/png",
         _ => false,
     }
 }

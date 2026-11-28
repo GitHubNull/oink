@@ -167,6 +167,41 @@ fn oink_marker_round_trips_and_never_leaves_the_device() {
     assert!(is_marker(&NativeFormat::WindowsRegistered("oink clip".into())));
 }
 
+/// The Linux clip marker and the X11 privacy atoms are metadata, never
+/// compared content; atom names are case-sensitive.
+#[test]
+fn linux_marker_and_privacy_atoms_are_metadata_not_content() {
+    let id = OfferId {
+        clip: oink_foundation::content::ClipId {
+            origin: oink_foundation::DeviceId([5; 32]),
+            seq: 7,
+        },
+        generation: 8,
+    };
+    let mut provider = board(vec![
+        ("text/plain;charset=utf-8", Some(StandardFormat::Text), b"t".to_vec()),
+        (MARKER_LINUX, None, marker(id).unwrap()),
+        ("x-kde-passwordManagerHint", None, crate::formats::LINUX_SECRET.to_vec()),
+    ]);
+    provider.inventory.platform = ClipPlatform::Linux;
+    for rep in &mut provider.inventory.items[0].representations {
+        let NativeFormat::Mac(name) = &rep.format else {
+            unreachable!()
+        };
+        rep.format = NativeFormat::LinuxAtom(name.clone());
+    }
+    assert_eq!(read_marker(&provider), Some(id));
+    assert_eq!(
+        from_inventory(&provider.inventory).entries.len(),
+        1,
+        "marker and privacy atoms are metadata"
+    );
+    let stripped = without_marker(Arc::new(provider)).unwrap();
+    assert_eq!(read_marker(stripped.as_ref()), None);
+    assert!(is_marker(&NativeFormat::LinuxAtom(MARKER_LINUX.into())));
+    assert!(!is_marker(&NativeFormat::LinuxAtom("Application/X-Oink-Clip".into())));
+}
+
 /// Universal Clipboard brings another Mac's Oink write back to this Mac
 /// next to promised content (oinkvm/oink#35). Only the marker is read and
 /// it names the clip; the promised content is never opened.

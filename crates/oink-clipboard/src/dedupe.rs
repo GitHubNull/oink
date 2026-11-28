@@ -4,8 +4,8 @@
 //! native inventories and captured providers.
 //!
 //! First choice is the Oink clip marker: every clipboard Oink writes from a
-//! received offer carries one private format ([`MARKER_MAC`], [`MARKER_WINDOWS`])
-//! whose bytes are only that clip's identity. A synchronizer that copies the
+//! received offer carries one private format ([`MARKER_MAC`], [`MARKER_WINDOWS`],
+//! [`MARKER_LINUX`]) whose bytes are only that clip's identity. A synchronizer that copies the
 //! clipboard wholesale brings the marker back; the change is then recognised
 //! by identity, reading nothing but the marker. The marker is internal: it is
 //! removed from every announced inventory and is never a compared format.
@@ -36,12 +36,13 @@ pub const UNIVERSAL_CLIPBOARD: &str = "com.apple.is-remote-clipboard";
 /// nspasteboard.org source-application annotation: metadata, not content.
 const SOURCE_ANNOTATION: &str = "org.nspasteboard.source";
 /// Oink clip marker (encoding in `oink_foundation::clipboard_marker`).
-pub use oink_foundation::clipboard_marker::{MARKER_APPLE as MARKER_MAC, MARKER_BYTES, MARKER_WINDOWS};
+pub use oink_foundation::clipboard_marker::{MARKER_APPLE as MARKER_MAC, MARKER_BYTES, MARKER_LINUX, MARKER_WINDOWS};
 
 pub fn is_marker(format: &NativeFormat) -> bool {
     match format {
         NativeFormat::Mac(name) => name == MARKER_MAC,
         NativeFormat::WindowsRegistered(name) => name.eq_ignore_ascii_case(MARKER_WINDOWS),
+        NativeFormat::LinuxAtom(name) => name == MARKER_LINUX,
         _ => false,
     }
 }
@@ -120,6 +121,7 @@ fn class(rep: &Representation) -> Option<DigestClass> {
                             || crate::formats::is_marker(ClipPlatform::Mac, name)
                     }
                     NativeFormat::WindowsRegistered(name) => crate::formats::is_marker(ClipPlatform::Windows, name),
+                    NativeFormat::LinuxAtom(name) => crate::formats::is_marker(ClipPlatform::Linux, name),
                     _ => false,
                 };
             if metadata {

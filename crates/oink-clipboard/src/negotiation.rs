@@ -41,6 +41,8 @@ pub fn formats() -> dto::FormatSupport {
     } else {
         vec![]
     };
+    // Windows offers every TYMED medium. macOS and Linux move bytes only;
+    // their file payloads ride the namespace contract, never a medium.
     let media = if cfg!(windows) { 0..9 } else { 0..1 };
     dto::FormatSupport::from_raw(
         [
@@ -78,6 +80,15 @@ pub fn portable_format(format: oink_foundation::content::StandardFormat) -> &'st
         StandardFormat::Url => 6,
     }]
 }
+/// Same-platform native reconstruction contract. Unknown never qualifies: a
+/// relayed or forged "unknown" target must not gain native decoding through a
+/// bare equality (mirrors the `wanted()` exclusion in model.rs).
+fn native_contract(
+    inventory: &crate::model::Inventory,
+    target: oink_foundation::clipboard::ClipPlatform,
+) -> bool {
+    inventory.platform == target && target != oink_foundation::clipboard::ClipPlatform::Unknown
+}
 /// Select an offered stable item/representation and its reconstruction contract.
 pub fn selection(
     inventory: &crate::model::Inventory,
@@ -89,7 +100,7 @@ pub fn selection(
         .iter()
         .find(|item| item.representations.iter().any(|rep| rep.id == representation))?;
     let representation = item.representations.iter().find(|rep| rep.id == representation)?;
-    let format = if inventory.platform == target {
+    let format = if native_contract(inventory, target) {
         native_format(&representation.format)
     } else {
         portable_format(representation.standard?).into()
@@ -122,7 +133,7 @@ pub fn negotiated_selection(
 ) -> oink_protocol::v1::Result<(oink_foundation::content::ItemId, String)> {
     use oink_protocol::v1::ErrorCode;
     let (item, format) = selection(inventory, representation, target).ok_or(ErrorCode::UnsupportedValue)?;
-    if inventory.platform == target {
+    if native_contract(inventory, target) {
         let representation = crate::content::find(inventory, representation).ok_or(ErrorCode::UnsupportedValue)?;
         let namespace = format.split_once(':').ok_or(ErrorCode::UnsupportedValue)?.0;
         if !source.native_namespaces()?.0.iter().any(|name| name.0 == namespace)
@@ -178,6 +189,26 @@ mod tests {
         let no_text = profile(&["mime:image/png"], &["win-name"], &[0]);
         assert!(negotiated_selection(&mac, &no_text, &inventory, RepresentationId(1), ClipPlatform::Windows).is_err());
         assert!(negotiated_selection(&no_text, &win, &inventory, RepresentationId(1), ClipPlatform::Windows).is_err());
+    }
+
+    /// A relayed or forged "unknown" target must not gain the native
+    /// reconstruction contract through Unknown == Unknown.
+    #[test]
+    fn unknown_platform_never_gains_a_native_reconstruction_contract() {
+        let mut inventory = crate::content::tests::fixture().inventory();
+        inventory.platform = ClipPlatform::Unknown;
+        // No portable standard: refused, never the raw native format name.
+        assert!(selection(&inventory, RepresentationId(2), ClipPlatform::Unknown).is_none());
+        // A portable standard is served as the portable contract only.
+        assert_eq!(
+            selection(&inventory, RepresentationId(1), ClipPlatform::Unknown),
+            Some((crate::model::ItemId(1), "mime:text/plain;charset=utf-8".into()))
+        );
+        let mac = profile(PORTABLE_FORMATS, &["mac-uti"], &[0]);
+        let none = profile(&[], &[], &[0]);
+        assert!(negotiated_selection(&mac, &mac, &inventory, RepresentationId(1), ClipPlatform::Unknown).is_ok());
+        assert!(negotiated_selection(&mac, &none, &inventory, RepresentationId(1), ClipPlatform::Unknown).is_err());
+        assert!(negotiated_selection(&mac, &mac, &inventory, RepresentationId(2), ClipPlatform::Unknown).is_err());
     }
 }
 

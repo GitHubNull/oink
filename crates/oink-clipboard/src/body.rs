@@ -118,6 +118,8 @@ mod macos;
 pub use macos::file_provider;
 pub mod store;
 pub mod sync;
+// Legacy receiver-store cut-over exists only where 0.3.x shipped; the Linux
+// receiver store was introduced fresh and has nothing to migrate.
 #[cfg(any(windows, target_os = "macos", test))]
 mod upgrade;
 #[cfg(windows)]

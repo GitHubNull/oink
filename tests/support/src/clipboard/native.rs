@@ -215,6 +215,7 @@ pub(super) fn capture(fake: &FakeClipboard, _data: &Path) -> Result<oink_clipboa
                 id,
                 format: format(match platform() {
                     ClipPlatform::Mac => oink_clipboard::dedupe::MARKER_MAC,
+                    ClipPlatform::Linux => oink_clipboard::dedupe::MARKER_LINUX,
                     _ => oink_clipboard::dedupe::MARKER_WINDOWS,
                 }),
                 medium: Medium::Bytes,

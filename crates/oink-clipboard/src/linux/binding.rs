@@ -154,6 +154,11 @@ pub(crate) fn from_spec(spec: &NativeSpec) -> Result<Binding, ClipboardError> {
             }
         }
     }
+    // The Oink clip marker: this clip's identity only, never content
+    // (crate::dedupe), advertised as an ordinary selection target.
+    if let Some(marker) = crate::dedupe::marker(spec.inventory.id) {
+        binding.add(crate::dedupe::MARKER_LINUX, Source::Bytes(Arc::new(marker)));
+    }
     if !explicit_marker(&spec.inventory) {
         for item in formats::for_platform(&[], ClipPlatform::Linux, spec.sensitivity) {
             if let ClipData::Custom {
@@ -492,5 +497,55 @@ mod tests {
         assert_eq!(ready(target(atoms::TEXT_PLAIN)), b"hello\n");
         assert_eq!(ready(target(atoms::TEXT_HTML)), b"<b>hi</b>");
         assert_eq!(ready(target(atoms::URI_LIST)), b"https://example.com/\r\n");
+        // The received clip's identity rides one private target, like the
+        // Windows fixed format and the macOS marker type.
+        assert_eq!(
+            ready(target(crate::dedupe::MARKER_LINUX)),
+            crate::dedupe::marker(spec.inventory.id).unwrap()
+        );
+    }
+
+    /// Unannounced captures have no origin and therefore no marker target.
+    #[test]
+    fn local_capture_identity_writes_no_marker_target() {
+        let inventory = Inventory {
+            roots: Vec::new(),
+            id: OfferId {
+                clip: ClipId {
+                    origin: DeviceId([0; 32]),
+                    seq: 1,
+                },
+                generation: 1,
+            },
+            platform: ClipPlatform::Windows,
+            items: vec![ContentItem {
+                virtual_files: false,
+                id: ItemId(1),
+                file: None,
+                representations: vec![Representation {
+                    id: RepresentationId(1),
+                    format: NativeFormat::WindowsPredefined(13),
+                    medium: Medium::Bytes,
+                    aspect: 1,
+                    index: -1,
+                    standard: Some(StandardFormat::Text),
+                    data: RepresentationData::Inline(b"hello".to_vec()),
+                }],
+            }],
+        };
+        let spec = NativeSpec {
+            contents: Arc::new(Portable(inventory.clone())),
+            inventory,
+            files: Vec::new(),
+            file_contents: None,
+            sensitivity: Sensitivity::Normal,
+        };
+        let binding = from_spec(&spec).unwrap();
+        assert!(
+            binding
+                .targets
+                .iter()
+                .all(|(name, _)| name != crate::dedupe::MARKER_LINUX)
+        );
     }
 }

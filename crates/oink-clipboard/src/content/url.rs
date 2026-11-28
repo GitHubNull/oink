@@ -188,7 +188,9 @@ pub(crate) fn capture(
 }
 /// Titles are advertised only when a native title source was offered. Actual
 /// bytes remain lazy; a source offering an empty/invalid title supplies no data.
-/// Only the macOS and Windows publishers advertise URL formats.
+/// Only the macOS and Windows publishers advertise title-carrying URL formats;
+/// the Linux publisher renders the single `text/uri-list` target through
+/// `linux/binding.rs add_url_rep`, so this helper is not compiled there.
 #[cfg(any(target_os = "macos", windows, all(test, debug_assertions)))]
 pub(crate) fn names(item: &ContentItem, target: ClipPlatform) -> Vec<String> {
     let has_title = item
