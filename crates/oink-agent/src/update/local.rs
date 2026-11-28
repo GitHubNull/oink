@@ -3,7 +3,7 @@ use std::path::PathBuf;
 #[derive(Debug)]
 pub(super) struct Staged {
     pub package: oink_update::local::Package,
-    #[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
+    #[cfg_attr(not(any(target_os = "macos", windows, target_os = "linux")), allow(dead_code))]
     pub path: PathBuf,
     pub _directory: tempfile::TempDir,
 }
@@ -48,7 +48,9 @@ pub(super) fn open(node: &Node, path: &str) -> ApiResult<UpdateStatus> {
             _directory: directory,
         })
     })();
-    #[cfg(not(any(target_os = "macos", windows)))]
+    #[cfg(target_os = "linux")]
+    let staged = super::local_deb::stage(Path::new(path));
+    #[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
     let staged: Result<Staged, Error> = {
         let _ = path;
         Err(Error::OsUnsupported)
@@ -65,7 +67,13 @@ pub(super) fn open(node: &Node, path: &str) -> ApiResult<UpdateStatus> {
         staged.package.validate(
             &state.status.version,
             state.status.current_build,
-            if cfg!(windows) { "x64" } else { "arm64" },
+            if cfg!(windows) {
+                "x64"
+            } else if cfg!(target_os = "linux") {
+                super::local_deb::deb_arch()
+            } else {
+                "arm64"
+            },
         )?;
         state.status.candidate = Some(staged.package.candidate());
         state.local = Some(staged);
@@ -86,7 +94,7 @@ pub(super) fn open(node: &Node, path: &str) -> ApiResult<UpdateStatus> {
 pub(super) fn install(node: &Node, expected: u64) -> ApiResult<UpdateStatus> {
     tracing::info!(step = "install_requested", expected_build = expected, "local upgrade");
     let state = lock(&node.inner.update);
-    #[cfg(any(target_os = "macos", windows))]
+    #[cfg(any(target_os = "macos", windows, target_os = "linux"))]
     let mut state = state;
     let staged = state.local.as_ref().ok_or_else(|| api_error(Error::Policy))?;
     if staged.package.build != expected || state.status.phase != Phase::Ready {
@@ -114,6 +122,21 @@ pub(super) fn install(node: &Node, expected: u64) -> ApiResult<UpdateStatus> {
             node.emit(ApiEvent::UpdateStatusChanged(status));
         });
     }
+    #[cfg(target_os = "linux")]
+    {
+        let staged = state.local.take().unwrap();
+        state.status.phase = Phase::Quiescing;
+        state.installing = true;
+        let node = node.clone();
+        std::thread::spawn(move || {
+            if let Err(error) = super::local_deb::install(&node, staged) {
+                super::install_failure(&node, error, vec![]);
+                if let Err(error) = crate::backend::show_ui() {
+                    tracing::warn!(%error, "could not show local update failure");
+                }
+            }
+        });
+    }
     #[cfg(target_os = "macos")]
     {
         let staged = state.local.take().unwrap();
@@ -136,9 +159,16 @@ pub(super) fn install(node: &Node, expected: u64) -> ApiResult<UpdateStatus> {
 
 /// The received store owns hydration and grant acquisition. Ordinary files use
 /// an ordinary user-session read; SYSTEM only ever receives the staged copy.
-#[cfg(any(target_os = "macos", windows))]
+#[cfg(any(target_os = "macos", windows, target_os = "linux"))]
 pub(super) fn copy_input(path: &Path, destination: &Path) -> Result<u64, Error> {
     if !path.is_absolute() {
+        return Err(Error::WrongProduct);
+    }
+    #[cfg(target_os = "linux")]
+    if !path
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("deb"))
+    {
         return Err(Error::WrongProduct);
     }
     #[cfg(windows)]
@@ -156,7 +186,7 @@ pub(super) fn copy_input(path: &Path, destination: &Path) -> Result<u64, Error> 
     }
     copy_input_with(path, destination, oink_clipboard::received::open_file)
 }
-#[cfg(any(target_os = "macos", windows, test))]
+#[cfg(any(target_os = "macos", windows, target_os = "linux", test))]
 fn copy_input_with(
     path: &Path,
     destination: &Path,
@@ -196,7 +226,7 @@ fn copy_input_with(
     output.sync_all().map_err(|_| Error::Storage)?;
     Ok(count)
 }
-#[cfg(any(target_os = "macos", windows, test))]
+#[cfg(any(target_os = "macos", windows, target_os = "linux", test))]
 fn input_error(step: &'static str, error: std::io::Error) -> Error {
     tracing::info!(step, native_code=?error.raw_os_error(), detail=%error, "local package read unavailable");
     Error::PackageUnavailable

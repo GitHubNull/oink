@@ -4,6 +4,8 @@ use crate::{
     node::{Node, lock},
 };
 mod local;
+#[cfg(target_os = "linux")]
+mod local_deb;
 #[cfg(target_os = "macos")]
 pub mod local_mac;
 #[cfg(not(windows))]
@@ -465,7 +467,7 @@ pub(crate) fn attach(node: &Node) {
     online::attach(node);
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 fn install_failure(node: &Node, error: Error, blockers: Vec<Blocker>) {
     tracing::info!(step="install_failed", error=?error, ?blockers, "upgrade aborted before backend exit");
     let mut state = lock(&node.inner.update);

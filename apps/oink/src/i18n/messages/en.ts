@@ -86,9 +86,11 @@ export const en = {
 
   "放下安装包以更新 Oink": "Drop an installer to update Oink",
   "支持 Oink 的 .dmg 安装包": "Supports Oink .dmg installers",
+  "支持 Oink 的 .deb 安装包": "Supports Oink .deb packages",
   "支持 Oink 的 .msi 安装包": "Supports Oink .msi installers",
   "此安装包不是 Oink。": "This package is not Oink.",
   "此安装包不支持这台设备的架构。": "This package does not support this device’s architecture.",
+  "此系统缺少 dpkg 工具，无法验证 .deb 安装包。请用系统软件管理器安装下载的包。": "This system has no dpkg tool, so the .deb package cannot be verified. Install the downloaded package with your software manager.",
   "无法降级。请使用相同或更新的版本和构建。": "Downgrades are refused. Use the same or a newer version and build.",
   "无法读取或下载此安装包。请检查源设备和文件提供服务是否可用。": "The package could not be read or downloaded. Check that the source device and file provider are available.",
   "安装包已损坏或不完整。": "The package is damaged or incomplete.",
@@ -97,6 +99,9 @@ export const en = {
   "无法在无本机授权的情况下替换此位置的 Oink。": "Oink cannot replace this app location without local authorization.",
   "管理员授权已取消或失败，Oink 仍在运行。": "Administrator approval was canceled or failed. Oink is still running.",
   "Oink 无法验证此本地 Windows 安装包的发布者。请仅在信任此文件时继续。": "Oink cannot authenticate this local Windows package’s publisher. Continue only if you trust this file.",
+  "Oink 将退出并打开系统安装器；完成安装后请重新启动 Oink。": "Oink will quit and open the system installer; start Oink again after the installation finishes.",
+  "打开系统安装器并退出 Oink": "Open the system installer and quit Oink",
+  "打开安装器前会中断输入、音频和文件共享。": "Input, audio and file sharing are interrupted before the installer opens.",
 
   "将指针移动到 {0}": "Move pointer to {0}",
   "把指针移动到这台设备的屏幕": "Move the pointer to this computer’s screen",

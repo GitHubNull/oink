@@ -285,7 +285,7 @@ it('selects exactly one local or received installer path', async()=>{
   expect(localPackagePath(['/received/Oink.zip'])).toBeNull();
   expect(localPackagePath(['/one.dmg','/two.dmg'])).toBeNull();
 });
-it.each(['package_unavailable','wrong_product','wrong_architecture','downgrade','corrupt_package','signature','not_notarized','not_writable','elevation'] as const)('shows a specific local package error for %s',async error=>{
+it.each(['package_unavailable','wrong_product','wrong_architecture','downgrade','corrupt_package','signature','not_notarized','not_writable','elevation','os_unsupported'] as const)('shows a specific local package error for %s',async error=>{
   mock.status={...base,phase:'failed',error};
   openUpdateDialog();render(<UpgradeDialog container={document.body}/>);
   expect(screen.getByRole('alert').textContent).not.toContain('Unable to complete');
@@ -300,6 +300,16 @@ it('uses the same ready dialog and notes for a restored local candidate',()=>{
   expect(screen.getByText('Fixes')).toBeTruthy();
   expect(screen.queryByText(/Windows requests administrator/)).toBeNull();
   expect(screen.getByText(/Oink cannot authenticate this local Windows package/)).toBeTruthy();
+});
+it('offers the system installer handoff for a local Linux package',()=>{
+  mock.boot={platform:'linux'};
+  mock.status={...base,phase:'ready',candidate:{...base.candidate!,local_package:true}};
+  openUpdateDialog();render(<UpgradeDialog container={document.body}/>);
+  expect(screen.getByRole('button',{name:'Open the system installer and quit Oink'})).toBeTruthy();
+  expect(screen.getByText(/Oink will quit and open the system installer/)).toBeTruthy();
+  expect(screen.getByText(/interrupted before the installer opens/)).toBeTruthy();
+  expect(screen.queryByText(/then restarts Oink/)).toBeNull();
+  expect(screen.queryByText(/cannot authenticate this local Windows package/)).toBeNull();
 });
 it('does not offer download cancellation after a local install was authorized',()=>{
   mock.status={...base,phase:'verifying',candidate:{...base.candidate!,local_package:true}};

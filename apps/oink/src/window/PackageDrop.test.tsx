@@ -40,9 +40,12 @@ it('filters single package names for the receiving platform during drag-over and
   expect(packageDragAllowed(['/Oink.msi'],'mac')).toBe(false);
   expect(packageDragAllowed(['/Oink.dmg'],'win')).toBe(false);
 });
-it('never accepts a desktop installer for Linux',()=>{
-  for(const path of ['/Oink.dmg','/Oink.msi','/Oink.AppImage','/Oink.deb'])
+it('accepts only a .deb for Linux',()=>{
+  expect(localPackagePath(['/Oink.DEB'],'linux')).toBe('/Oink.DEB');
+  for(const path of ['/Oink.dmg','/Oink.msi','/Oink.AppImage','/Oink.deb.txt'])
     expect(localPackagePath([path],'linux')).toBeNull();
+  expect(localPackagePath(['/one.deb','/two.deb'],'linux')).toBeNull();
+  expect(packageDragAllowed(['/Oink.deb'],'linux')).toBe(true);
   expect(packageDragAllowed(['/Oink.dmg'],'linux')).toBe(false);
   expect(packageDragAllowed(['/Oink.msi'],'linux')).toBe(false);
   expect(packageDragAllowed([],'linux')).toBe(true);
@@ -53,4 +56,6 @@ it.each(['zh-Hans','en','ja','ko'] as const)('shows platform-specific copy in %s
   expect(screen.getByRole('region').textContent).toContain('.dmg');
   view.rerender(<PackageDropArea platform="win"/>);
   expect(screen.getByRole('region').textContent).toContain('.msi');
+  view.rerender(<PackageDropArea platform="linux"/>);
+  expect(screen.getByRole('region').textContent).toContain('.deb');
 });

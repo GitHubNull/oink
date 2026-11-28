@@ -93,6 +93,7 @@ const localErrors:Partial<Record<UpdateError,MessageKey>>={
   verification_timeout:'安装包验证超时。Oink 仍在运行，请重试。',
   corrupt_package:'安装包已损坏或不完整。',signature:'安装包签名无效或签名者不受信任。',not_notarized:'此 Mac 应用尚未通过 Apple 公证。',
   not_writable:'无法在无本机授权的情况下替换此位置的 Oink。',elevation:'管理员授权已取消或失败，Oink 仍在运行。',
+  os_unsupported:'此系统缺少 dpkg 工具，无法验证 .deb 安装包。请用系统软件管理器安装下载的包。',
 };
 
 const RELEASES='https://github.com/oinkvm/oink/releases';
@@ -115,6 +116,9 @@ export function UpgradeDialog({container}:{container:HTMLElement|null}) {
   });
   useEffect(()=>{if(update?.candidate?.local_package===false)setLocalFile(false);},[update?.candidate]);
   const localPackage=localFile||update?.candidate?.local_package===true;
+  // A local .deb is installed by the desktop's package installer after Oink
+  // quits; there is no in-place restart like the macOS/Windows flows.
+  const linuxLocal=boot?.platform==='linux'&&localPackage;
   const failed=rejected||restoredFailure&&(!update||update.phase==='idle'||update.phase==='ready');
   const send=(value:UpdateCommand)=>{setRestoredFailure(false);return command(value);};
   const discardLocal=()=>{
@@ -146,7 +150,7 @@ export function UpgradeDialog({container}:{container:HTMLElement|null}) {
   const offered=!localPackage&&!!candidate&&(update?.phase==='available'||retryDownload);
   const action=failed||kind==='manual'?null:recoverable?<Button variant="accent" loading={pending} onClick={()=>{setRechecked(true);void send({type:'check'});}}>{tr('检查更新')}</Button>
     :offered?<Button variant="accent" loading={pending} onClick={()=>{void send({type:'download'});}}>{tr('下载')}</Button>
-    :ready&&update.candidate?<Button variant="accent" loading={pending} onClick={()=>{void send({type:'install',expected_build:update.candidate!.build});}}>{tr('重启升级')}</Button>
+    :ready&&update.candidate?<Button variant="accent" loading={pending} onClick={()=>{void send({type:'install',expected_build:update.candidate!.build});}}>{linuxLocal?tr('打开系统安装器并退出 Oink'):tr('重启升级')}</Button>
     :progress&&!localPackage?<Button loading={pending} onClick={()=>{void send({type:'cancel'});}}><ProgressFill value={shownProgress(update?.phase,update?.progress)}>{tr('取消下载')}</ProgressFill></Button>:null;
   // Skipping only silences automatic checks for this build; a critical or
   // manual-only route has no skip.
@@ -190,6 +194,7 @@ export function UpgradeDialog({container}:{container:HTMLElement|null}) {
       {update?.candidate?.notes&&<ul className="upgrade-notes">{releaseNotesForLanguage(update.candidate.notes,language).split('\n').filter(line=>line.trim()).map((line,i)=><li key={i}>{line}</li>)}</ul>}
     </div>}
     {localPackage&&ready&&boot?.platform==='windows'&&<p>{tr('Oink 无法验证此本地 Windows 安装包的发布者。请仅在信任此文件时继续。')}</p>}
-    {ready&&<p>{tr('安装会立即中断输入、音频和文件共享，并重启 Oink。')}</p>}
+    {linuxLocal&&ready&&<p>{tr('Oink 将退出并打开系统安装器；完成安装后请重新启动 Oink。')}</p>}
+    {ready&&<p>{linuxLocal?tr('打开安装器前会中断输入、音频和文件共享。'):tr('安装会立即中断输入、音频和文件共享，并重启 Oink。')}</p>}
   </Dialog>;
 }
