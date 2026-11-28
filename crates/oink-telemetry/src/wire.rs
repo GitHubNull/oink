@@ -16,6 +16,7 @@ pub fn encode(report: &AdmittedReport) -> Result<Vec<u8>> {
         OsVersionClass::Windows10 => "windows10".into(),
         OsVersionClass::Windows11 => "windows11".into(),
         OsVersionClass::MacOSMajor(v) => format!("macos_{v}"),
+        OsVersionClass::Linux => "linux".into(),
         OsVersionClass::Unknown => "unknown".into(),
     };
     let mut tags = json!({"schema_version":SCHEMA_VERSION,"policy_version":POLICY_VERSION,"os_version_class":os});

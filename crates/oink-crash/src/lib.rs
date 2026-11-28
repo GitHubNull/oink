@@ -4,6 +4,8 @@ pub mod capsule;
 pub mod collector;
 #[cfg(windows)]
 pub mod dump;
+#[cfg(target_os = "linux")]
+pub(crate) mod linux;
 pub mod local;
 pub mod macos;
 #[cfg(windows)]

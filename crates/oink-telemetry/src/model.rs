@@ -287,6 +287,9 @@ pub enum OsVersionClass {
     Windows10,
     Windows11,
     MacOSMajor(u8),
+    /// Appended class; capsules written by older builds never carry it, and
+    /// older readers reject its numeric code instead of misreading it.
+    Linux,
     Unknown,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]

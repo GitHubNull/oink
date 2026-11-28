@@ -15,7 +15,7 @@ const BASE: usize = 128;
 /// checksum. An all-zero extension (no source) checks as valid.
 const SOURCE: usize = BASE + 1;
 const SOURCE_CHECK: usize = SOURCE + SourcePath::CAPACITY;
-const SIZE: usize = SOURCE_CHECK + 8;
+pub(crate) const SIZE: usize = SOURCE_CHECK + 8;
 #[derive(Debug)]
 struct ArmedFile {
     file: File,
@@ -31,14 +31,14 @@ pub struct Capture {
 }
 /// A panic location held without allocation until the fatal boundary.
 #[derive(Clone, Copy)]
-struct PanicAt {
+pub(crate) struct PanicAt {
     line: u32,
     column: u32,
     len: u8,
     file: [u8; SourcePath::CAPACITY],
 }
 impl PanicAt {
-    const NONE: Self = Self {
+    pub(crate) const NONE: Self = Self {
         line: 0,
         column: 0,
         len: 0,
@@ -96,6 +96,8 @@ impl Capture {
             }));
             #[cfg(windows)]
             crate::windows::install();
+            #[cfg(target_os = "linux")]
+            crate::linux::install();
             state
         })
         .clone()
@@ -130,6 +132,8 @@ impl Capture {
         }
         let file = options.open(path).map_err(|_| Error::Io)?;
         file.set_len(SIZE as u64).map_err(|_| Error::Io)?;
+        #[cfg(target_os = "linux")]
+        crate::linux::publish(&file, generation, component, build, capability);
         let mut slot = self.file.lock().map_err(|_| Error::Io)?;
         *slot = Some(ArmedFile {
             file,
@@ -143,6 +147,8 @@ impl Capture {
     }
     pub fn disarm(&self) {
         self.generation.store(0, Ordering::Release);
+        #[cfg(target_os = "linux")]
+        crate::linux::unpublish();
         if let Ok(mut slot) = self.file.lock()
             && let Some(ArmedFile { file, path, .. }) = slot.take()
         {
@@ -178,6 +184,10 @@ impl Capture {
         {
             use std::os::unix::fs::FileExt;
             let _ = file.file.write_at(&bytes, 0);
+            // A fatal Rust panic aborts right after this write; the signal
+            // handler must see it and leave the RustPanic record in place.
+            #[cfg(target_os = "linux")]
+            crate::linux::note_written();
         }
         #[cfg(windows)]
         {
@@ -197,7 +207,7 @@ fn checksum(bytes: &[u8]) -> u64 {
 }
 // Fixed binary layout keeps the fatal hook independent of serializers.
 #[allow(clippy::too_many_arguments)]
-fn encode(
+pub(crate) fn encode(
     generation: u64,
     component: Component,
     kind: CrashKind,
@@ -229,6 +239,7 @@ fn encode(
         OsVersionClass::Windows10 => (1, 0),
         OsVersionClass::Windows11 => (2, 0),
         OsVersionClass::MacOSMajor(m) => (3, m),
+        OsVersionClass::Linux => (4, 0),
         OsVersionClass::Unknown => (0, 0),
     };
     let check = checksum(&out[..120]);
@@ -288,6 +299,7 @@ pub fn recover_with_capability(
         1 => OsVersionClass::Windows10,
         2 => OsVersionClass::Windows11,
         3 => OsVersionClass::MacOSMajor(bytes[83]),
+        4 => OsVersionClass::Linux,
         _ => return None,
     };
     let at = u64_at(32);

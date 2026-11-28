@@ -29,7 +29,11 @@ pub fn os_class() -> OsVersionClass {
     {
         oink_crash::windows::os_class()
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    {
+        OsVersionClass::Linux
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
     OsVersionClass::Unknown
 }
 pub fn platform(os: crate::api::Os) -> Platform {
