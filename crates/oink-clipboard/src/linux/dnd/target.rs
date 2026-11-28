@@ -1,6 +1,7 @@
 //! Catcher (target) side of XDND: the drag session plus the eager capture
 //! worker that reads every offered representation while the foreign drag is
 //! still alive, then builds the provider the agent registers.
+use super::trace;
 use super::window::{self, Xdnd};
 use crate::content::{self, namespace::Local};
 use crate::dnd::{DragOperation, DragOps, PlatformDndEvent};
@@ -39,6 +40,9 @@ pub(super) struct Capture {
     pub(super) operation: DragOperation,
     pub(super) provider: Arc<dyn content::Provider>,
     pub(super) items: Vec<ClipData>,
+    /// Captured representation count and total bytes for the session trace.
+    pub(super) reps: u32,
+    pub(super) bytes: u64,
 }
 
 /// One drag session on the catcher, keyed by the source window.
@@ -48,6 +52,8 @@ pub(super) struct Foreign {
     /// True once finish(accept) was submitted; the next Drop is the final one.
     pub(super) finishing: bool,
     pub(super) accepted: bool,
+    /// XdndPosition count for the session trace; never logged per event.
+    pub(super) positions: u32,
     /// Receives the eager capture outcome; set to None once consumed.
     pending: Arc<Mutex<Option<ForeignResult>>>,
     /// The capture outcome was consumed; `usable` says whether it succeeded.
@@ -65,6 +71,7 @@ impl Foreign {
             source,
             finishing: false,
             accepted: false,
+            positions: 0,
             pending,
             reported: false,
             usable: false,
@@ -155,6 +162,20 @@ fn spawn_capture(
 /// build the provider the agent registers for the session. Reads are bounded
 /// so a slow peer can never block the whole target.
 fn capture(operation: DragOperation, source: u64, types: &[String]) -> io::Result<Capture> {
+    let started = Instant::now();
+    let result = capture_read(operation, source, types);
+    let (reps, bytes) = result.as_ref().map(|capture| (capture.reps, capture.bytes)).unwrap_or((0, 0));
+    trace::capture(
+        operation.sequence,
+        result.is_ok(),
+        reps,
+        bytes,
+        started.elapsed().as_micros() as u64,
+    );
+    result
+}
+
+fn capture_read(operation: DragOperation, source: u64, types: &[String]) -> io::Result<Capture> {
     let started = Instant::now();
     let requestor = Requestor::open_for("XdndSelection")?;
     if requestor.conn.selection_owner(requestor.selection) != source {
@@ -269,6 +290,8 @@ fn capture(operation: DragOperation, source: u64, types: &[String]) -> io::Resul
         operation,
         provider,
         items,
+        reps: reps.len() as u32,
+        bytes: CAPTURE_TOTAL - remaining,
     })
 }
 

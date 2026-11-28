@@ -4,6 +4,7 @@ use std::time::Duration;
 
 use super::run::Run;
 use super::target::{self, Foreign, ForeignResult};
+use super::trace;
 use super::window::{self};
 use crate::dnd::{DragOperation, PlatformDndEvent};
 use crate::linux::atoms;
@@ -44,7 +45,8 @@ impl Run {
         match kind {
             Kind::Enter => self.foreign_enter(data),
             Kind::Position => {
-                if let Some(foreign) = &self.foreign {
+                if let Some(foreign) = &mut self.foreign {
+                    foreign.positions += 1;
                     foreign.reply_status(&self.conn, &self.xdnd, self.catcher, true);
                 }
             }
@@ -78,7 +80,9 @@ impl Run {
         if self.foreign.as_ref().is_some_and(|foreign| foreign.source == source) {
             return; // Duplicate Enter for the same session.
         }
-        let foreign = Foreign::new(DragOperation::new(), source, names);
+        let operation = DragOperation::new();
+        trace::enter(operation.sequence, version, names.len(), &names);
+        let foreign = Foreign::new(operation, source, names);
         foreign.reply_status(&self.conn, &self.xdnd, self.catcher, true);
         self.foreign = Some(foreign);
     }
@@ -90,6 +94,13 @@ impl Run {
             .is_some_and(|foreign| foreign.source == source);
         if !matches {
             return;
+        }
+        if let Some(foreign) = &self.foreign {
+            trace::leave(
+                foreign.operation.sequence,
+                foreign.positions,
+                self.held == Some(foreign.operation),
+            );
         }
         if let Some(foreign) = &self.foreign
             && self.held == Some(foreign.operation)
@@ -119,9 +130,11 @@ impl Run {
         };
         if let Some(foreign) = &mut self.foreign {
             foreign.accepted = accepted;
+            trace::drop_(operation.sequence, accepted, foreign.positions);
             // GTK matches Finished against the window the Drop was sent to
             // (its drop_xid), which can be the replaced catcher.
             foreign.reply_finished(&self.conn, &self.xdnd, arrived_on);
+            trace::finish(operation.sequence, accepted);
         }
         self.retire_foreign();
         if accepted {

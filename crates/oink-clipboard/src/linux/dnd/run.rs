@@ -8,7 +8,7 @@ use oink_foundation::Point;
 use oink_foundation::dnd::DragAnchor;
 
 use super::window::Xdnd;
-use super::{Command, Shared, ghost, platform, source, target, window};
+use super::{Command, Shared, ghost, platform, source, target, trace, window};
 use crate::ClipboardError;
 use crate::dnd::{DragOperation, PlatformDndEvent};
 use crate::linux::atoms::Atoms;
@@ -127,12 +127,14 @@ impl Run {
                 self.probing = true;
                 self.probe_at = at;
                 self.place_catcher(at);
+                trace::probe();
             }
             Command::Unprobe => {
                 self.probing = false;
                 if self.held.is_none() {
                     self.conn.unmap_window(self.catcher);
                 }
+                trace::unprobe();
             }
             Command::UnprobeSource(operation) => {
                 if self.foreign.as_ref().is_some_and(|foreign| foreign.operation == operation) {
@@ -144,10 +146,12 @@ impl Run {
             }
             Command::HoldSource { operation, reply } => {
                 let result = self.hold(operation);
+                trace::hold(operation.sequence, result.is_ok());
                 let _ = reply.send(result);
             }
             Command::ResumeSource { operation, at, reply } => {
                 let ok = self.resume(operation, at);
+                trace::resume(operation.sequence, ok);
                 let _ = reply.send(ok);
             }
             Command::FinishSource { operation, accept, reply } => {

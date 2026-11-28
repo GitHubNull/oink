@@ -165,6 +165,28 @@ fn windows_drop_numeric_field(name: &str) -> bool {
             | "dnd_win_drop_truncated"
     )
 }
+/// Linux XDND session trace and drag ghost fields: closed numeric state only,
+/// never atom names, window titles or payload bytes.
+fn x11_dnd_numeric_field(name: &str) -> bool {
+    matches!(
+        name,
+        "kind"
+            | "session"
+            | "version"
+            | "types"
+            | "kind_mask"
+            | "positions"
+            | "held"
+            | "accepted"
+            | "result"
+            | "reps"
+            | "bytes"
+            | "elapsed_us"
+            | "truncated"
+            | "width"
+            | "height"
+    )
+}
 fn windows_drop_formats(value: &str) -> bool {
     value.len() <= 16384
         && serde_json::from_str::<Vec<[i64; 10]>>(value).is_ok_and(|rows| {
@@ -638,6 +660,7 @@ impl Scalars {
             allowed(f.name())
                 || (self.4 == "oink_clipboard::macos::dnd::drop_trace" && drop_numeric_field(f.name()))
                 || (self.4 == "oink_clipboard::windows::dnd::drop_trace" && windows_drop_numeric_field(f.name()))
+                || (self.4 == "oink_dnd_x11" && x11_dnd_numeric_field(f.name()))
                 || (self.4 == "oink_dnd_read" && oink_foundation::drag_trace::FIELDS.contains(&f.name()))
                 // User-approved native panel safety net. Only process-local
                 // operation numbers, state bits and elapsed visibility survive.
@@ -1793,6 +1816,40 @@ mod tests {
         assert_eq!(rows.len(), 6);
         assert!(rows[5].0.is_empty());
         assert!(rows[5].1.is_empty());
+    }
+
+    #[test]
+    fn x11_dnd_trace_keeps_numeric_state_and_rejects_names_and_other_targets() {
+        let rows = Arc::new(Mutex::new(Vec::new()));
+        let subscriber = tracing_subscriber::registry().with(Collect(rows.clone()));
+        tracing::subscriber::with_default(subscriber, || {
+            tracing::info!(target: "oink_dnd_x11", kind = 10_u8, session = 7_u64, version = 5_u32,
+                types = 3_u32, kind_mask = 19_u32, truncated = 0_u8,
+                name = "PRIVATE", title = "PRIVATE", atom = "PRIVATE");
+            tracing::info!(target: "oink_dnd_x11", kind = 14_u8, session = 7_u64, result = 1_u8,
+                reps = 3_u32, bytes = 2048_u64, elapsed_us = 55_u64, positions = 9_u32,
+                held = 1_u8, accepted = 1_u8, width = 24_u64, height = 24_u64);
+            tracing::info!(target: "unrelated", session = 7_u64, kind_mask = 19_u32,
+                version = 5_u32, positions = 9_u32);
+        });
+        let rows = lock(&rows);
+        assert_eq!(rows.len(), 3);
+        assert_eq!(rows[0].0.len(), 6);
+        for (name, value) in [
+            ("kind", 10.),
+            ("session", 7.),
+            ("version", 5.),
+            ("types", 3.),
+            ("kind_mask", 19.),
+            ("truncated", 0.),
+        ] {
+            assert!(rows[0].0.contains(&(name.into(), value)), "{name}");
+        }
+        assert!(rows[0].1.is_empty());
+        assert_eq!(rows[1].0.len(), 11);
+        assert!(rows[1].1.is_empty());
+        assert!(rows[2].0.is_empty());
+        assert!(rows[2].1.is_empty());
     }
 
     #[test]

@@ -1,0 +1,166 @@
+//! Numeric-only XDND session trace on the `oink_dnd_x11` target: session
+//! lifecycle, offered-type classes and capture outcomes. No atom names,
+//! window titles or payload bytes ever enter these fields; the agent
+//! diagnostics whitelist registers exactly this field set. The ghost module
+//! shares the target with its own kind values (1-4) and width/height/bytes.
+use std::sync::{Mutex, OnceLock};
+use std::time::Instant;
+
+use crate::linux::atoms;
+use crate::model::StandardFormat;
+
+/// Offered-type classification bits folded into `kind_mask`.
+const KIND_TEXT: u32 = 1;
+const KIND_HTML: u32 = 2;
+const KIND_RTF: u32 = 4;
+const KIND_PNG: u32 = 8;
+const KIND_FILES: u32 = 16;
+const KIND_CUSTOM: u32 = 32;
+
+/// Per-minute event budget; the event that exhausts it carries the
+/// truncation flag and later events drop until the window resets.
+const WINDOW_BUDGET: u32 = 1024;
+
+#[derive(Clone, Copy)]
+#[repr(u8)]
+enum Kind {
+    Enter = 10,
+    Leave = 11,
+    Drop = 12,
+    Finish = 13,
+    Capture = 14,
+    Probe = 15,
+    Unprobe = 16,
+    Hold = 17,
+    Resume = 18,
+}
+
+fn admit_in(window: &mut (Instant, u32)) -> Option<bool> {
+    if window.0.elapsed().as_secs() >= 60 {
+        *window = (Instant::now(), 0);
+    }
+    if window.1 > WINDOW_BUDGET {
+        return None;
+    }
+    let truncated = window.1 == WINDOW_BUDGET;
+    window.1 += 1;
+    Some(truncated)
+}
+
+fn admitted() -> Option<u8> {
+    static WINDOW: OnceLock<Mutex<(Instant, u32)>> = OnceLock::new();
+    let mut window = WINDOW.get_or_init(|| Mutex::new((Instant::now(), 0))).lock().unwrap();
+    admit_in(&mut window).map(u8::from)
+}
+
+/// Fold an offered type list into classification bits; names never leave
+/// this function.
+pub(super) fn kind_mask(names: &[String]) -> u32 {
+    let mut mask = 0;
+    for name in names {
+        mask |= match atoms::standard(name) {
+            Some(StandardFormat::Text) => KIND_TEXT,
+            Some(StandardFormat::Html) => KIND_HTML,
+            Some(StandardFormat::Rtf) => KIND_RTF,
+            Some(StandardFormat::Png) => KIND_PNG,
+            Some(StandardFormat::Url) => KIND_FILES,
+            Some(StandardFormat::Privacy) | None => {
+                if name == atoms::GNOME_COPIED_FILES {
+                    KIND_FILES
+                } else {
+                    KIND_CUSTOM
+                }
+            }
+        };
+    }
+    mask
+}
+
+pub(super) fn enter(session: u64, version: u32, types: usize, names: &[String]) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Enter as u8, session, version,
+        types = types as u32, kind_mask = kind_mask(names), truncated, "dnd x11");
+}
+
+pub(super) fn leave(session: u64, positions: u32, held: bool) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Leave as u8, session, positions,
+        held = u8::from(held), truncated, "dnd x11");
+}
+
+pub(super) fn drop_(session: u64, accepted: bool, positions: u32) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Drop as u8, session,
+        accepted = u8::from(accepted), positions, truncated, "dnd x11");
+}
+
+pub(super) fn finish(session: u64, accepted: bool) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Finish as u8, session,
+        accepted = u8::from(accepted), truncated, "dnd x11");
+}
+
+pub(super) fn capture(session: u64, ok: bool, reps: u32, bytes: u64, elapsed_us: u64) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Capture as u8, session,
+        result = u8::from(ok), reps, bytes, elapsed_us, truncated, "dnd x11");
+}
+
+pub(super) fn probe() {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Probe as u8, truncated, "dnd x11");
+}
+
+pub(super) fn unprobe() {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Unprobe as u8, truncated, "dnd x11");
+}
+
+pub(super) fn hold(session: u64, ok: bool) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Hold as u8, session,
+        result = u8::from(ok), truncated, "dnd x11");
+}
+
+pub(super) fn resume(session: u64, ok: bool) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Resume as u8, session,
+        result = u8::from(ok), truncated, "dnd x11");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn kind_mask_folds_every_offered_class_without_names() {
+        let names = |list: &[&str]| list.iter().map(|name| (*name).to_owned()).collect::<Vec<_>>();
+        assert_eq!(kind_mask(&names(&["UTF8_STRING"])), KIND_TEXT);
+        assert_eq!(kind_mask(&names(&["text/plain;charset=utf-8"])), KIND_TEXT);
+        assert_eq!(kind_mask(&names(&["text/html"])), KIND_HTML);
+        assert_eq!(kind_mask(&names(&["application/rtf"])), KIND_RTF);
+        assert_eq!(kind_mask(&names(&["image/png"])), KIND_PNG);
+        assert_eq!(kind_mask(&names(&["text/uri-list"])), KIND_FILES);
+        assert_eq!(kind_mask(&names(&["x-special/gnome-copied-files"])), KIND_FILES);
+        assert_eq!(kind_mask(&names(&["application/x-oink-clip"])), KIND_CUSTOM);
+        assert_eq!(kind_mask(&names(&["application/x-unknown"])), KIND_CUSTOM);
+        assert_eq!(
+            kind_mask(&names(&["UTF8_STRING", "text/html", "text/uri-list", "x-vnd.thing"])),
+            KIND_TEXT | KIND_HTML | KIND_FILES | KIND_CUSTOM
+        );
+        assert_eq!(kind_mask(&[]), 0);
+    }
+
+    #[test]
+    fn admit_marks_truncation_once_then_drops_until_the_window_resets() {
+        let mut window = (Instant::now(), 0);
+        for expected in 0..WINDOW_BUDGET {
+            assert_eq!(admit_in(&mut window), Some(false), "event {expected}");
+        }
+        assert_eq!(admit_in(&mut window), Some(true));
+        assert_eq!(admit_in(&mut window), None);
+        window.0 = Instant::now() - std::time::Duration::from_secs(61);
+        assert_eq!(admit_in(&mut window), Some(false));
+        assert_eq!(window.1, 1);
+    }
+}
