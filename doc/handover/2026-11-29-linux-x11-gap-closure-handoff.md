@@ -53,6 +53,7 @@
 **T7b Linux 登录前（pre-login）键鼠共享——架构级缺口，用户 2026-11-29 实感提出**
 - 现状：Linux oink 是纯用户会话应用，XDG autostart 也在登录后才拉起；登录界面（显示管理器的 X 会话）里无任何 oink 进程——两边都在登录界面时键鼠共享无解，"Linux 已登录→对端登录界面"方向可用但反向死局。
 - 对照：Windows 有完整 pre-login 架构（`crates/oink-winsvc/src/platform/prelogin.rs`+`prelogin_policy.rs`，设计文档 `docs/design/winsvc.md`"登录前后台"）——SYSTEM 服务在用户登录前监督 `oink.exe --prelogin`，机器级身份（HKLM 认领+`%ProgramData%` 保护快照，管理员批准一次）；autoUnlock/credential provider 配套（T7）。Linux 无任何对应物。
+- **可行性已证（是组件未写，不是平台限制）**：systemd 系统服务（root）登录前即跑，`x11vnc -auth /var/run/mdm/...` 以 root 挂显示管理器 X server 实现登录界面远程键鼠是现成先例；MDM/LightDM 的 X11 会话在登录后**复用同一 X server**（greeter 被用户会话替换），登录前后同一 X 连接可连续，无需跨 server 迁移。
 - 线索（仅方向，方案须先行评审）：systemd 系统服务 + 显示管理器 X 会话接入（MDM/LightDM/GDM 各自的 X server 与 XAUTHORITY 获取，root 上下文）+ 机器级身份存储（`/var/lib/oink` root-only，对照 winsvc 快照/DACL 语义）+ 与 XDG autostart 的所有权互斥（同一时刻只有一个身份）；X 之外（Wayland DM）不在范围。安全模型比照 winsvc：用户目录永不由 root 写、快照单向（work 不回拷）。
 - 验收：设计评审（含威胁模型）先行；实现后在 MDM 登录界面真机验收双向键鼠；与 T7 联动（登录界面输密码=typing 通道复用）。
 - 过渡方案（已告知用户）：本机自动登录 / PiKVM / 物理键鼠。
