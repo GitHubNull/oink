@@ -42,6 +42,7 @@ fn remove_data(dirs: &[PathBuf]) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(crate) fn start(remote: &oink_agent::remote::RemoteApi) -> Result<(), Failure> {
     let data = remote.data_dir().to_path_buf();
     run(|step| match step {
