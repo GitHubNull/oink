@@ -255,49 +255,43 @@ impl Run {
     }
 
     fn own_release(&mut self) {
-        enum Plan {
-            Drop(u64),
-            Reject(u64),
-            End,
-            Wait,
-        }
         // The button is up; the drop decision does not need the grab, and a
         // grab held past the press would block the user's next real click.
         self.conn.ungrab_pointer();
         self.conn.unmap_window(self.grip);
-        let plan = {
+        let (step, dest) = {
             let Some(own) = &mut self.own else {
                 return;
             };
-            match &own.target {
-                Some(current) if own.accepted => Plan::Drop(current.window),
-                // Released into a target whose first XdndStatus is still in
-                // flight: wait out the grace for the real verdict instead of
-                // leaving a drop the target may still accept.
-                Some(_) if !own.status_seen => {
-                    own.release_at = Some(Instant::now());
-                    Plan::Wait
-                }
-                Some(current) => Plan::Reject(current.window),
-                None => Plan::End,
+            let step = source::release_step(
+                own.target.is_some(),
+                own.accepted,
+                own.status_seen,
+                own.await_status,
+            );
+            if step == source::ReleaseStep::WaitVerdict {
+                // A verdict still in flight gets the grace window before the
+                // target is left without its drop.
+                own.release_at = Some(Instant::now());
             }
+            (step, own.target.as_ref().map(|current| current.window))
         };
-        match plan {
-            Plan::Drop(dest) => {
+        match (step, dest) {
+            (source::ReleaseStep::Drop, Some(dest)) => {
                 if let Some(own) = &mut self.own {
                     own.send_drop(&self.conn, &self.xdnd, dest, 0);
                     trace::own_drop(own.operation.sequence, own.positions);
                 }
             }
-            Plan::Reject(dest) => {
+            (source::ReleaseStep::Reject, Some(dest)) => {
                 if let Some(own) = &mut self.own {
                     own.send_leave(&self.conn, &self.xdnd, dest);
                     trace::own_leave(own.operation.sequence, own.positions);
                 }
                 self.finish_own(false);
             }
-            Plan::End => self.finish_own(false),
-            Plan::Wait => {}
+            (source::ReleaseStep::End, _) => self.finish_own(false),
+            _ => {}
         }
     }
 
@@ -328,9 +322,7 @@ impl Run {
                 return;
             };
             if kind == self.xdnd.status {
-                own.accepted = data[1] & 1 != 0;
-                own.wants_position = data[1] & 2 != 0;
-                own.status_seen = true;
+                own.status(data[1]);
                 trace::own_status(own.operation.sequence, own.accepted, own.wants_position);
                 if own.release_at.take().is_some() {
                     // The pending release got its verdict inside the grace.
@@ -386,13 +378,13 @@ fn track_target(conn: &Conn, xdnd: &Xdnd, skip: &[u64], ghost: Option<u64>, own:
             own.send_leave(conn, xdnd, now.window);
             trace::own_leave(own.operation.sequence, own.positions);
             own.send_enter(conn, xdnd, dest, version);
-            own.status_seen = false;
+            own.entered();
             own.send_position(conn, xdnd, dest, x, y);
             own.target = Some(source::Current { window: dest });
         }
         (Some((dest, version)), None) => {
             own.send_enter(conn, xdnd, dest, version);
-            own.status_seen = false;
+            own.entered();
             own.send_position(conn, xdnd, dest, x, y);
             own.target = Some(source::Current { window: dest });
         }
@@ -405,8 +397,7 @@ fn track_target(conn: &Conn, xdnd: &Xdnd, skip: &[u64], ghost: Option<u64>, own:
             own.send_leave(conn, xdnd, now.window);
             trace::own_leave(own.operation.sequence, own.positions);
             own.target = None;
-            own.accepted = false;
-            own.status_seen = false;
+            own.entered();
         }
         (None, None) => {}
     }
