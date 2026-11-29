@@ -122,3 +122,11 @@
 - **control 契约**（oink 自家 local_deb 校验，缺一不可）：`Package: oink`、`Architecture: amd64`、`Version`（semver，防降级）、`X-Oink-Build`（数值 1..2^31）、`X-Oink-Source-Tree`（64 小写 hex）。Depends 依据 ldd 全闭包 **+ dlopen 审计**：`libxtst6` 必须显式列出（XTEST 注入走 x11_dl dlopen，ldd 不可见，缺了核心输入注入静默失效）；音频纯 libpulse 无外部 CLI 依赖。
 - **验收**：契约复算 5/5 PASS；`cargo test -p oink-agent local_deb` 7/7（含真 dpkg-deb live staging）；`dpkg-deb -x` 解包裸跑 `oink-agent --version`=0.3.7（版本嵌入证实）；三二进制 ldd 零缺失；目录 755/文件 644/二进制 755；`--root-owner-group`。
 - **边界**：未签名、无 maintainer scripts（桌面/图标缓存靠 dpkg trigger 自动刷新）、仅 dpkg 系发行版、本机用途；安装前须退出 dev 栈（共享 `~/.local/share/oink` 与实例锁）。
+
+## 10. 2026-11-29 安装态首测缺陷：开机启动误报不支持（已修复）
+
+- **现象**：用户安装 900002 后设置→通用→"开机自动启动"显示不支持。
+- **根因**：W3 `classify_exe` 要求调用进程自身是名为 `oink` 的 GUI 二进制；该假设来自 Windows（oink.exe 一身二任），但 Linux 设置 API 由 **oink-backend** 服务 → 任何安装布局都报 MainAppRequired。安装态路径自 W3 起从未活测（§5 原注"需安装态"），用户是首个安装态测试者。
+- **修复 `0872850`**：改为解析同级 GUI——调用方可以是 GUI 本身或其旁的 backend/CLI，要求解析出的 `oink` 存在且有 `installed.json` 同级标记（开发树仍被拒）；XDG 条目 Exec 恒指向 GUI。测试改写为新契约（backend 无 GUI→MainAppRequired；开发树 GUI/backend→InstalledAppRequired；安装态 backend→Ok(GUI)）。
+- **门禁**：autostart 17/17、fmt、bounded clippy、全量 workspace test 恰 10 failed ⊆ 基线零新增。
+- **重打包 build 900003**（源码树哈希 60aebdf1…80aba）：`.release-tools/dist/oink_0.3.7-build900003_amd64.deb`，sha256 `9e05414eb54f23fdb54cd2d1c17f79a54d08f17eb7c0722ebe05dcf5530ebb03`，替代 900002（900002 保留作 §9 记录实物）；契约复算 5/5、解包裸跑 0.3.7、release 4m53s 全绿。
