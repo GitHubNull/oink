@@ -13,6 +13,8 @@ use std::{
 #[derive(Debug)]
 pub(super) struct Socket {
     inner: Arc<dyn AsyncUdpSocket>,
+    /// Second descriptor of the same kernel socket for SO_ERROR reads.
+    errors_queue: std::net::UdpSocket,
     pub error: Mutex<Option<AddressProbeError>>,
     wake: Arc<tokio::sync::Notify>,
 }
@@ -26,11 +28,23 @@ impl Socket {
         socket.connect(address)?;
         socket.set_nonblocking(true)?;
         crate::qos::set_service_type(&socket, crate::qos::ServiceType::Voice);
+        let errors_queue = socket.try_clone()?;
         Ok(Arc::new(Self {
             inner: crate::qos::observe_udp_socket(crate::qos::wrap_probe_socket(socket)?, errors),
+            errors_queue,
             error: Mutex::new(None),
             wake,
         }))
+    }
+    /// Linux reports an ICMP error on a connected UDP socket as EPOLLERR
+    /// without EPOLLIN, so the reactor marks only the write side ready and
+    /// poll_recv never runs to observe it; the BSD path surfaces it through
+    /// recv instead. Reading SO_ERROR consumes nothing but the pending error.
+    pub fn take_pending_error(&self) -> Option<AddressProbeError> {
+        match self.errors_queue.take_error() {
+            Ok(Some(error)) => Some(AddressProbeError::from_io(&error)),
+            Ok(None) | Err(_) => None,
+        }
     }
     fn observe<T>(&self, result: io::Result<T>) -> io::Result<T> {
         if let Err(error) = &result

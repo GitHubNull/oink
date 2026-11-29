@@ -367,6 +367,11 @@ impl Network {
         for probe in &self.address_probes {
             include(probe.handshake.deadline);
         }
+        if !self.address_probes.is_empty() {
+            // Linux surfaces the probe's ICMP error only through SO_ERROR
+            // (see probe_socket), which nothing wakes us for; poll it briefly.
+            include(Instant::now() + PROBE_ERROR_POLL);
+        }
         for d in &self.dials {
             for h in &d.attempts {
                 include(h.deadline);
@@ -2045,7 +2050,8 @@ impl Network {
                 .error
                 .lock()
                 .expect("probe socket error")
-                .take();
+                .take()
+                .or_else(|| self.address_probes[probe_index].socket.take_pending_error());
             if let Some(error) = error {
                 let probe = self.address_probes.swap_remove(probe_index);
                 let _ = probe.reply.send(Err(error));

@@ -65,6 +65,9 @@ pub const MAX_DIALS: usize = 8;
 pub const DIAL_BUDGET: Duration = Duration::from_secs(3);
 /// Manual address search, including TLS, selection and the C0 peer greeting.
 pub const ADDRESS_QUERY_BUDGET: Duration = Duration::from_secs(5);
+/// How often a pending manual probe re-reads the socket error queue; Linux
+/// reports ICMP unreachability there without a read-readiness wakeup.
+pub(crate) const PROBE_ERROR_POLL: Duration = Duration::from_millis(20);
 /// Inbound connections accepted and still in TLS or selection.
 pub const MAX_INBOUND_PENDING: usize = 32;
 /// A relay request without a result, and a relay's reservation, expire after this.
