@@ -913,7 +913,7 @@ Copyright (c) 2010 The Rust Project Developers
 Full terms: licenses/texts/0621878e61f0d0fda054bcbe02df75192c28bde1ecc8289cbd86aeba2dd72720.txt
 Full terms: licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
 
-libc 0.2.189 (MIT)
+libc 0.2.191 (MIT)
 Full terms: licenses/texts/123a331b5dbf04c30097fa43b8f858bc85df671fe776de498d01f3d6b7c1f69e.txt
 Full terms: licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
 
@@ -2046,6 +2046,14 @@ unicode-ident 1.0.26 (MIT AND Unicode-3.0)
 Copyright © 1991-2023 Unicode, Inc.
 Full terms: licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
 Full terms: licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+Full terms: licenses/texts/f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1.txt
+
+unicode-normalization 0.1.26 (MIT AND Unicode-3.0)
+Copyright (c) 2015 The Rust Project Developers
+Copyright © 1991-2023 Unicode, Inc.
+Full terms: licenses/texts/23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d.txt
+Full terms: licenses/texts/7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0.txt
+Full terms: licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
 Full terms: licenses/texts/f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1.txt
 
 unicode-segmentation 1.13.3 (MIT)

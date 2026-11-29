@@ -6550,14 +6550,14 @@
       ]
     },
     {
-      "id": "cargo:libc@0.2.189",
+      "id": "cargo:libc@0.2.191",
       "name": "libc",
-      "version": "0.2.189",
+      "version": "0.2.191",
       "ecosystem": "cargo",
       "repository": "https://github.com/rust-lang/libc",
       "source": {
-        "url": "https://crates.io/api/v1/crates/libc/0.2.189/download",
-        "integrity": "sha256:3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2"
+        "url": "https://crates.io/api/v1/crates/libc/0.2.191/download",
+        "integrity": "sha256:65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
       },
       "licenseExpression": "MIT OR Apache-2.0",
       "selectedLicense": "MIT",
@@ -14594,6 +14594,51 @@
         {
           "path": "licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "path": "licenses/texts/f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1.txt",
+          "sha256": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1"
+        }
+      ]
+    },
+    {
+      "id": "cargo:unicode-normalization@0.1.26",
+      "name": "unicode-normalization",
+      "version": "0.1.26",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/unicode-rs/unicode-normalization",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/unicode-normalization/0.1.26/download",
+        "integrity": "sha256:75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
+      },
+      "licenseExpression": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "selectedLicense": "MIT AND Unicode-3.0",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "macos-arm64",
+        "macos-x64",
+        "windows-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2015 The Rust Project Developers",
+        "Copyright © 1991-2023 Unicode, Inc."
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d.txt",
+          "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d"
+        },
+        {
+          "path": "licenses/texts/7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0.txt",
+          "sha256": "7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
         },
         {
           "path": "licenses/texts/f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1.txt",
