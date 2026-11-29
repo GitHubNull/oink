@@ -141,3 +141,17 @@ T1/T2（缺陷先行）→ T13 对账（便宜，厘清残余）→ T8（管线�
   - `linux/devices.rs`（subscribe）、`linux/enumerate.rs`（4 处 introspect）、`linux/mic_virtual.rs`（5 处 module/source op）、`linux/mic_demand.rs`（2 处 introspect + Drop 内 disconnect）、`linux/microphone.rs`（source_info introspect + teardown disconnect）全部加锁。
 - **门禁**：fmt/clippy（-D warnings）/全量 workspace 测试通过后本地提交（未推送）；构建 900009 交用户复测——复测步骤见 `.release-tools/install-900009.sh`。
 - **900009 安装态复测（2026-11-30，用户）**：反复快速切换输出设备无异常退出；切换到任一输出设备后 win11 均恢复出声 → 崩溃场景验收通过。用户观察"本机设备与 win11 同时出声"，定性=**设计如此**：Linux 端采集当前默认 sink 的 monitor（复制一份转发），本机播放从不停（§7 语义；capture.rs:1 模块文档），切设备只是把采集点移到新默认输出；本机静音会连转发一起静音（capture.rs:9-12 阶段 2 探针实证），故无"仅对端出声"开关。声音设置里的 "Oink Microphone Feed" 为虚拟麦克风渲染节点，正常存在，不应选作输出。
+
+## 9. 2026-11-30 v0.3.8 发布记录（fork 自建 Release）
+
+- **授权与路线**：用户当次明确授权"提交变更、推送、触发发布新版本"，并选定 fork 自建 v0.3.8 Release 路线——推 main → 本地构建 Linux deb → fork CI（release.yml workflow_dispatch，sequence）构建未签名 Windows MSI → 手动 `gh release create`；不含 macOS（无签名条件）。
+- **发布物**：[v0.3.8](https://github.com/GitHubNull/oink/releases/tag/v0.3.8)，tag 指向 `e253290c7b1e6145fb1f48839bd63cfa464b6b0c`，源树 `e093c9c4…a823`：
+  - `oink_0.3.8-build900017_amd64.deb`（sha256 `7a06c3ae…c992`；X-Oink-Build 900017、X-Oink-Source-Tree 同源树；payload 内 installed.json 一致，oink-agent 0.3.8 可运行）
+  - `Oink-0.3.8-windows-x64.msi`（build 308003，sha256 `9150bbe2…437e`，unsigned）
+  - `release-windows.json`（built_commit=e253290，report_sent=false）、`SHA256SUMS`
+- **6a65cba 之后过 CI 的修复批次**（平台/环境类，无产品行为变更）：
+  1. `e566613` Windows 跳过 deb 打包的 POSIX 权限断言（`packaging/tests/test_linux_deb.py`，与 `test_provenance.py` 同先例）。
+  2. `d35d2b0` 应对 2026-11-29 新发布 RUSTSEC 公告：url 2.5.8→2.5.9（RUSTSEC-2026-0592）、cookie 0.18.2→0.18.3（RUSTSEC-2026-0594）；`deny.toml` 登记 RUSTSEC-2026-0620（curve25519-dalek 仅 nightly AVX-512 后端受影响，修复只在 semver-major 5.1.0，ed25519-dalek/spake2 锁 ^4）。本地 `cargo deny check` 全绿。
+  3. `e253290` Cargo.lock 版本变化触发许可清单漂移门禁，重生成 NOTICE / THIRD_PARTY_LICENSES.md / third-party-licenses.json（731 组件）。
+- **烧号**：deb 900010–900016、MSI 308001/308002 均因 HEAD/许可漂移作废未发布；发布用 900017/308003，`packaging/linux/build-floor.json` 已抬至 900017。
+- **最终 CI**：run `46307680608`（e253290）四条 leg 全 success（linux / windows / macos-15 arm64 / macos-15-intel）；本地 fmt/clippy/全量测试/release-lib/打包测试/deny 全绿。
