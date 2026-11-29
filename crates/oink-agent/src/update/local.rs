@@ -64,17 +64,24 @@ pub(super) fn open(node: &Node, path: &str) -> ApiResult<UpdateStatus> {
             super::local_mac::architecture(),
         )?;
         #[cfg(not(target_os = "macos"))]
-        staged.package.validate(
-            &state.status.version,
-            state.status.current_build,
-            if cfg!(windows) {
-                "x64"
-            } else if cfg!(target_os = "linux") {
-                super::local_deb::deb_arch()
-            } else {
-                "arm64"
-            },
-        )?;
+        staged
+            .package
+            .validate(&state.status.version, state.status.current_build, {
+                // Compile-time per platform: local_deb exists only on Linux,
+                // so a runtime `if cfg!` would fail to compile on Windows.
+                #[cfg(windows)]
+                {
+                    "x64"
+                }
+                #[cfg(target_os = "linux")]
+                {
+                    super::local_deb::deb_arch()
+                }
+                #[cfg(not(any(windows, target_os = "linux")))]
+                {
+                    "arm64"
+                }
+            })?;
         state.status.candidate = Some(staged.package.candidate());
         state.local = Some(staged);
         Ok(())
