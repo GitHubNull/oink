@@ -203,6 +203,70 @@
       "modificationNotice": "Oink DeviceMenu UnlockIcon retains the oink-ui lock body rectangle (x=4.5, y=9, width=11, height=7.5, rx=2) and replaces the shackle with the Oink open-lock path; Icon CSS presentation attributes inlined."
     },
     {
+      "id": "cargo:ab_glyph@0.2.32",
+      "name": "ab_glyph",
+      "version": "0.2.32",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/alexheretic/ab-glyph",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/ab_glyph/0.2.32/download",
+        "integrity": "sha256:01c0457472c38ea5bd1c3b5ada5e368271cb550be7a4ca4a0b4634e9913f6cc2"
+      },
+      "licenseExpression": "Apache-2.0",
+      "selectedLicense": "Apache-2.0",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt",
+          "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+        },
+        {
+          "path": "licenses/texts/a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt",
+          "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+        }
+      ]
+    },
+    {
+      "id": "cargo:ab_glyph_rasterizer@0.1.10",
+      "name": "ab_glyph_rasterizer",
+      "version": "0.1.10",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/alexheretic/ab-glyph",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/ab_glyph_rasterizer/0.1.10/download",
+        "integrity": "sha256:366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
+      },
+      "licenseExpression": "Apache-2.0",
+      "selectedLicense": "Apache-2.0",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt",
+          "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+        },
+        {
+          "path": "licenses/texts/a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt",
+          "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+        }
+      ]
+    },
+    {
       "id": "cargo:adler2@2.0.1",
       "name": "adler2",
       "version": "2.0.1",
@@ -220,6 +284,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -259,6 +324,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -299,6 +365,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -331,6 +398,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -360,6 +428,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -393,6 +462,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -426,6 +496,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -490,6 +561,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -525,6 +597,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -559,6 +632,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -595,6 +669,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -627,6 +702,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -675,6 +751,64 @@
       ]
     },
     {
+      "id": "cargo:atk-sys@0.18.2",
+      "name": "atk-sys",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/atk-sys/0.18.2/download",
+        "integrity": "sha256:c5e48b684b0ca77d2bbadeef17424c2ea3c897d44d566a1617e7e8f30614d086"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:atk@0.18.2",
+      "name": "atk",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/atk/0.18.2/download",
+        "integrity": "sha256:241b621213072e993be4f6f3a9e4b45f65b7e6faad43001be957184b7bb1824b"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
+        }
+      ]
+    },
+    {
       "id": "cargo:atomic-waker@1.1.2",
       "name": "atomic-waker",
       "version": "1.1.2",
@@ -692,6 +826,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -733,6 +868,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -805,6 +941,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -842,6 +979,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -878,6 +1016,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -916,6 +1055,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -953,6 +1093,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -989,6 +1130,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1026,6 +1168,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1062,6 +1205,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1106,6 +1250,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1201,6 +1346,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1237,6 +1383,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1273,6 +1420,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1309,6 +1457,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1349,6 +1498,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1385,6 +1535,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1426,6 +1577,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1457,6 +1609,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1501,6 +1654,64 @@
       ]
     },
     {
+      "id": "cargo:cairo-rs@0.18.5",
+      "name": "cairo-rs",
+      "version": "0.18.5",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/cairo-rs/0.18.5/download",
+        "integrity": "sha256:8ca26ef0159422fb77631dc9d17b102f253b876fe1586b03b803e63a309b4ee2"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
+        }
+      ]
+    },
+    {
+      "id": "cargo:cairo-sys-rs@0.18.2",
+      "name": "cairo-sys-rs",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/cairo-sys-rs/0.18.2/download",
+        "integrity": "sha256:685c9fa8e590b8b3d678873528d83411db17242a73fccaed827770ea0fedda51"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
       "id": "cargo:camino@1.2.6",
       "name": "camino",
       "version": "1.2.6",
@@ -1518,6 +1729,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1552,6 +1764,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1586,6 +1799,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1615,6 +1829,7 @@
         "build"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1649,6 +1864,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1685,6 +1901,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1696,6 +1913,39 @@
         {
           "path": "licenses/texts/ebaac853b53fec0ed475796f533ce676912a4df9ad9d8a621fa76d5060591e10.txt",
           "sha256": "ebaac853b53fec0ed475796f533ce676912a4df9ad9d8a621fa76d5060591e10"
+        }
+      ]
+    },
+    {
+      "id": "cargo:cfg-expr@0.15.8",
+      "name": "cfg-expr",
+      "version": "0.15.8",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/EmbarkStudios/cfg-expr",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/cfg-expr/0.15.8/download",
+        "integrity": "sha256:d067ad48b8650848b989a59a86c6c36a995d02d2bf778d45c3c5d57bc2718f02"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2019 Embark Studios"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/090a294a492ab2f41388252312a65cf2f0e423330b721a68c6665ac64766753b.txt",
+          "sha256": "090a294a492ab2f41388252312a65cf2f0e423330b721a68c6665ac64766753b"
+        },
+        {
+          "path": "licenses/texts/8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90.txt",
+          "sha256": "8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90"
         }
       ]
     },
@@ -1718,6 +1968,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1754,6 +2005,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1790,6 +2042,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1854,6 +2107,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1887,6 +2141,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1920,6 +2175,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1953,6 +2209,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -1987,6 +2244,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2022,6 +2280,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2056,6 +2315,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2092,6 +2352,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2129,6 +2390,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2441,6 +2703,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2477,6 +2740,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-x64",
         "windows-x64"
       ],
@@ -2512,6 +2776,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2548,6 +2813,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2589,6 +2855,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2625,6 +2892,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2661,6 +2929,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2697,6 +2966,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2727,6 +2997,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2757,6 +3028,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2791,6 +3063,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-x64",
         "windows-x64"
       ],
@@ -2824,6 +3097,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2862,6 +3136,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2894,6 +3169,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2926,6 +3202,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -2988,6 +3265,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3003,6 +3281,41 @@
         {
           "path": "licenses/texts/b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5.txt",
           "sha256": "b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5"
+        }
+      ]
+    },
+    {
+      "id": "cargo:dbus@0.9.12",
+      "name": "dbus",
+      "version": "0.9.12",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/diwic/dbus-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/dbus/0.9.12/download",
+        "integrity": "sha256:3ab69f03cc8c4340c9c8e315114e1658e6775a9b16a04357973aa21cec22b32e"
+      },
+      "licenseExpression": "Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors",
+        "Copyright 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/453745410e3be8cf25d56872ea2aec975a78e6c9f217443d0bf908a5bce7c8ff.txt",
+          "sha256": "453745410e3be8cf25d56872ea2aec975a78e6c9f217443d0bf908a5bce7c8ff"
+        },
+        {
+          "path": "licenses/texts/de3911c2d98c8bd2d701ee721347053d9b55995a11f9a8c955e44d3ca1b376bf.txt",
+          "sha256": "de3911c2d98c8bd2d701ee721347053d9b55995a11f9a8c955e44d3ca1b376bf"
         }
       ]
     },
@@ -3051,6 +3364,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3087,6 +3401,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3124,6 +3439,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3161,6 +3477,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3193,6 +3510,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3225,6 +3543,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3261,6 +3580,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3297,6 +3617,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3364,6 +3685,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3377,6 +3699,60 @@
         {
           "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
           "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:dlopen2@0.8.2",
+      "name": "dlopen2",
+      "version": "0.8.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/OpenByteDev/dlopen2",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/dlopen2/0.8.2/download",
+        "integrity": "sha256:5e2c5bd4158e66d1e215c49b837e11d62f3267b30c92f1d171c4d3105e3dc4d4"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+        }
+      ]
+    },
+    {
+      "id": "cargo:dlopen2_derive@0.4.3",
+      "name": "dlopen2_derive",
+      "version": "0.4.3",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/OpenByteDev/dlopen2",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/dlopen2_derive/0.4.3/download",
+        "integrity": "sha256:0fbbb781877580993a8707ec48672673ec7b81eeba04cfd2310bd28c08e47c8f"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
         }
       ]
     },
@@ -3398,6 +3774,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3429,6 +3806,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3476,6 +3854,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3506,6 +3885,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3540,6 +3920,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3574,6 +3955,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3608,6 +3990,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3640,6 +4023,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3709,6 +4093,7 @@
         "build"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3815,9 +4200,11 @@
       "modified": false,
       "scope": [
         "build",
-        "runtime"
+        "runtime",
+        "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3854,6 +4241,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3888,6 +4276,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64"
       ],
@@ -3957,6 +4346,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -3991,6 +4381,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4023,6 +4414,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4036,6 +4428,39 @@
         {
           "path": "licenses/texts/c77a4cf9da729987d0fe7ccd811e3bd27393914ddf3d23467c18cc22954513b3.txt",
           "sha256": "c77a4cf9da729987d0fe7ccd811e3bd27393914ddf3d23467c18cc22954513b3"
+        }
+      ]
+    },
+    {
+      "id": "cargo:field-offset@0.3.6",
+      "name": "field-offset",
+      "version": "0.3.6",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/Diggsey/rust-field-offset",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/field-offset/0.3.6/download",
+        "integrity": "sha256:38e2275cc4e4fc009b0669731a1e5ab7ebf11f469eaede2bab9309a5b4d6057f"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2016-2021 Diggory Blake, and other contributors."
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/9dd44491b4cf95dcfa2963943b3ae91bff9a78d13049a9e0b53e0d0b0a9c8f4e.txt",
+          "sha256": "9dd44491b4cf95dcfa2963943b3ae91bff9a78d13049a9e0b53e0d0b0a9c8f4e"
+        },
+        {
+          "path": "licenses/texts/a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt",
+          "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
         }
       ]
     },
@@ -4057,6 +4482,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4093,6 +4519,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4123,6 +4550,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4159,6 +4587,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4191,6 +4620,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4226,6 +4656,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4262,6 +4693,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4311,6 +4743,39 @@
       ]
     },
     {
+      "id": "cargo:foreign-types-shared@0.1.1",
+      "name": "foreign-types-shared",
+      "version": "0.1.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/sfackler/foreign-types",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/foreign-types-shared/0.1.1/download",
+        "integrity": "sha256:00b0228411908ca8685dba7fc2cdd70ec9990a6e753e89b6ac91a84c40fbaf4b"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2017 The foreign-types Developers"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/333ea3aaa3cadb819f4acd9f9153f9feee060a995ca8710f32bc5bd9a4b91734.txt",
+          "sha256": "333ea3aaa3cadb819f4acd9f9153f9feee060a995ca8710f32bc5bd9a4b91734"
+        },
+        {
+          "path": "licenses/texts/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+        }
+      ]
+    },
+    {
       "id": "cargo:foreign-types-shared@0.3.1",
       "name": "foreign-types-shared",
       "version": "0.3.1",
@@ -4329,6 +4794,39 @@
       "platforms": [
         "macos-arm64",
         "macos-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2017 The foreign-types Developers"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/333ea3aaa3cadb819f4acd9f9153f9feee060a995ca8710f32bc5bd9a4b91734.txt",
+          "sha256": "333ea3aaa3cadb819f4acd9f9153f9feee060a995ca8710f32bc5bd9a4b91734"
+        },
+        {
+          "path": "licenses/texts/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+        }
+      ]
+    },
+    {
+      "id": "cargo:foreign-types@0.3.2",
+      "name": "foreign-types",
+      "version": "0.3.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/sfackler/foreign-types",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/foreign-types/0.3.2/download",
+        "integrity": "sha256:f6f339eb8adc052cd2ca78910fda869aefa38d22d5cb648e6485e4d3fc06f3b1"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017 The foreign-types Developers"
@@ -4397,6 +4895,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4466,6 +4965,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4515,6 +5015,36 @@
       ]
     },
     {
+      "id": "cargo:fuser@0.19.0",
+      "name": "fuser",
+      "version": "0.19.0",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/cberner/fuser",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/fuser/0.19.0/download",
+        "integrity": "sha256:94a147f6d231dc1eddfe6e2ad35d6c3676a5bd6776d3975c8703ea4679f90cc3"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2020-present Christopher Berner"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/e5de4041803ce3d7b1b269165677baabbeb9e43252ad176a877bd544ca04d748.txt",
+          "sha256": "e5de4041803ce3d7b1b269165677baabbeb9e43252ad176a877bd544ca04d748"
+        }
+      ]
+    },
+    {
       "id": "cargo:futures-channel@0.3.34",
       "name": "futures-channel",
       "version": "0.3.34",
@@ -4532,6 +5062,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4569,6 +5100,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4605,6 +5137,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "windows-x64"
       ],
       "copyright": [
@@ -4640,6 +5173,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4677,6 +5211,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4714,6 +5249,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4751,6 +5287,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4788,6 +5325,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4804,6 +5342,207 @@
         {
           "path": "licenses/texts/6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd.txt",
           "sha256": "6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gdk-pixbuf-sys@0.18.0",
+      "name": "gdk-pixbuf-sys",
+      "version": "0.18.0",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gdk-pixbuf-sys/0.18.0/download",
+        "integrity": "sha256:3f9839ea644ed9c97a34d129ad56d38a25e6756f99f3a88e15cd39c20629caf7"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gdk-pixbuf@0.18.5",
+      "name": "gdk-pixbuf",
+      "version": "0.18.5",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gdk-pixbuf/0.18.5/download",
+        "integrity": "sha256:50e1f5f1b0bfb830d6ccc8066d18db35c487b1b2b1e8589b5dfe9f07e8defaec"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gdk-sys@0.18.2",
+      "name": "gdk-sys",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gdk-sys/0.18.2/download",
+        "integrity": "sha256:5c2d13f38594ac1e66619e188c6d5a1adb98d11b2fcf7894fc416ad76aa2f3f7"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gdk@0.18.2",
+      "name": "gdk",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gdk/0.18.2/download",
+        "integrity": "sha256:d9f245958c627ac99d8e529166f9823fb3b838d1d41fd2b297af3075093c2691"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gdkwayland-sys@0.18.2",
+      "name": "gdkwayland-sys",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gdkwayland-sys/0.18.2/download",
+        "integrity": "sha256:140071d506d223f7572b9f09b5e155afbd77428cd5cc7af8f2694c41d98dfe69"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gdkx11-sys@0.18.2",
+      "name": "gdkx11-sys",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gdkx11-sys/0.18.2/download",
+        "integrity": "sha256:6e2e7445fe01ac26f11601db260dd8608fe172514eb63b3b5e261ea6b0f4428d"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gdkx11@0.18.2",
+      "name": "gdkx11",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gdkx11/0.18.2/download",
+        "integrity": "sha256:3caa00e14351bebbc8183b3c36690327eb77c49abc2268dd4bd36b856db3fbfe"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
         }
       ]
     },
@@ -4825,6 +5564,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4857,6 +5597,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4887,6 +5628,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4924,6 +5666,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -4962,6 +5705,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5015,6 +5759,153 @@
       ]
     },
     {
+      "id": "cargo:gio-sys@0.18.1",
+      "name": "gio-sys",
+      "version": "0.18.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gio-sys/0.18.1/download",
+        "integrity": "sha256:37566df850baf5e4cb0dfb78af2e4b9898d817ed9263d1090a2df958c64737d2"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gio@0.18.4",
+      "name": "gio",
+      "version": "0.18.4",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gio/0.18.4/download",
+        "integrity": "sha256:d4fc8f532f87b79cbc51a79748f16a6828fb784be93145a322fa14d06d354c73"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
+        }
+      ]
+    },
+    {
+      "id": "cargo:glib-macros@0.18.5",
+      "name": "glib-macros",
+      "version": "0.18.5",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/glib-macros/0.18.5/download",
+        "integrity": "sha256:0bb0228f477c0900c880fd78c8759b95c7636dbd7842707f49e132378aa2acdc"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
+        }
+      ]
+    },
+    {
+      "id": "cargo:glib-sys@0.18.1",
+      "name": "glib-sys",
+      "version": "0.18.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/glib-sys/0.18.1/download",
+        "integrity": "sha256:063ce2eb6a8d0ea93d2bf8ba1957e78dbab6be1c2220dd3daca57d5a9d869898"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:glib@0.18.5",
+      "name": "glib",
+      "version": "0.18.5",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/glib/0.18.5/download",
+        "integrity": "sha256:233daaf6e83ae6a12a52055f568f9d7cf4671dabb78ff9560ab6da230ce00ee5"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
+        }
+      ]
+    },
+    {
       "id": "cargo:glob@0.3.4",
       "name": "glob",
       "version": "0.3.4",
@@ -5032,6 +5923,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5047,6 +5939,122 @@
         {
           "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
           "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gobject-sys@0.18.0",
+      "name": "gobject-sys",
+      "version": "0.18.0",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gobject-sys/0.18.0/download",
+        "integrity": "sha256:0850127b514d1c4a4654ead6dedadb18198999985908e6ffe4436f53c785ce44"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gtk-sys@0.18.2",
+      "name": "gtk-sys",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gtk-sys/0.18.2/download",
+        "integrity": "sha256:8f29a1c21c59553eb7dd40e918be54dccd60c52b049b75119d5d96ce6b624414"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gtk3-macros@0.18.2",
+      "name": "gtk3-macros",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gtk3-macros/0.18.2/download",
+        "integrity": "sha256:52ff3c5b21f14f0736fed6dcfc0bfb4225ebf5725f3c0209edeec181e4d73e9d"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
+        }
+      ]
+    },
+    {
+      "id": "cargo:gtk@0.18.2",
+      "name": "gtk",
+      "version": "0.18.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/gtk/0.18.2/download",
+        "integrity": "sha256:fd56fb197bfc42bd5d2751f4f017d44ff59fbb58140c6b49f9b3b2bdab08506a"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
         }
       ]
     },
@@ -5068,6 +6076,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5102,6 +6111,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5135,9 +6145,11 @@
       "modified": false,
       "scope": [
         "build",
-        "runtime"
+        "runtime",
+        "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5153,6 +6165,39 @@
         {
           "path": "licenses/texts/ff8f68cb076caf8cefe7a6430d4ac086ce6af2ca8ce2c4e5a2004d4552ef52a2.txt",
           "sha256": "ff8f68cb076caf8cefe7a6430d4ac086ce6af2ca8ce2c4e5a2004d4552ef52a2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:heck@0.4.1",
+      "name": "heck",
+      "version": "0.4.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/withoutboats/heck",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/heck/0.4.1/download",
+        "integrity": "sha256:95505c38b4572b2d910cecb0281560f54b440a19336cbbcb27bf6ce6adc6f5a8"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2015 The Rust Project Developers"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0.txt",
+          "sha256": "7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
         }
       ]
     },
@@ -5174,6 +6219,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5210,6 +6256,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5247,6 +6294,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5284,6 +6332,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5320,6 +6369,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5356,6 +6406,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5388,6 +6439,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5421,6 +6473,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5458,6 +6511,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5494,6 +6548,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5535,6 +6590,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5571,6 +6627,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5603,6 +6660,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5634,6 +6692,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5667,6 +6726,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5701,6 +6761,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5735,6 +6796,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5769,6 +6831,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5803,6 +6866,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5837,6 +6901,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5871,6 +6936,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5904,6 +6970,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5935,6 +7002,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -5972,6 +7040,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6006,6 +7075,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6043,6 +7113,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6080,6 +7151,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6114,6 +7186,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6146,6 +7219,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6179,9 +7253,11 @@
       "modified": false,
       "scope": [
         "build",
-        "runtime"
+        "runtime",
+        "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6218,6 +7294,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6250,6 +7327,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6285,6 +7363,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6353,6 +7432,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6366,6 +7446,69 @@
         {
           "path": "licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        }
+      ]
+    },
+    {
+      "id": "cargo:javascriptcore-rs-sys@1.1.1",
+      "name": "javascriptcore-rs-sys",
+      "version": "1.1.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/tauri-apps/javascriptcore-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/javascriptcore-rs-sys/1.1.1/download",
+        "integrity": "sha256:af1be78d14ffa4b75b66df31840478fef72b51f8c2465d4ca7c194da9f7a5124"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2013-2017, The Gtk-rs Project Developers."
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/7ade43ec5e1a5e43000aa871d290dff4c0e9e2e16b7f6bea2ecf091e3d056d31.txt",
+          "sha256": "7ade43ec5e1a5e43000aa871d290dff4c0e9e2e16b7f6bea2ecf091e3d056d31"
+        }
+      ]
+    },
+    {
+      "id": "cargo:javascriptcore-rs@1.1.2",
+      "name": "javascriptcore-rs",
+      "version": "1.1.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/tauri-apps/javascriptcore-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/javascriptcore-rs/1.1.2/download",
+        "integrity": "sha256:ca5671e9ffce8ffba57afc24070e906da7fc4b1ba66f2cabebf61bf2ea257fcc"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2013-2021, The Gtk-rs Project Developers.",
+        "Copyright (c) 2021, Tauri Programme within The Commons Conservancy."
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/5444779e62a6f136892955bab2727694509b2cc1c0cd0f394d5edc7ff9203cd1.txt",
+          "sha256": "5444779e62a6f136892955bab2727694509b2cc1c0cd0f394d5edc7ff9203cd1"
+        },
+        {
+          "path": "licenses/texts/a06eff33f5e5e6494ac572770e594c48a10949b4f01e4a1aba38e3c00f7eca54.txt",
+          "sha256": "a06eff33f5e5e6494ac572770e594c48a10949b4f01e4a1aba38e3c00f7eca54"
         }
       ]
     },
@@ -6387,6 +7530,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6423,6 +7567,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6459,6 +7604,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6495,6 +7641,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6531,6 +7678,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6546,6 +7694,71 @@
         {
           "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
           "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:libappindicator-sys@0.9.0",
+      "name": "libappindicator-sys",
+      "version": "0.9.0",
+      "ecosystem": "cargo",
+      "repository": null,
+      "source": {
+        "url": "https://crates.io/api/v1/crates/libappindicator-sys/0.9.0/download",
+        "integrity": "sha256:6e9ec52138abedcc58dc17a7c6c0c00a2bdb4f3427c7f63fa97fd0d859155caf"
+      },
+      "licenseExpression": "Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+        }
+      ]
+    },
+    {
+      "id": "cargo:libappindicator@0.9.0",
+      "name": "libappindicator",
+      "version": "0.9.0",
+      "ecosystem": "cargo",
+      "repository": null,
+      "source": {
+        "url": "https://crates.io/api/v1/crates/libappindicator/0.9.0/download",
+        "integrity": "sha256:03589b9607c868cc7ae54c0b2a22c8dc03dd41692d48f2d7df73615c6a95dc0a"
+      },
+      "licenseExpression": "Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2017-2021 qDot",
+        "Copyright (c) 2021 Tauri Apps Contributors"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/9aca48869404894538e54a881bcc2ece2142a709b665ced1fd2d284ae7c44595.txt",
+          "sha256": "9aca48869404894538e54a881bcc2ece2142a709b665ced1fd2d284ae7c44595"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "path": "licenses/texts/eb227437252b2a7a9c1fc342c93ade1f3d7ce38cc6dd754f613db07d53ceff0b.txt",
+          "sha256": "eb227437252b2a7a9c1fc342c93ade1f3d7ce38cc6dd754f613db07d53ceff0b"
         }
       ]
     },
@@ -6568,6 +7781,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6581,6 +7795,223 @@
         {
           "path": "licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        }
+      ]
+    },
+    {
+      "id": "cargo:libdbus-sys@0.2.7",
+      "name": "libdbus-sys",
+      "version": "0.2.7",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/diwic/dbus-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/libdbus-sys/0.2.7/download",
+        "integrity": "sha256:328c4789d42200f1eeec05bd86c9c13c7f091d2ba9a6ea35acdf51f31bc0f043"
+      },
+      "licenseExpression": "Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "* Copyright (C) 2008, Benjamin Reed <rangerrick@befunk.com>",
+        "Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors",
+        "Copyright 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/200791e43dd83f50c535582da6efa3357f47e61a46b026308b13dd0f7f492b81.txt",
+          "sha256": "200791e43dd83f50c535582da6efa3357f47e61a46b026308b13dd0f7f492b81"
+        },
+        {
+          "path": "licenses/texts/453745410e3be8cf25d56872ea2aec975a78e6c9f217443d0bf908a5bce7c8ff.txt",
+          "sha256": "453745410e3be8cf25d56872ea2aec975a78e6c9f217443d0bf908a5bce7c8ff"
+        },
+        {
+          "path": "licenses/texts/de3911c2d98c8bd2d701ee721347053d9b55995a11f9a8c955e44d3ca1b376bf.txt",
+          "sha256": "de3911c2d98c8bd2d701ee721347053d9b55995a11f9a8c955e44d3ca1b376bf"
+        }
+      ]
+    },
+    {
+      "id": "cargo:libloading@0.7.4",
+      "name": "libloading",
+      "version": "0.7.4",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/nagisa/rust_libloading/",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/libloading/0.7.4/download",
+        "integrity": "sha256:b67380fd3b2fbe7527a606e18729d21c6f3951633d0500574c4dc22d2d638b9f"
+      },
+      "licenseExpression": "ISC",
+      "selectedLicense": "ISC",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright © 2015, Simonas Kazlauskas"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/b29f8b01452350c20dd1af16ef83b598fea3053578ccc1c7a0ef40e57be2620f.txt",
+          "sha256": "b29f8b01452350c20dd1af16ef83b598fea3053578ccc1c7a0ef40e57be2620f"
+        }
+      ]
+    },
+    {
+      "id": "cargo:libpulse-binding@2.30.1",
+      "name": "libpulse-binding",
+      "version": "2.30.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/jnqnfe/pulse-binding-rust",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/libpulse-binding/2.30.1/download",
+        "integrity": "sha256:909eb3049e16e373680fe65afe6e2a722ace06b671250cc4849557bc57d6a397"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2019 Lyndon Brown"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/20278f4e2697210305f0a25ef5f3b73fecce789096c0ae55287684ea9282cfcb.txt",
+          "sha256": "20278f4e2697210305f0a25ef5f3b73fecce789096c0ae55287684ea9282cfcb"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:libpulse-sys@1.23.0",
+      "name": "libpulse-sys",
+      "version": "1.23.0",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/jnqnfe/pulse-binding-rust",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/libpulse-sys/1.23.0/download",
+        "integrity": "sha256:d74371848b22e989f829cc1621d2ebd74960711557d8b45cfe740f60d0a05e61"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2019 Lyndon Brown"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/20278f4e2697210305f0a25ef5f3b73fecce789096c0ae55287684ea9282cfcb.txt",
+          "sha256": "20278f4e2697210305f0a25ef5f3b73fecce789096c0ae55287684ea9282cfcb"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:linux-raw-sys@0.12.1",
+      "name": "linux-raw-sys",
+      "version": "0.12.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/sunfishcode/linux-raw-sys",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/linux-raw-sys/0.12.1/download",
+        "integrity": "sha256:32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
+      },
+      "licenseExpression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt",
+          "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
+        },
+        {
+          "path": "licenses/texts/3290ae0fbc9ddb77d2239121d710f0bb9d31b3b4744e6d97fe01e652b4c1870b.txt",
+          "sha256": "3290ae0fbc9ddb77d2239121d710f0bb9d31b3b4744e6d97fe01e652b4c1870b"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:linux-raw-sys@0.4.15",
+      "name": "linux-raw-sys",
+      "version": "0.4.15",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/sunfishcode/linux-raw-sys",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/linux-raw-sys/0.4.15/download",
+        "integrity": "sha256:d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab"
+      },
+      "licenseExpression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt",
+          "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
+        },
+        {
+          "path": "licenses/texts/3290ae0fbc9ddb77d2239121d710f0bb9d31b3b4744e6d97fe01e652b4c1870b.txt",
+          "sha256": "3290ae0fbc9ddb77d2239121d710f0bb9d31b3b4744e6d97fe01e652b4c1870b"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
         }
       ]
     },
@@ -6603,6 +8034,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6637,6 +8069,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6674,6 +8107,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6710,6 +8144,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6749,6 +8184,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6857,6 +8293,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6893,6 +8330,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6925,6 +8363,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -6962,6 +8401,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7019,6 +8459,38 @@
       ]
     },
     {
+      "id": "cargo:memoffset@0.9.1",
+      "name": "memoffset",
+      "version": "0.9.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/Gilnaa/memoffset",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/memoffset/0.9.1/download",
+        "integrity": "sha256:488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2017 Gilad Naaman"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/3234ac55816264ee7b6c7ee27efd61cf0a1fe775806870e3d9b4c41ea73c5cb1.txt",
+          "sha256": "3234ac55816264ee7b6c7ee27efd61cf0a1fe775806870e3d9b4c41ea73c5cb1"
+        }
+      ]
+    },
+    {
       "id": "cargo:mime@0.3.17",
       "name": "mime",
       "version": "0.3.17",
@@ -7035,6 +8507,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7071,6 +8544,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7225,6 +8699,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7273,6 +8748,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7321,6 +8797,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7353,6 +8830,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7388,6 +8866,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7463,6 +8942,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7499,6 +8979,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7527,9 +9008,11 @@
       "selectedLicense": "MIT",
       "modified": false,
       "scope": [
-        "runtime"
+        "runtime",
+        "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64"
       ],
@@ -7653,6 +9136,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7687,6 +9171,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7717,9 +9202,11 @@
       "selectedLicense": "MIT",
       "modified": false,
       "scope": [
-        "runtime"
+        "runtime",
+        "test"
       ],
       "platforms": [
+        "linux-x64",
         "windows-x64"
       ],
       "copyright": [
@@ -7755,6 +9242,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -7770,6 +9258,82 @@
         {
           "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
           "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:num_enum@0.7.6",
+      "name": "num_enum",
+      "version": "0.7.6",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/illicitonion/num_enum",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/num_enum/0.7.6/download",
+        "integrity": "sha256:5d0bca838442ec211fa11de3a8b0e0e8f3a4522575b5c4c06ed722e005036f26"
+      },
+      "licenseExpression": "BSD-3-Clause OR MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2018, Daniel Wagner-Hall"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/0be96d891d00e0ae0df75d7f3289b12871c000a1f5ac744f3b570768d4bb277c.txt",
+          "sha256": "0be96d891d00e0ae0df75d7f3289b12871c000a1f5ac744f3b570768d4bb277c"
+        },
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        }
+      ]
+    },
+    {
+      "id": "cargo:num_enum_derive@0.7.6",
+      "name": "num_enum_derive",
+      "version": "0.7.6",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/illicitonion/num_enum",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/num_enum_derive/0.7.6/download",
+        "integrity": "sha256:680998035259dcfcafe653688bf2aa6d3e2dc05e98be6ab46afb089dc84f1df8"
+      },
+      "licenseExpression": "BSD-3-Clause OR MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2018, Daniel Wagner-Hall"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/0be96d891d00e0ae0df75d7f3289b12871c000a1f5ac744f3b570768d4bb277c.txt",
+          "sha256": "0be96d891d00e0ae0df75d7f3289b12871c000a1f5ac744f3b570768d4bb277c"
+        },
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
         }
       ]
     },
@@ -7792,6 +9356,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64"
       ],
@@ -8332,6 +9897,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8380,6 +9946,134 @@
       ]
     },
     {
+      "id": "cargo:openssl-macros@0.1.1",
+      "name": "openssl-macros",
+      "version": "0.1.1",
+      "ecosystem": "cargo",
+      "repository": null,
+      "source": {
+        "url": "https://crates.io/api/v1/crates/openssl-macros/0.1.1/download",
+        "integrity": "sha256:a948666b637a0f465e8564c73e89d4dde00d72d4d473cc972f390fc3dcee7d9c"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2022 Steven Fackler"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+        },
+        {
+          "path": "licenses/texts/ea5ab440900ab271811d5c2dc02a9de6e03a6956ac5727e85c11d76df5883d30.txt",
+          "sha256": "ea5ab440900ab271811d5c2dc02a9de6e03a6956ac5727e85c11d76df5883d30"
+        }
+      ]
+    },
+    {
+      "id": "cargo:openssl-probe@0.2.1",
+      "name": "openssl-probe",
+      "version": "0.2.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/rustls/openssl-probe",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/openssl-probe/0.2.1/download",
+        "integrity": "sha256:7c87def4c32ab89d880effc9e097653c8da5d6ef28e6b539d313baaacfbafcbe"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2014 Alex Crichton"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397.txt",
+          "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:openssl-sys@0.9.117",
+      "name": "openssl-sys",
+      "version": "0.9.117",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/rust-openssl/rust-openssl",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/openssl-sys/0.9.117/download",
+        "integrity": "sha256:b47e7e6bb2c38cd930d25a23b40fa52e068c10e85f3e03a7f5ba5aaca5713695"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2014 Alex Crichton"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397.txt",
+          "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+        }
+      ]
+    },
+    {
+      "id": "cargo:openssl@0.10.81",
+      "name": "openssl",
+      "version": "0.10.81",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/rust-openssl/rust-openssl",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/openssl/0.10.81/download",
+        "integrity": "sha256:77823a27f0babb03091cb9ed9ef80af3b39dbc82f97e8fa530374b7dafd87a45"
+      },
+      "licenseExpression": "Apache-2.0",
+      "selectedLicense": "Apache-2.0",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright 2011-2017 Google Inc."
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+        },
+        {
+          "path": "licenses/texts/f3d4287b4a21c5176fea2f9bd4ae800696004e2fb8e05cbc818be513f188a941.txt",
+          "sha256": "f3d4287b4a21c5176fea2f9bd4ae800696004e2fb8e05cbc818be513f188a941"
+        }
+      ]
+    },
+    {
       "id": "cargo:option-ext@0.2.0",
       "name": "option-ext",
       "version": "0.2.0",
@@ -8397,6 +10091,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8427,6 +10122,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8463,6 +10159,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8538,6 +10235,130 @@
       ]
     },
     {
+      "id": "cargo:owned_ttf_parser@0.25.1",
+      "name": "owned_ttf_parser",
+      "version": "0.25.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/alexheretic/owned-ttf-parser",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/owned_ttf_parser/0.25.1/download",
+        "integrity": "sha256:36820e9051aca1014ddc75770aab4d68bc1e9e632f0f5627c4086bc216fb583b"
+      },
+      "licenseExpression": "Apache-2.0",
+      "selectedLicense": "Apache-2.0",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt",
+          "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+        },
+        {
+          "path": "licenses/texts/a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt",
+          "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+        }
+      ]
+    },
+    {
+      "id": "cargo:page_size@0.6.0",
+      "name": "page_size",
+      "version": "0.6.0",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/Elzair/page_size_rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/page_size/0.6.0/download",
+        "integrity": "sha256:30d5b2194ed13191c1999ae0704b7839fb18384fa22e49b57eeaa97d79ce40da"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2014 The Rust Project Developers"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/14435fbcd271e2783f721b57b7bf4f6502c1379249a4300e0e5bb774686c2d90.txt",
+          "sha256": "14435fbcd271e2783f721b57b7bf4f6502c1379249a4300e0e5bb774686c2d90"
+        },
+        {
+          "path": "licenses/texts/769f80b5bcb42ed0af4e4d2fd74e1ac9bf843cb80c5a29219d1ef3544428a6bb.txt",
+          "sha256": "769f80b5bcb42ed0af4e4d2fd74e1ac9bf843cb80c5a29219d1ef3544428a6bb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:pango-sys@0.18.0",
+      "name": "pango-sys",
+      "version": "0.18.0",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/pango-sys/0.18.0/download",
+        "integrity": "sha256:436737e391a843e5933d6d9aa102cb126d501e815b83601365a948a518555dc5"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:pango@0.18.3",
+      "name": "pango",
+      "version": "0.18.3",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gtk-rs/gtk-rs-core",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/pango/0.18.3/download",
+        "integrity": "sha256:7ca27ec1eb0457ab26f3036ea52229edbdb74dee1edd29063f5b9b010e7ebee4"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb.txt",
+          "sha256": "8cf56d10131ce201cf69ab74b111d3ebac1acca3833d7efb39ae357224b70edb"
+        },
+        {
+          "path": "licenses/texts/dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d.txt",
+          "sha256": "dae402989de65164815b7e2b6bc2b9576285434c3785934c8b6ece0fa055960d"
+        }
+      ]
+    },
+    {
       "id": "cargo:parking_lot@0.12.5",
       "name": "parking_lot",
       "version": "0.12.5",
@@ -8556,6 +10377,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8593,6 +10415,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8658,6 +10481,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8694,6 +10518,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8727,6 +10552,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8763,6 +10589,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8794,6 +10621,7 @@
         "build"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8826,6 +10654,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8858,6 +10687,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8890,6 +10720,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8922,6 +10753,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8954,6 +10786,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -8988,6 +10821,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9003,6 +10837,40 @@
         {
           "path": "licenses/texts/ad64fcb9589f162720f3cc5010ad76ca6ad3764e11861f9192c489df176bb71d.txt",
           "sha256": "ad64fcb9589f162720f3cc5010ad76ca6ad3764e11861f9192c489df176bb71d"
+        }
+      ]
+    },
+    {
+      "id": "cargo:pkg-config@0.3.34",
+      "name": "pkg-config",
+      "version": "0.3.34",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/rust-lang/pkg-config-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/pkg-config/0.3.34/download",
+        "integrity": "sha256:f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2014 Alex Crichton"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397.txt",
+          "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
         }
       ]
     },
@@ -9024,6 +10892,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9056,6 +10925,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9092,6 +10962,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9129,6 +11000,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9163,6 +11035,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9200,6 +11073,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9237,6 +11111,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9248,6 +11123,137 @@
         {
           "path": "licenses/texts/7ca6700600dfa9c9497bf5556365067daa802c871ea78239f129309c7a2048f7.txt",
           "sha256": "7ca6700600dfa9c9497bf5556365067daa802c871ea78239f129309c7a2048f7"
+        }
+      ]
+    },
+    {
+      "id": "cargo:proc-macro-crate@1.3.1",
+      "name": "proc-macro-crate",
+      "version": "1.3.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/bkchr/proc-macro-crate",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/proc-macro-crate/1.3.1/download",
+        "integrity": "sha256:7f4c021e1093a56626774e81216a4ce732a735e5bad4868a03f3ed65ca0c3919"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/8ada45cd9f843acf64e4722ae262c622a2b3b3007c7310ef36ac1061a30f6adb.txt",
+          "sha256": "8ada45cd9f843acf64e4722ae262c622a2b3b3007c7310ef36ac1061a30f6adb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:proc-macro-crate@2.0.2",
+      "name": "proc-macro-crate",
+      "version": "2.0.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/bkchr/proc-macro-crate",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/proc-macro-crate/2.0.2/download",
+        "integrity": "sha256:b00f26d3400549137f92511a46ac1cd8ce37cb5598a96d382381458b992a5d24"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/8ada45cd9f843acf64e4722ae262c622a2b3b3007c7310ef36ac1061a30f6adb.txt",
+          "sha256": "8ada45cd9f843acf64e4722ae262c622a2b3b3007c7310ef36ac1061a30f6adb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:proc-macro-error-attr@1.0.4",
+      "name": "proc-macro-error-attr",
+      "version": "1.0.4",
+      "ecosystem": "cargo",
+      "repository": "https://gitlab.com/CreepySkeleton/proc-macro-error",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/proc-macro-error-attr/1.0.4/download",
+        "integrity": "sha256:a1be40180e52ecc98ad80b184934baf3d0d29f979574e439af5a55274b35f869"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2019-2020 CreepySkeleton",
+        "Copyright 2019-2020 CreepySkeleton <creepy-skeleton@yandex.ru>"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/544b3aed1fd723d0cadea567affdcfe0431e43e18d997a718f9d67256b814fde.txt",
+          "sha256": "544b3aed1fd723d0cadea567affdcfe0431e43e18d997a718f9d67256b814fde"
+        },
+        {
+          "path": "licenses/texts/6fd0f3522047150ca7c1939f02bc4a15662a4741a89bc03ae784eefa18caa299.txt",
+          "sha256": "6fd0f3522047150ca7c1939f02bc4a15662a4741a89bc03ae784eefa18caa299"
+        }
+      ]
+    },
+    {
+      "id": "cargo:proc-macro-error@1.0.4",
+      "name": "proc-macro-error",
+      "version": "1.0.4",
+      "ecosystem": "cargo",
+      "repository": "https://gitlab.com/CreepySkeleton/proc-macro-error",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/proc-macro-error/1.0.4/download",
+        "integrity": "sha256:da25490ff9892aab3fcf7c36f08cfb902dd3e71ca0f9f9517bea02a73a5ce38c"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2019-2020 CreepySkeleton",
+        "Copyright 2019-2020 CreepySkeleton <creepy-skeleton@yandex.ru>"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/4665f973ccb9393807a7fb1264add6b3513d19abc6b357e4cb52c6fe59cc6a3b.txt",
+          "sha256": "4665f973ccb9393807a7fb1264add6b3513d19abc6b357e4cb52c6fe59cc6a3b"
+        },
+        {
+          "path": "licenses/texts/544b3aed1fd723d0cadea567affdcfe0431e43e18d997a718f9d67256b814fde.txt",
+          "sha256": "544b3aed1fd723d0cadea567affdcfe0431e43e18d997a718f9d67256b814fde"
         }
       ]
     },
@@ -9270,6 +11276,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9345,6 +11352,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9435,6 +11443,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9470,6 +11479,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9506,6 +11516,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9542,6 +11553,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9574,6 +11586,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9610,6 +11623,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9646,6 +11660,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9683,6 +11698,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9717,6 +11733,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9758,6 +11775,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9798,6 +11816,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9839,6 +11858,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9879,6 +11899,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9921,6 +11942,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -9961,6 +11983,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10001,6 +12024,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10042,6 +12066,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10082,6 +12107,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10155,6 +12181,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10196,6 +12223,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10211,6 +12239,78 @@
         {
           "path": "licenses/texts/b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5.txt",
           "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+        }
+      ]
+    },
+    {
+      "id": "cargo:ref-cast-impl@1.0.27",
+      "name": "ref-cast-impl",
+      "version": "1.0.27",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/dtolnay/ref-cast",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/ref-cast-impl/1.0.27/download",
+        "integrity": "sha256:92ecd8964f8453721699a1ed72037b0db49ce2f5a5138486ee89bed6f67cdf3a"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build",
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "windows-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        }
+      ]
+    },
+    {
+      "id": "cargo:ref-cast@1.0.27",
+      "name": "ref-cast",
+      "version": "1.0.27",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/dtolnay/ref-cast",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/ref-cast/1.0.27/download",
+        "integrity": "sha256:7e440fb4e4b4147295338efb76001ab9e4efc0e5839df2c47fc5ac2381d365c3"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build",
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "windows-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
         }
       ]
     },
@@ -10233,6 +12333,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10270,6 +12371,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10306,6 +12408,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10342,6 +12445,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10379,6 +12483,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10415,6 +12520,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10447,6 +12553,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10563,6 +12670,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10600,6 +12708,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10634,6 +12743,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10670,6 +12780,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64"
       ],
@@ -10711,6 +12822,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64"
       ],
@@ -10752,6 +12864,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10789,6 +12902,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10821,6 +12935,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10863,6 +12978,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10896,6 +13012,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10932,6 +13049,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -10970,6 +13088,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11040,6 +13159,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11072,6 +13192,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11110,6 +13231,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11270,6 +13392,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11301,6 +13424,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11335,6 +13459,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11370,6 +13495,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11405,6 +13531,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11440,6 +13567,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11474,6 +13602,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11509,6 +13638,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11542,6 +13672,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11575,6 +13706,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11588,6 +13720,39 @@
         {
           "path": "licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        }
+      ]
+    },
+    {
+      "id": "cargo:serde_spanned@0.6.9",
+      "name": "serde_spanned",
+      "version": "0.6.9",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/toml-rs/toml",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/serde_spanned/0.6.9/download",
+        "integrity": "sha256:bf41e0cfaf7226dca15e8197172c295a782857fcb97fad1808a166870dee75a3"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build",
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6.txt",
+          "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6"
+        },
+        {
+          "path": "licenses/texts/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
         }
       ]
     },
@@ -11609,6 +13774,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11643,6 +13809,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11679,6 +13846,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11715,6 +13883,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11750,6 +13919,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11785,6 +13955,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11821,6 +13992,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11855,6 +14027,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11893,6 +14066,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11925,6 +14099,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -11962,6 +14137,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64"
       ],
@@ -11997,6 +14173,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12033,6 +14210,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12094,6 +14272,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12135,6 +14314,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12176,6 +14356,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12209,6 +14390,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12274,6 +14456,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12306,6 +14489,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12358,6 +14542,64 @@
       ]
     },
     {
+      "id": "cargo:soup3-sys@0.5.0",
+      "name": "soup3-sys",
+      "version": "0.5.0",
+      "ecosystem": "cargo",
+      "repository": "https://gitlab.gnome.org/World/Rust/soup3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/soup3-sys/0.5.0/download",
+        "integrity": "sha256:7ebe8950a680a12f24f15ebe1bf70db7af98ad242d9db43596ad3108aab86c27"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2013-2017, The Gtk-rs Project Developers."
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/7ade43ec5e1a5e43000aa871d290dff4c0e9e2e16b7f6bea2ecf091e3d056d31.txt",
+          "sha256": "7ade43ec5e1a5e43000aa871d290dff4c0e9e2e16b7f6bea2ecf091e3d056d31"
+        }
+      ]
+    },
+    {
+      "id": "cargo:soup3@0.5.0",
+      "name": "soup3",
+      "version": "0.5.0",
+      "ecosystem": "cargo",
+      "repository": "https://gitlab.gnome.org/World/Rust/soup3-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/soup3/0.5.0/download",
+        "integrity": "sha256:471f924a40f31251afc77450e781cb26d55c0b650842efafc9c6cbd2f7cc4f9f"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2013-2017, The Gtk-rs Project Developers."
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/7ade43ec5e1a5e43000aa871d290dff4c0e9e2e16b7f6bea2ecf091e3d056d31.txt",
+          "sha256": "7ade43ec5e1a5e43000aa871d290dff4c0e9e2e16b7f6bea2ecf091e3d056d31"
+        }
+      ]
+    },
+    {
       "id": "cargo:spake2@0.4.0",
       "name": "spake2",
       "version": "0.4.0",
@@ -12375,6 +14617,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12411,6 +14654,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12443,6 +14687,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12480,6 +14725,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12515,6 +14761,7 @@
         "build"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12559,6 +14806,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12591,6 +14839,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12626,6 +14875,7 @@
         "build"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12662,6 +14912,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12696,6 +14947,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12729,6 +14981,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12788,6 +15041,37 @@
       ]
     },
     {
+      "id": "cargo:syn@1.0.109",
+      "name": "syn",
+      "version": "1.0.109",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/dtolnay/syn",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/syn/1.0.109/download",
+        "integrity": "sha256:72b64191b275b66ffe2469e8af2c1cfe3bafa67b529ead792a6d0160888b4237"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
       "id": "cargo:syn@2.0.119",
       "name": "syn",
       "version": "2.0.119",
@@ -12806,6 +15090,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12841,6 +15126,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12875,6 +15161,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12910,6 +15197,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -12993,6 +15281,37 @@
       ]
     },
     {
+      "id": "cargo:system-deps@6.2.2",
+      "name": "system-deps",
+      "version": "6.2.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/gdesmott/system-deps",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/system-deps/6.2.2/download",
+        "integrity": "sha256:a3e535eb8dded36d55ec13eddacd30dec501792ff23a0b1682c38601b8cf2349"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
       "id": "cargo:tao@0.37.1",
       "name": "tao",
       "version": "0.37.1",
@@ -13009,6 +15328,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13022,6 +15342,33 @@
         {
           "path": "licenses/texts/6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a.txt",
           "sha256": "6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a"
+        }
+      ]
+    },
+    {
+      "id": "cargo:target-lexicon@0.12.16",
+      "name": "target-lexicon",
+      "version": "0.12.16",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/bytecodealliance/target-lexicon",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/target-lexicon/0.12.16/download",
+        "integrity": "sha256:61c41af27dd6d1e27b1b16b489db798443478cef1f06a660c96db617ba5de3b1"
+      },
+      "licenseExpression": "Apache-2.0 WITH LLVM-exception",
+      "selectedLicense": "Apache-2.0",
+      "modified": false,
+      "scope": [
+        "build"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt",
+          "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
         }
       ]
     },
@@ -13042,6 +15389,7 @@
         "build"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13077,6 +15425,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13112,6 +15461,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13147,6 +15497,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13182,6 +15533,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13218,6 +15570,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13253,6 +15606,7 @@
         "build"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13285,6 +15639,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13321,6 +15676,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13357,6 +15713,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13372,6 +15729,37 @@
         {
           "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
           "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:thiserror-impl@1.0.69",
+      "name": "thiserror-impl",
+      "version": "1.0.69",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/dtolnay/thiserror",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/thiserror-impl/1.0.69/download",
+        "integrity": "sha256:4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
         }
       ]
     },
@@ -13394,9 +15782,41 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "licenses/texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        }
+      ]
+    },
+    {
+      "id": "cargo:thiserror@1.0.69",
+      "name": "thiserror",
+      "version": "1.0.69",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/dtolnay/thiserror",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/thiserror/1.0.69/download",
+        "integrity": "sha256:b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -13429,6 +15849,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13463,6 +15884,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13499,6 +15921,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13532,6 +15955,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13567,6 +15991,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13602,6 +16027,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13636,6 +16062,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13669,6 +16096,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13703,6 +16131,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13736,6 +16165,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13776,6 +16206,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13808,6 +16239,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13840,6 +16272,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13877,6 +16310,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13886,6 +16320,37 @@
         {
           "path": "licenses/texts/253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552.txt",
           "sha256": "253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552"
+        }
+      ]
+    },
+    {
+      "id": "cargo:toml@0.8.2",
+      "name": "toml",
+      "version": "0.8.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/toml-rs/toml",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/toml/0.8.2/download",
+        "integrity": "sha256:185d8ab0dfbb35cf1399a6344d8484209c088f75f8f68230da55d48d95d43e3d"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6.txt",
+          "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6"
+        },
+        {
+          "path": "licenses/texts/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
         }
       ]
     },
@@ -13907,6 +16372,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -13920,6 +16386,41 @@
         {
           "path": "licenses/texts/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
           "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+        }
+      ]
+    },
+    {
+      "id": "cargo:toml_datetime@0.6.3",
+      "name": "toml_datetime",
+      "version": "0.6.3",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/toml-rs/toml",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/toml_datetime/0.6.3/download",
+        "integrity": "sha256:7cda73e2f1397b1262d6dfdcef8aafae14d1de7748d66822d3bfeeb6d03e5e4b"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build",
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2014 Alex Crichton"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397.txt",
+          "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+        },
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
         }
       ]
     },
@@ -13941,9 +16442,74 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6.txt",
+          "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6"
+        },
+        {
+          "path": "licenses/texts/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+        }
+      ]
+    },
+    {
+      "id": "cargo:toml_edit@0.19.15",
+      "name": "toml_edit",
+      "version": "0.19.15",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/toml-rs/toml",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/toml_edit/0.19.15/download",
+        "integrity": "sha256:1b5bb770da30e5cbfde35a2d7b9b8a2c4b8ef89548a7a6aeab5c9a576e3e7421"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6.txt",
+          "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6"
+        },
+        {
+          "path": "licenses/texts/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+        }
+      ]
+    },
+    {
+      "id": "cargo:toml_edit@0.20.2",
+      "name": "toml_edit",
+      "version": "0.20.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/toml-rs/toml",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/toml_edit/0.20.2/download",
+        "integrity": "sha256:396e4d48bbb2b7554c944bde63101b5ae446cff6ec4a24227428f15eb72ef338"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build",
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -13975,6 +16541,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14009,6 +16576,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14043,6 +16611,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14075,6 +16644,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14107,6 +16677,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14139,6 +16710,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14171,6 +16743,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14203,6 +16776,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14240,6 +16814,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14272,6 +16847,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14304,6 +16880,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14335,6 +16912,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14375,6 +16953,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14387,6 +16966,40 @@
         {
           "path": "licenses/texts/c816a0749cdc6bf062a5111c159723de51b2bfac66a1dac2655abd9e6b1583eb.txt",
           "sha256": "c816a0749cdc6bf062a5111c159723de51b2bfac66a1dac2655abd9e6b1583eb"
+        }
+      ]
+    },
+    {
+      "id": "cargo:ttf-parser@0.25.1",
+      "name": "ttf-parser",
+      "version": "0.25.1",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/harfbuzz/ttf-parser",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/ttf-parser/0.25.1/download",
+        "integrity": "sha256:d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2018 Yevhenii Reizner"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "path": "licenses/texts/f3c9fe731c701ed77fd5fbaac573872af04dc5869385eb9bd5e3c73c42713814.txt",
+          "sha256": "f3c9fe731c701ed77fd5fbaac573872af04dc5869385eb9bd5e3c73c42713814"
         }
       ]
     },
@@ -14407,6 +17020,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14441,6 +17055,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14475,6 +17090,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14515,6 +17131,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14548,6 +17165,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14579,6 +17197,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14619,6 +17238,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14701,6 +17321,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14734,6 +17355,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14770,6 +17392,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14802,6 +17425,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14839,6 +17463,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14876,6 +17501,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14912,6 +17538,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -14928,6 +17555,68 @@
         {
           "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
           "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:vcpkg@0.2.15",
+      "name": "vcpkg",
+      "version": "0.2.15",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/mcgoo/vcpkg-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/vcpkg/0.2.15/download",
+        "integrity": "sha256:accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
+      },
+      "licenseExpression": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2017 Jim McGrath"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/016d20f335060a70e79d9fcf8dfaa6201114d65d592211f4bdfb8ae9ca2bc1dc.txt",
+          "sha256": "016d20f335060a70e79d9fcf8dfaa6201114d65d592211f4bdfb8ae9ca2bc1dc"
+        },
+        {
+          "path": "licenses/texts/60c93a31f490375aadf64098b75f10715010379541021e00261045d7800611d3.txt",
+          "sha256": "60c93a31f490375aadf64098b75f10715010379541021e00261045d7800611d3"
+        }
+      ]
+    },
+    {
+      "id": "cargo:version-compare@0.2.1",
+      "name": "version-compare",
+      "version": "0.2.1",
+      "ecosystem": "cargo",
+      "repository": "https://gitlab.com/timvisee/version-compare",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/version-compare/0.2.1/download",
+        "integrity": "sha256:03c2856837ef78f57382f06b2b8563a2f512f7185d732608fd9176cb3b8edf0e"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2017 Tim Visée"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/cedfcc7ace1639adb054bd4a19b6f8585ccb2429a60b4bf51bfeb0601058c22c.txt",
+          "sha256": "cedfcc7ace1639adb054bd4a19b6f8585ccb2429a60b4bf51bfeb0601058c22c"
         }
       ]
     },
@@ -14949,6 +17638,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -15042,6 +17732,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -15078,6 +17769,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -15118,6 +17810,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -15150,6 +17843,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -15187,6 +17881,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -15202,6 +17897,66 @@
         {
           "path": "licenses/texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
           "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    {
+      "id": "cargo:webkit2gtk-sys@2.0.2",
+      "name": "webkit2gtk-sys",
+      "version": "2.0.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/tauri-apps/webkit2gtk-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/webkit2gtk-sys/2.0.2/download",
+        "integrity": "sha256:916a5f65c2ef0dfe12fff695960a2ec3d4565359fdbb2e9943c974e06c734ea5"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2016 Boucher, Antoni <bouanto@zoho.com>"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/281b72cb008466810da31680e72005b9899c7e9d7705b909c86098260e12aa7d.txt",
+          "sha256": "281b72cb008466810da31680e72005b9899c7e9d7705b909c86098260e12aa7d"
+        }
+      ]
+    },
+    {
+      "id": "cargo:webkit2gtk@2.0.2",
+      "name": "webkit2gtk",
+      "version": "2.0.2",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/tauri-apps/webkit2gtk-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/webkit2gtk/2.0.2/download",
+        "integrity": "sha256:a1027150013530fb2eaf806408df88461ae4815a45c541c8975e61d6f2fc4793"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [
+        "Copyright (c) 2016 Boucher, Antoni <bouanto@zoho.com>",
+        "Copyright (c) 2017-2021, The Gtk-rs Project Developers.",
+        "Copyright (c) 2021, Tauri Programme within The Commons Conservancy"
+      ],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/3f39c032be4639be635da96d77c4d0f4393c3595a164450ffd86f3d17701ec10.txt",
+          "sha256": "3f39c032be4639be635da96d77c4d0f4393c3595a164450ffd86f3d17701ec10"
         }
       ]
     },
@@ -15223,6 +17978,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -15334,6 +18090,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16078,6 +18835,35 @@
       ]
     },
     {
+      "id": "cargo:winnow@0.5.40",
+      "name": "winnow",
+      "version": "0.5.40",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/winnow-rs/winnow",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/winnow/0.5.40/download",
+        "integrity": "sha256:f593a95398737aeed53e489c785df13f3618e41dbcd6718c6addbf1395aa6876"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "build",
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/cb5aedb296c5246d1f22e9099f925a65146f9f0d6b4eebba97fd27a6cdbbab2d.txt",
+          "sha256": "cb5aedb296c5246d1f22e9099f925a65146f9f0d6b4eebba97fd27a6cdbbab2d"
+        }
+      ]
+    },
+    {
       "id": "cargo:winnow@1.0.4",
       "name": "winnow",
       "version": "1.0.4",
@@ -16095,6 +18881,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16155,6 +18942,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16187,6 +18975,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16214,6 +19003,61 @@
       ]
     },
     {
+      "id": "cargo:x11-dl@2.21.0",
+      "name": "x11-dl",
+      "version": "2.21.0",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/AltF02/x11-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/x11-dl/2.21.0/download",
+        "integrity": "sha256:38735924fedd5314a6e548792904ed8c6de6636285cb9fec04d5b1db85c1516f"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime",
+        "test"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ]
+    },
+    {
+      "id": "cargo:x11@2.21.0",
+      "name": "x11",
+      "version": "2.21.0",
+      "ecosystem": "cargo",
+      "repository": "https://github.com/AltF02/x11-rs",
+      "source": {
+        "url": "https://crates.io/api/v1/crates/x11/2.21.0/download",
+        "integrity": "sha256:502da5464ccd04011667b11c435cb992822c2c0dbde1770c988480d312a0db2e"
+      },
+      "licenseExpression": "MIT",
+      "selectedLicense": "MIT",
+      "modified": false,
+      "scope": [
+        "runtime"
+      ],
+      "platforms": [
+        "linux-x64"
+      ],
+      "copyright": [],
+      "licenseFiles": [
+        {
+          "path": "licenses/texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ]
+    },
+    {
       "id": "cargo:x509-cert@0.2.5",
       "name": "x509-cert",
       "version": "0.2.5",
@@ -16231,6 +19075,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16267,6 +19112,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16299,6 +19145,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16330,6 +19177,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16364,6 +19212,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16397,6 +19246,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16438,6 +19288,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16480,6 +19331,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16514,6 +19366,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16547,6 +19400,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16583,6 +19437,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16620,6 +19475,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16654,6 +19510,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16688,6 +19545,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16720,6 +19578,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16752,6 +19611,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16783,6 +19643,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16812,6 +19673,7 @@
         "runtime"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16844,6 +19706,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16874,6 +19737,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16912,6 +19776,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -16942,6 +19807,7 @@
         "test"
       ],
       "platforms": [
+        "linux-x64",
         "macos-arm64",
         "macos-x64",
         "windows-x64"
@@ -17148,7 +20014,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2024 asamuzaK (Kazz)"
@@ -17180,7 +20047,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
@@ -17212,7 +20080,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
@@ -17244,7 +20113,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
@@ -17276,7 +20146,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -17306,7 +20177,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2022 Romain Menke, Antonio Laguna <antonio@laguna.es>"
@@ -17338,7 +20210,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2022 Romain Menke, Antonio Laguna <antonio@laguna.es>"
@@ -17370,7 +20243,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2022 Romain Menke, Antonio Laguna <antonio@laguna.es>"
@@ -17402,7 +20276,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2022 Romain Menke, Antonio Laguna <antonio@laguna.es>"
@@ -17434,7 +20309,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2019 Justin Ridgewell <jridgewell@google.com>"
@@ -17466,7 +20342,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2024 Justin Ridgewell <justin@ridgewell.name>"
@@ -17498,7 +20375,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2024 Justin Ridgewell <justin@ridgewell.name>"
@@ -17530,7 +20408,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2023 Boshen",
@@ -18041,7 +20920,8 @@
         "test"
       ],
       "platforms": [
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017 [these people](https://github.com/rollup/rollup/graphs/contributors)",
@@ -18079,7 +20959,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2026-present, rolldown/plugins repository contributors"
@@ -18110,7 +20991,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017 - Present Tauri Apps Contributors"
@@ -18468,7 +21350,8 @@
         "test"
       ],
       "platforms": [
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017 - Present Tauri Apps Contributors"
@@ -18504,7 +21387,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017 - Present Tauri Apps Contributors"
@@ -18540,7 +21424,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017 Kent C. Dodds"
@@ -18572,7 +21457,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017-Present Kent C. Dodds"
@@ -18604,7 +21490,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -18634,7 +21521,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -18664,7 +21552,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -18694,7 +21583,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -18724,7 +21614,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -18754,7 +21645,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -18784,7 +21676,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -18814,7 +21707,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2019-present, Yuxi (Evan) You and Vite contributors"
@@ -18846,7 +21740,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2021-Present VoidZero Inc. and Vitest contributors"
@@ -18878,7 +21773,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2021-Present VoidZero Inc. and Vitest contributors"
@@ -18910,7 +21806,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2013 Nathan Rajlich <nathan@tootallnate.net>"
@@ -18942,7 +21839,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -18972,7 +21870,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -19002,7 +21901,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2020 A11yance"
@@ -19034,7 +21934,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2013 Jake Luer jake@qualiancy.com (http://qualiancy.com)"
@@ -19066,7 +21967,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2016 Alex Indigo"
@@ -19098,7 +22000,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2024 Jordan Harband"
@@ -19130,7 +22033,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017 Chai.js Assertion Library"
@@ -19162,7 +22066,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2011 Debuggable Limited <felix@debuggable.com>"
@@ -19194,7 +22099,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -19224,7 +22130,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017-2018 Fredrik Nicol"
@@ -19256,7 +22163,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -19286,7 +22194,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca>",
@@ -19319,7 +22228,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2025 Michael Mclaughlin"
@@ -19351,7 +22261,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2011 Debuggable Limited <felix@debuggable.com>"
@@ -19383,7 +22294,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -19413,7 +22325,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -19443,7 +22356,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2020 Sebastian Silbermann"
@@ -19475,7 +22389,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2024 ECMAScript Shims"
@@ -19507,7 +22422,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -19537,7 +22453,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2024 Jordan Harband"
@@ -19569,7 +22486,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2024 Jordan Harband"
@@ -19601,7 +22519,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (C) 2018-2022 Guy Bedford"
@@ -19633,7 +22552,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2024 Jordan Harband"
@@ -19665,7 +22585,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2022 ECMAScript Shims"
@@ -19697,7 +22618,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2015-20 [these people](https://github.com/Rich-Harris/estree-walker/graphs/contributors)"
@@ -19729,7 +22651,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2024 Misha Kaletsky"
@@ -19761,7 +22684,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2023 Abdullah Atta"
@@ -19793,7 +22717,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2012 Felix Geisendörfer (felix@debuggable.com) and contributors"
@@ -19856,7 +22781,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2013 Raynos."
@@ -19888,7 +22814,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2020 Jordan Harband"
@@ -19920,7 +22847,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2025 Jordan Harband"
@@ -19952,7 +22880,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2022 Jordan Harband"
@@ -19984,7 +22913,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2016 Jordan Harband"
@@ -20016,7 +22946,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2021 Inspect JS"
@@ -20048,7 +22979,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -20078,7 +23010,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -20108,7 +23041,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2013 Nathan Rajlich <nathan@tootallnate.net>"
@@ -20140,7 +23074,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2013 Nathan Rajlich <nathan@tootallnate.net>"
@@ -20172,7 +23107,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2011 Alexander Shtuchkin"
@@ -20204,7 +23140,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -20234,7 +23171,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2014, 2015, 2016, 2017, 2018 Simon Lydell"
@@ -20266,7 +23204,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2010 Elijah Insua"
@@ -20560,7 +23499,8 @@
         "test"
       ],
       "platforms": [
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -20590,7 +23530,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -20620,7 +23561,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2010-2023 Isaac Z. Schlueter and Contributors"
@@ -20652,7 +23594,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2013 pieroxy"
@@ -20684,7 +23627,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2018 Rich Harris"
@@ -20716,7 +23660,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2024 ECMAScript Shims"
@@ -20748,7 +23693,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>",
@@ -20781,7 +23727,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>",
@@ -20814,7 +23761,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2020 Vercel, Inc."
@@ -20846,7 +23794,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2017 Andrey Sitnik <andrey@sitnik.ru>"
@@ -20878,7 +23827,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2007-2026 Diego Perini (http://www.iport.it/)"
@@ -20910,7 +23860,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca>",
@@ -20943,7 +23894,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2026 Hachiwii"
@@ -20975,7 +23927,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin)"
@@ -21007,7 +23960,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2021-2024 Oleksii Raspopov, Kostiantyn Denysov, Anton Verinov"
@@ -21039,7 +23993,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017-present, Jon Schlinkert."
@@ -21071,7 +24026,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright 2013 Andrey Sitnik <andrey@sitnik.es>"
@@ -21103,7 +24059,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21133,7 +24090,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21162,7 +24120,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21192,7 +24151,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21221,7 +24181,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21251,7 +24212,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017 [these people](https://github.com/rollup/rollup/graphs/contributors)",
@@ -21289,7 +24251,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21319,7 +24282,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2018 Nikita Skovoroda <chalkerx@gmail.com>"
@@ -21351,7 +24315,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21380,7 +24345,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21410,7 +24376,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2009-2011, Mozilla Foundation and contributors"
@@ -21442,7 +24409,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "> Copyright © 2010-2015 Linux Foundation and its Contributors. Licensed"
@@ -21478,7 +24446,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2015 Kyle E. Mitchell & other authors listed in AUTHORS"
@@ -21514,7 +24483,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21548,7 +24518,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21578,7 +24549,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2015 Joris van der Wel"
@@ -21610,7 +24582,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2022 Tinylibs"
@@ -21642,7 +24615,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2024 Tinylibs"
@@ -21674,7 +24648,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2024 Madeline Gurriarán"
@@ -21706,7 +24681,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson"
@@ -21738,7 +24714,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson"
@@ -21770,7 +24747,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2015, Salesforce.com, Inc."
@@ -21802,7 +24780,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21832,7 +24811,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 1991-2017 Unicode, Inc. All rights reserved.",
@@ -21870,7 +24850,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -21900,7 +24881,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         ">    Copyright 2017 Vercel, Inc.",
@@ -22002,7 +24984,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "> Copyright (C) 2012-2020 by various contributors (see AUTHORS)",
@@ -22057,7 +25040,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -22087,7 +25071,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2014, Domenic Denicola"
@@ -22119,7 +25104,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -22149,7 +25135,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -22179,7 +25166,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -22209,7 +25197,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2016 Mathias Buus"
@@ -22241,7 +25230,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [
         "Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>",
@@ -22275,7 +25265,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [
@@ -22305,7 +25296,8 @@
       "platforms": [
         "macos-arm64",
         "macos-x64",
-        "windows-x64"
+        "windows-x64",
+        "linux-x64"
       ],
       "copyright": [],
       "licenseFiles": [

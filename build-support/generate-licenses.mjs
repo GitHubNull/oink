@@ -78,7 +78,7 @@ for (const review of reviews) {
     if (hash(readFileSync(join(dirname(p.manifest_path),path))) !== sha) throw Error(`Reviewed source changed: ${p.name}/${path}`);
   }
 }
-const platforms = [['macos-arm64','aarch64-apple-darwin'],['macos-x64','x86_64-apple-darwin'],['windows-x64','x86_64-pc-windows-msvc']];
+const platforms = [['macos-arm64','aarch64-apple-darwin'],['macos-x64','x86_64-apple-darwin'],['windows-x64','x86_64-pc-windows-msvc'],['linux-x64','x86_64-unknown-linux-gnu']];
 const reachability = new Map();
 for (const [platform,target] of platforms) {
   const m = jsonFromRun(['metadata','--locked','--all-features','--format-version','1','--filter-platform',target]);

@@ -22,6 +22,8 @@ mod foreign;
 mod ghost;
 mod input;
 mod own;
+mod preview;
+mod preview_text;
 mod run;
 mod source;
 mod target;
@@ -73,6 +75,10 @@ struct Shared {
     press: OnceLock<SourcePress>,
     start: OnceLock<SourceStart>,
     source_data: Mutex<Option<(DragOperation, Arc<dyn content::Provider>)>>,
+    /// Synthesized on the capture worker from the captured representations
+    /// (X11 has no DragImageBits); keyed by operation so a stale image never
+    /// crosses into the next session.
+    source_image: Mutex<Option<(DragOperation, DragImage)>>,
     /// Artwork for the next own drag, decoded and premultiplied on the caller
     /// thread so the drag thread never parses PNG data.
     target_image: Mutex<Option<Arc<ghost::Prepared>>>,
@@ -108,6 +114,7 @@ impl LinuxDnd {
             press: OnceLock::new(),
             start: OnceLock::new(),
             source_data: Mutex::new(None),
+            source_image: Mutex::new(None),
             target_image: Mutex::new(None),
         });
         let wake = Arc::new(Wakeup::new().map_err(platform)?);
@@ -166,10 +173,62 @@ impl DndBackend for LinuxDnd {
             .map(|(_, provider)| provider.clone())
     }
 
+    fn source_image(&self) -> Option<DragImage> {
+        self.shared
+            .source_image
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            .map(|(_, image)| image.clone())
+    }
+
+    /// Mirror of the Windows rule: non-file hover artwork only, never
+    /// overwriting explicit artwork, content bounded by the shared 1s budget.
+    /// Synthesis and PNG preparation happen here, on the caller thread.
+    fn prepare_preview(&self, spec: &DragSpec) -> bool {
+        let Some(native) = spec
+            .native
+            .as_ref()
+            .filter(|native| native.inventory.roots.is_empty() && native.files.is_empty())
+        else {
+            return false;
+        };
+        if self
+            .shared
+            .target_image
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .is_some()
+        {
+            return false;
+        }
+        let items = crate::dnd::preview::content(
+            native,
+            oink_foundation::clipboard::ClipPlatform::Linux,
+            &crate::linux::capture::LinuxTranslator,
+        );
+        let prepared = preview::synthesize(&items)
+            .as_ref()
+            .and_then(ghost::prepare)
+            .map(Arc::new);
+        if let Some(prepared) = prepared {
+            *self
+                .shared
+                .target_image
+                .lock()
+                .unwrap_or_else(|e| e.into_inner()) = Some(prepared);
+        }
+        true
+    }
+
     fn forget_content(&self, operation: DragOperation) {
         let mut data = self.shared.source_data.lock().unwrap_or_else(|e| e.into_inner());
         if data.as_ref().is_some_and(|(current, _)| *current == operation) {
             *data = None;
+        }
+        let mut image = self.shared.source_image.lock().unwrap_or_else(|e| e.into_inner());
+        if image.as_ref().is_some_and(|(current, _)| *current == operation) {
+            *image = None;
         }
     }
 

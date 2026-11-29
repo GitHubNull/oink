@@ -205,6 +205,11 @@ impl Run {
                 let operation = capture.operation;
                 *self.shared.source_data.lock().unwrap_or_else(|e| e.into_inner()) =
                     Some((operation, capture.provider.clone()));
+                // Stash before Detected: the agent reads source_image()
+                // synchronously while handling that event. DragImage clones
+                // are an Arc bump; the capture arrives shared behind an Arc.
+                *self.shared.source_image.lock().unwrap_or_else(|e| e.into_inner()) =
+                    capture.image.clone().map(|image| (operation, image));
                 self.emit(target::detected_event(operation, capture.items.clone()));
             }
             Some(Err(())) => {

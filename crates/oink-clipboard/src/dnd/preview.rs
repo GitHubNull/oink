@@ -5,6 +5,9 @@ use std::io::Read;
 
 /// Native targets display source pixels at at most 128 logical pixels. PNG
 /// resolution and Windows monitor DPI are independent of this presentation size.
+/// The 128-logical-pixel presentation geometry shared by the AppKit and
+/// Shell artwork paths. Linux sizes its ghost from the DragImage directly.
+#[cfg(any(target_os = "macos", windows, all(test, debug_assertions)))]
 pub(crate) fn image_geometry(image: &oink_foundation::dnd::DragImage) -> [f64; 4] {
     let ratio = (128. / image.width.max(image.height)).min(1.);
     [

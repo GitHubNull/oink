@@ -44,6 +44,9 @@ pub(super) struct Capture {
     pub(super) operation: DragOperation,
     pub(super) provider: Arc<dyn content::Provider>,
     pub(super) items: Vec<ClipData>,
+    /// Artwork synthesized from the captured representations on this capture
+    /// worker; the drag thread only moves it into shared state.
+    pub(super) image: Option<oink_foundation::dnd::DragImage>,
     /// Captured representation count and total bytes for the session trace.
     pub(super) reps: u32,
     pub(super) bytes: u64,
@@ -307,6 +310,7 @@ fn capture_read(operation: DragOperation, _source: u64, types: &[String]) -> io:
     Ok(Capture {
         operation,
         provider,
+        image: super::preview::synthesize(&items),
         items,
         reps: reps.len() as u32,
         bytes: CAPTURE_TOTAL - remaining,

@@ -483,7 +483,7 @@ pub fn platform_dnd() -> Result<Box<dyn DndBackend>, ClipboardError> {
     Err(ClipboardError::Unsupported)
 }
 
-#[cfg(any(target_os = "macos", windows, all(test, debug_assertions)))]
+#[cfg(any(target_os = "macos", windows, target_os = "linux", all(test, debug_assertions)))]
 pub(crate) mod preview;
 
 #[cfg(all(test, debug_assertions))]

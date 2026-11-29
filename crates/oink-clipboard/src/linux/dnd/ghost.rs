@@ -59,7 +59,7 @@ fn prepare_inner(image: &DragImage) -> Option<Prepared> {
 
 /// PNG → straight RGBA bytes; mirrors the Windows decoder's transform and
 /// bounds so both platforms accept exactly the same artwork.
-fn decode(bytes: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
+pub(super) fn decode(bytes: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
     let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
     decoder.set_transformations(png::Transformations::normalize_to_color8());
     let header = decoder.read_header_info().ok()?;
