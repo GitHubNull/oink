@@ -229,6 +229,31 @@ pub async fn shell_uninstall(
     Ok(())
 }
 
+#[cfg(target_os = "linux")]
+#[tauri::command]
+pub async fn shell_uninstall(app: AppHandle, window: tauri::WebviewWindow) -> Result<(), crate::uninstall::Failure> {
+    if window.label() != "main" {
+        return Err(crate::uninstall::Step::InstalledApp.into());
+    }
+    let state = app.state::<crate::app::Backend>();
+    let remote = state
+        .remote
+        .clone()
+        .ok_or(crate::uninstall::Failure::from(crate::uninstall::Step::StopBackend))?;
+    let active = state.uninstalling.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        crate::uninstall::preparing(&active, || crate::uninstall_linux::start(&remote))
+    })
+    .await
+    .map_err(|_| crate::uninstall::Failure::from(crate::uninstall::Step::RemoveData))?;
+    if let Err(step) = result {
+        tracing::warn!(?step, "uninstall cleanup failed; normal quit handling restored");
+        return Err(step);
+    }
+    app.exit(0);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

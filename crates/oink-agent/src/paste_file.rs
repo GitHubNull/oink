@@ -80,7 +80,7 @@ fn checked(command: &mut Command) -> io::Result<std::process::Output> {
 }
 /// Only a packaged backend registers shell hooks. Developer/isolated CLI runs
 /// may invoke save directly and never replace the installed app's registration.
-pub(crate) fn apply(settings: &Settings) -> io::Result<()> {
+pub fn apply(settings: &Settings) -> io::Result<()> {
     #[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
     let _ = settings;
     #[cfg(any(target_os = "macos", target_os = "linux", windows))]

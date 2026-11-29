@@ -252,11 +252,11 @@ it('gates the Linux settings surface to what the backend implements',()=>{
   const sections=sectionsFor('linux');
   const ids=sections.flatMap(section=>section.items.map(item=>item.id));
   // Unlock helpers, local playback monitoring, the virtual microphone install
-  // step, the macOS uninstaller and Finder metadata cleanup have no Linux
-  // backend; XDG autostart, the tray and the rest stay.
-  for(const absent of ['autoUnlock','syncUnlock','keepLocalPlayback','virtualMicrophone','uninstall','removeDsStore'])
+  // step and Finder metadata cleanup have no Linux backend; XDG autostart,
+  // the guided uninstaller, the tray and the rest stay.
+  for(const absent of ['autoUnlock','syncUnlock','keepLocalPlayback','virtualMicrophone','removeDsStore'])
     expect(ids).not.toContain(absent);
-  for(const present of ['launchAtLogin','showInMenuBar','language','cache','diagnostics','keymap','pasteAsFile'])
+  for(const present of ['launchAtLogin','showInMenuBar','language','cache','diagnostics','keymap','pasteAsFile','uninstall'])
     expect(ids).toContain(present);
   expect(sections.map(section=>section.id)).not.toContain('permissions');
   for(const kept of ['general','appearance','layout','input','clipboard','audio','tools','diagnostics'])

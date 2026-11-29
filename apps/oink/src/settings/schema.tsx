@@ -99,7 +99,7 @@ export const SECTIONS: SectionMeta[] = [
                 }, get desc() {
                     return tr('版本、项目主页、开源软件引用');
                 }, get keywords() { return tr('about 关于 版本 开源 许可 github'); } },
-            { id: 'uninstall', only: 'mac', get label() { return tr('卸载 Oink'); }, get desc() { return tr('移除 Oink 及其数据、权限和系统组件'); }, get keywords() { return tr('卸载 移除 删除 废纸篓 清除 数据 权限 卸载 Oink…'); } },
+            { id: 'uninstall', not: 'win', get label() { return tr('卸载 Oink'); }, desc: (p) => p === 'linux' ? tr('移除 Oink 及其数据、登录项与文件管理器集成') : tr('移除 Oink 及其数据、权限和系统组件'), get keywords() { return tr('卸载 移除 删除 清除 数据 权限 登录项 文件管理器 废纸篓 卸载 Oink…'); } },
         ],
     },
     {

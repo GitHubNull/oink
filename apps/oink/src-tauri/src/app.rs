@@ -86,7 +86,7 @@ fn frontend_notice(code: String) {
 pub(crate) const EVENT: &str = "agent-event";
 
 pub(crate) struct Backend {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
     pub(crate) uninstalling: Arc<std::sync::atomic::AtomicBool>,
     pub(crate) api: Option<Arc<dyn AgentApi>>,
     boot: BootInfo,
@@ -371,7 +371,7 @@ pub fn run() {
         .manage(crate::app_icon::AppIcon::default())
         .manage(crate::live_views::Demand::default())
         .manage(Backend {
-            #[cfg(target_os = "macos")]
+            #[cfg(any(target_os = "macos", target_os = "linux"))]
             uninstalling: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             api,
             boot,
@@ -404,7 +404,7 @@ pub fn run() {
             crate::commands::shell_alignment_haptic,
             crate::commands::shell_open_url,
             crate::commands::shell_quit,
-            #[cfg(target_os = "macos")]
+            #[cfg(any(target_os = "macos", target_os = "linux"))]
             crate::commands::shell_uninstall,
             crate::commands::open_cache_folder,
             crate::commands::shell_set_status_icon,
@@ -600,7 +600,7 @@ pub fn run() {
                             }
                         },
                         |end| {
-                            #[cfg(target_os = "macos")]
+                            #[cfg(any(target_os = "macos", target_os = "linux"))]
                             if end != oink_agent::remote::EventsEnd::BuildMismatch
                                 && handle.state::<Backend>().uninstalling.load(std::sync::atomic::Ordering::Acquire) {
                                 tracing::info!(?end, "backend subscription ended during active uninstall preparation; deferring UI exit");

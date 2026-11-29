@@ -1,5 +1,6 @@
 //! The UI remains available for preparation errors. The installed native manager
 //! owns final cleanup after every other process in the bundle has exited.
+#[cfg(any(target_os = "macos", test))]
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -20,18 +21,30 @@ pub(crate) fn preparing<T>(active: &AtomicBool, run: impl FnOnce() -> T) -> T {
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Step {
     InstalledApp,
+    #[cfg(any(target_os = "macos", test))]
     MicrophonePlugin,
+    #[cfg(any(target_os = "macos", test))]
     LeaveGroup,
     StopBackend,
+    #[cfg(any(target_os = "macos", test))]
     RemoveDomains,
+    #[cfg(any(target_os = "macos", test))]
     LoginItem,
+    #[cfg(any(target_os = "macos", test))]
     Finalizer,
+    #[cfg(any(target_os = "linux", test))]
+    Autostart,
+    #[cfg(any(target_os = "linux", test))]
+    Integrations,
+    #[cfg(any(target_os = "linux", test))]
+    RemoveData,
 }
 
 #[derive(Debug, serde::Serialize)]
 #[serde(untagged)]
 pub(crate) enum Failure {
     Step(Step),
+    #[cfg(any(target_os = "macos", test))]
     Microphone {
         step: Step,
         kind: oink_agent::microphone_plugin::MicrophonePluginErrorKind,
@@ -44,6 +57,7 @@ impl From<Step> for Failure {
     }
 }
 
+#[cfg(any(target_os = "macos", test))]
 fn prepare<E>(mut run: impl FnMut(Step) -> Result<(), E>) -> Result<(), E> {
     for step in [
         Step::InstalledApp,
@@ -59,6 +73,7 @@ fn prepare<E>(mut run: impl FnMut(Step) -> Result<(), E>) -> Result<(), E> {
     Ok(())
 }
 
+#[cfg(any(target_os = "macos", test))]
 fn installed_bundle(exe: &Path) -> Option<PathBuf> {
     // The UI runs from the nested helper Contents/Helpers/Oink.app, which has the
     // same file name as the outer bundle; the installed app is the outermost one.

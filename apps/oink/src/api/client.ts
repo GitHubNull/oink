@@ -118,7 +118,7 @@ export const api = {
 };
 
 export const shell = {
-  uninstall: (messages: {title:string;failure:string;done:string;processes:string;privacy:string;data:string;trash:string}) => transport.shell<void>('shell_uninstall', {messages}),
+  uninstall: (messages?: {title:string;failure:string;done:string;processes:string;privacy:string;data:string;trash:string}) => transport.shell<void>('shell_uninstall', messages ? {messages} : {}),
   open: (view: 'main' | 'panel' | 'about' | 'quit') => transport.shell<void>('shell_open', { view }),
   close: () => transport.shell<void>('shell_close'),
   ready: () => transport.shell<void>('shell_ready', { generation: (window as Window & { __OINK_WINDOW_GENERATION__?: number }).__OINK_WINDOW_GENERATION__ ?? 0 }),

@@ -24,8 +24,10 @@ pub mod shell_policy;
 mod sponsor;
 #[cfg(any(windows, test))]
 mod tray_windows;
-#[cfg(any(target_os = "macos", test))]
+#[cfg(any(target_os = "macos", target_os = "linux", test))]
 mod uninstall;
+#[cfg(any(target_os = "linux", test))]
+mod uninstall_linux;
 mod update_window;
 #[cfg(any(target_os = "macos", target_os = "linux", windows, test))]
 mod window_activity;

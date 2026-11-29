@@ -331,7 +331,7 @@ export function SettingsPage({ open, platform, api, capsIme, query, jump, onActi
                 node: <AutoUnlockControl platform={platform} enabled={autoUnlock?.enabled ?? false} failure={autoUnlock?.failure ?? null} windowsHelloOnly={platform === 'win' && (autoUnlock?.windows_hello_only ?? false)} label={label} onSave={saveAutoUnlock} onDisable={disableAutoUnlock}/>,
             };
             case 'onboarding': return { node: <Button size="sm" onClick={onOnboarding}>{tr('显示')}</Button> };
-            case 'uninstall': return { node: <UninstallControl/> };
+            case 'uninstall': return { node: <UninstallControl platform={platform}/> };
             case 'blocklist':
                 return { node: <Button size="sm" onClick={onBlocklist}>{tr('管理')}</Button> };
             case 'syncSystemArrangement': {

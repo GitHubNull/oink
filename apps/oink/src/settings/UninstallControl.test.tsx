@@ -14,19 +14,22 @@ beforeAll(() => {
 beforeEach(() => { uninstall.mockReset(); setLanguage('en'); });
 afterEach(cleanup);
 
-it('is last in General on Mac, absent on Windows and searchable in four languages', () => {
+it('is last in General on Mac and Linux, absent on Windows and searchable in four languages', () => {
     expect(sectionsFor('mac')[0].items.at(-1)?.id).toBe('uninstall');
+    expect(sectionsFor('linux')[0].items.at(-1)?.id).toBe('uninstall');
     expect(sectionsFor('win').flatMap(s => s.items).some(i => i.id === 'uninstall')).toBe(false);
     for (const [lang, word] of [['zh-Hans', '卸载'], ['en', 'uninstall'], ['ja', 'アンインストール'], ['ko', '제거']]) {
         setLanguage(lang);
         const found = searchSections('mac', word).get('general');
         expect(found === 'all' || found?.has('uninstall')).toBe(true);
+        const linux = searchSections('linux', word).get('general');
+        expect(linux === 'all' || linux?.has('uninstall')).toBe(true);
         const windows = searchSections('win', word).get('general');
         expect(windows !== 'all' && windows?.has('uninstall')).not.toBe(true);
     }
 });
 it('requires explicit confirmation and cancellation has no side effects', async () => {
-    render(<OinkProvider defaultMotion="reduced"><UninstallControl/></OinkProvider>);
+    render(<OinkProvider defaultMotion="reduced"><UninstallControl platform="mac"/></OinkProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Uninstall Oink' }));
     expect(await screen.findByText('Uninstall Oink?')).toBeTruthy();
     expect(screen.getByText(/This removes the installed Oink virtual microphone/).textContent).toContain('This cannot be undone.');
@@ -36,7 +39,7 @@ it('requires explicit confirmation and cancellation has no side effects', async 
 });
 it('keeps removal failures visible, supports retry and sends translated native messages', async () => {
     uninstall.mockRejectedValueOnce('remove_domains').mockResolvedValueOnce(undefined);
-    render(<OinkProvider defaultMotion="reduced"><UninstallControl/></OinkProvider>);
+    render(<OinkProvider defaultMotion="reduced"><UninstallControl platform="mac"/></OinkProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Uninstall Oink' }));
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Uninstall Oink' }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('has not been moved to the Trash'));
@@ -46,7 +49,7 @@ it('keeps removal failures visible, supports retry and sends translated native m
 });
 it('disables confirmation while native preparation is pending', async () => {
     uninstall.mockImplementation(() => new Promise(() => {}));
-    render(<OinkProvider defaultMotion="reduced"><UninstallControl/></OinkProvider>);
+    render(<OinkProvider defaultMotion="reduced"><UninstallControl platform="mac"/></OinkProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Uninstall Oink' }));
     const confirm = within(await screen.findByRole('dialog')).getByRole('button', { name: 'Uninstall Oink' });
     fireEvent.click(confirm);
@@ -58,7 +61,7 @@ it('disables confirmation while native preparation is pending', async () => {
 it.each(['zh-Hans', 'en', 'ja', 'ko'])('explains microphone authorization and allows retry after cancellation in %s', async lang => {
     setLanguage(lang);
     uninstall.mockRejectedValueOnce({ step: 'microphone_plugin', kind: 'cancelled', detail: 'execution error (-128)' }).mockResolvedValueOnce(undefined);
-    render(<OinkProvider defaultMotion="reduced"><UninstallControl/></OinkProvider>);
+    render(<OinkProvider defaultMotion="reduced"><UninstallControl platform="mac"/></OinkProvider>);
     fireEvent.click(screen.getByRole('button', { name: tr('卸载 Oink') }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: tr('卸载 Oink') }));
@@ -69,9 +72,32 @@ it.each(['zh-Hans', 'en', 'ja', 'ko'])('explains microphone authorization and al
 });
 it.each(['authorization_denied', 'verification_failed', 'query_failed', 'other'])('keeps the specific microphone %s error visible', async kind => {
     uninstall.mockRejectedValueOnce({ step: 'microphone_plugin', kind, detail: 'specific system reason' });
-    render(<OinkProvider defaultMotion="reduced"><UninstallControl/></OinkProvider>);
+    render(<OinkProvider defaultMotion="reduced"><UninstallControl platform="mac"/></OinkProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Uninstall Oink' }));
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Uninstall Oink' }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent',
         'Could not remove the Oink virtual microphone. The app has not been moved to the Trash. You can retry. Reason: specific system reason');
+});
+it('guides Linux users through dpkg and optional data cleanup without privileges', async () => {
+    render(<OinkProvider defaultMotion="reduced"><UninstallControl platform="linux"/></OinkProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Uninstall Oink' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('sudo dpkg -r oink')).toBeTruthy();
+    expect(within(dialog).getByText(/package manager/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('checkbox'));
+    expect(within(dialog).queryByRole('button', { name: 'Clean up and quit' })).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    expect(uninstall).not.toHaveBeenCalled();
+});
+it('cleans up and quits on Linux, listing per-step failures with retry', async () => {
+    uninstall.mockRejectedValueOnce('integrations').mockResolvedValueOnce(undefined);
+    render(<OinkProvider defaultMotion="reduced"><UninstallControl platform="linux"/></OinkProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Uninstall Oink' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Clean up and quit' }));
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent',
+        'Could not remove the file manager integration. Oink has not quit. You can retry.');
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Clean up and quit' }));
+    await waitFor(() => expect(uninstall).toHaveBeenCalledTimes(2));
+    expect(uninstall.mock.calls[0]).toEqual([]);
 });
