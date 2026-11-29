@@ -1,0 +1,114 @@
+# Linux 差距收口任务转交（致后续 AI 编程代理）
+
+> 本文档自包含。你接手的是 Oink（跨机键鼠/剪贴板/拖拽/音频共享，Windows/macOS/Linux）Linux X11 实现与官方 macOS/Windows 实现之间的差距清单。所有条目均经 2026-11-29 代码级核实，附现状证据、目标与验收标准。不要凭本文档以外的记忆行事；凡引用 file:line 前先自行复核（代码可能已漂移）。
+
+## 0. 现状快照（接手基线）
+
+- 仓库 `/home/wgh/dev/cross_platform_app/oink`，HEAD `9de945e`（main），**已全部推送 origin**（GitHubNull/oink，公开仓——提交内容不得含内网地址/主机名/凭证）。工作树干净。
+- 阶段 1–7 全部收口：输入/剪贴板/文件/双向拖拽（含浏览器 C4 弧线四轮修复+反向 Chromium 抓取队列修复）/音频/虚拟麦/托盘/XDG 登录项/崩溃数值胶囊/本地 .deb 更新/InputTransform Linux 槽。
+- 测试基线：**全量 `cargo test --locked --workspace --no-fail-fast` 期望恰好 10 failed**，名单=`.release-tools/linux-probes/phase5-gate-2026-11-21/w7/gates/failed-names.txt`（12 行中两条 two_nodes echo 已被阶段 7 W1 修复；少于 10 是改善，多于 10 或名单外新增=回归）。
+- 本机生产 .deb 已手工交付：`.release-tools/dist/oink_0.3.7_amd64.deb`（build 900002），配方与验收记录在 `doc/handover/2026-11-28-linux-x11-phase8-handoff.md` §9。
+- 阅读顺序：`doc/linux-x11/plan.md`（总计划+各阶段实施记录）→ `doc/handover/2026-11-28-linux-x11-phase8-handoff.md`（最新状态/环境坑/红线）→ 本文档。
+
+## 1. 任务清单
+
+### P1 缺陷类（用户可感）
+
+**T1 边缘捕获条吃掉屏幕边缘点击**
+- 现状：为对抗 Chromium WindowCache（拖拽起始时固化窗口快照），XDND catcher 是**永久映射**的 8px 深全跨边缘条（`crates/oink-clipboard/src/linux/dnd/target.rs:442` `catcher_geometry`、`window.rs` WM_NAME="Oink drag catcher"、`run.rs:95/257`）。副作用已登记：InputOnly 条吃掉触发边 x∈[0,8) 的指针点击。
+- 线索（假设，须先证伪/证实）：Chromium 命中测试走 WindowCache::GetWindowAtPointImpl（top-first、mapped、rect、shape、has_wm_name、XdndAware≥5，源码研读存档在 `tmp/chromium-dnd/`，walk 复刻 `walk_sim.py`）。若其 shape 检查只看 bounding region，则可给条设置**空 input region**（XShape）让点击穿透而保持对 Chromium 可见；若它查 input region，则备选=缩窄条宽/仅悬停预热期加宽等。研读结论先落成红绿测试再动手。
+- 验收：私有 Xephyr 复刻 Chromium walk 仍命中本窗（`tmp/chromium-dnd/walk_sim.py` 或其后继）；xdotool 点击边缘 x<8 处下层窗口收到事件；C4 原生场景（chrome/firefox/same-server/ghost）全绿；用户真机 Chrome 拖拽复测通过。
+
+**T2 十条登记基线测试失败根因修复**
+- 现状：failed-names.txt 现行 10 条——FUSE 内容层 4（content::grants×2/linked/namespace/transfer）、link::runtime×2、received、diagnostics::trace、exit_child。阶段 5 起按"零新增"纪律登记，**从未根因定性**（真缺陷 vs 环境 flake 未分辨）。
+- 目标：逐条定性（缺陷/环境/过期断言）；缺陷修复、环境类改稳健、断言过期更新；每修一条从名单文件删除该行。
+- 验收：全量 workspace test 失败数随修复递减且零名单外新增；单条修复须先附红证据（现状失败输出）再转绿。
+
+### P2 功能对齐类
+
+**T3 Linux 作拖拽源时生成内容缩略图（DragImage）**
+- 现状：`prepare_preview`/`source_image` 是 trait 默认空实现（`crates/oink-clipboard/src/dnd.rs:413/424`），Linux 未覆写（W7 决策：X11 无原生像素来源）→ Linux 拖出时对端只显示普通光标，无跟手缩略图；反向 Win→Linux 有真缩略图虚影（W7 已验）。
+- 线索：不需要"截取源应用图标"——oink 已捕获拖拽内容（text/html/png/files），可参照 Windows 侧 DragSourceHelper 的产物规格**自行合成** DragImage（文本片段渲染、文件用主题图标+文件名、图片缩略）。先读 `oink_foundation::dnd::DragImage` 结构与 Windows 侧生成点（`crates/oink-clipboard/src/windows/dnd.rs`）。
+- 验收：Linux→Windows 拖文字/图片/文件，对端出现内容缩略图（用户目视）；虚影原生场景回归绿。
+
+**T4 文件管理器集成扩展到 Nemo 之外**
+- 现状：右键"粘贴为文件"等动作只注册 Nemo（`crates/oink-agent/src/paste_file/linux.rs`，Nemo actions 目录）。Dolphin（.desktop+servicemenus）、Thunar（uca.xml）、Nautilus（scripts 或 extension）未接入。
+- 验收：至少新增 Dolphin 与 Thunar 两族（按检测到的已安装文件管理器注册）；每族在私有会话或真机验证菜单出现+动作可用；未安装的管理器静默跳过。
+
+**T5 keepLocalPlayback（转发时保留本机播放）Linux 支持**
+- 现状：设置行对 Linux 隐藏（`apps/oink/src/settings/schema.tsx:226`，W6 按阶段 6 F4 设计保留）；字段与共享逻辑在 `crates/oink-agent/src/audio/link.rs`（keep_local 原子量多处消费）。
+- 线索：**先读阶段 6 文档弄清 F4 当初排除 Linux 的原因**（接收通路 receive_output/设备卡模型），再决定实现或维持登记。若实现：解除 schema 门+Linux 接收路径兑现语义。
+- 验收：开关在 Linux 可见且行为与 Win/mac 一致（转发时对端出声、本机按开关保留/静音）；音频原生探针回归绿。
+
+**T6 应用内卸载（Linux）**
+- 现状：uninstall 流程 macOS/Windows 专属（`apps/oink/src-tauri/src/uninstall.rs` cfg 门），设置面对 Linux 隐藏；Linux 只能手工 `dpkg -r oink`。
+- 线索：设计决策先行——应用不持有 root，合理形态=引导页（显示 `sudo dpkg -r oink` 命令+清理用户数据选项）或 pkexec/系统安装器移交；先给方案再实现。
+- 验收：设置面 Linux 出现卸载入口，按选定方案走通；不引入静默提权。
+
+**T7 autoUnlock / syncUnlock（自动解锁本机/同步解锁其它设备）Linux 移植**
+- 现状：`crates/oink-agent/src/auto_unlock/`（凭证存储+锁屏代输 typing+跨机 sync）整体 `#[cfg(macos)]` 门（typing.rs 全文 cfg(macos,test)）；设置行隐藏（schema.tsx:71-74）。
+- 线索：机制可移植——oink 已有 XTEST 注入（代输通道）与 logind 交互先例；缺口=Linux 凭证存储后端（建议 Secret Service/zbus，评估现有依赖树）+ 锁屏状态检测（org.freedesktop.ScreenSaver/logind）+ typing 的 Linux 臂。**安全敏感**：凭证永不落明文、不进日志/诊断（现 Password 类型已 redacted+zeroize，沿用该模式）。
+- 验收：设计评审先行（存储后端+锁屏检测选型写进方案）；实现后真机锁屏场景用户验收；凭证零落盘明文（结构级检查）。
+
+### P3 工程/发布管线类（阶段 8 主体）
+
+**T8 打包管线工具化（当前为手工补位）**
+- 现状：`build-support/build.py` TARGETS 仅 mac/win 三目标；Linux .deb 按交接 §9 手工配方产出；无 CI、无签名、无更新 feed。
+- 目标：build.py 加 `x86_64-unknown-linux-gnu` target + `packaging/linux/`（control/布局/图标/回执模板化，含 `X-Oink-Build`/`X-Oink-Source-Tree` 自动写入）+ `packaging/tests/` 对应测试 + CI job（分层验证省额度）；决定签名与发布形态（GitHub Release 资产？）与**在线更新 feed / 服务化回滚**要不要做（macOS 有签名 v2 catalog 在线更新 `crates/oink-agent/src/update/online.rs:285` cfg(macos)；Windows 有 winsvc 服务化安装+回滚；Linux 现仅本地 .deb+xdg-open）。
+- 验收：一条命令产出与 §9 口径一致的 .deb（过 local_deb 契约 5 项+`oink-agent --version` 冒烟+ldd 零缺失）；CI 绿；构建号单调递增纪律写入工具（当前 900002，下一个 900003）。
+- 硬约束：不改 CI/工作流文件之外的既有 job 语义；发布动作（tag/Release）仍须用户当次授权。
+
+**T9 Linux 崩溃 minidump**
+- 现状：W4 信号数值胶囊（类别/构建号）已进诊断链；无 Windows 的 minidump collector（`crash_report.rs` collector 接线 cfg(windows) 论证保留）。
+- 线索：评估 breakpad/crashpad 引入成本 vs 收益；或维持胶囊并增强（栈回溯符号化？）。先出评估再定实现。
+- 验收：评估结论落文档；若实现，隔离子进程崩溃产出 dump 且符号化可读了了，真会话禁止触发信号的红线不变。
+
+**T10 telemetry Platform 枚举与 DiagOs 加 Linux**
+- 现状：telemetry Platform 闭枚举无 Linux（W4 刻意避免 schema 扰动）；诊断导出 DiagOs 报 Other（`crates/oink-agent/src/diagnostics/wire_values.rs:273-275` 注释在案）。
+- 验收：走协议 schema 兼容流程（appended-only、`schema_compatibility.py`+`compatibility.py` 实跑、旧端拒识方向安全论证）后两端落地。
+
+### P4 验证债（需要硬件/用户配合，代理可准备不可代判）
+
+**T11 多屏真实验收**：oink-display Linux 排列/布局已实现，仅单屏实证（本机无多屏硬件）。备好验证清单交用户。
+**T12 音频听感主观验收**：阶段 6 F3 遗留（自动化已过，听感未做）。备清单交用户。
+**T13 阶段 5/6 遗留手工项对账**：`project-phase5-closure`/`project-phase6-closure` 两份交接里的待手工项（B3/E、G2/F6/D3/B3 等）部分已被阶段 7 复测覆盖——逐项对账，关闭已覆盖项、重登记仍开放项，输出一页现状表。
+**T14 contacts `0x020b` 产品契约**：plan.md 登记"未声称端到端完成"——核实该契约范围，要么补端到端证据要么在文档明确降格。
+
+## 2. 不要做（边界与已定性项）
+
+- **Wayland**：明确不做（plan.md:10）；Wayland/无图形会话拒绝启动并准确提示是既有正确行为。
+- **触摸板/触摸/精细滚动**：本机无硬件，BLOCKED 书面例外（plan.md:389），不得伪造证据放宽。
+- **拖文字到编辑器选区被拒**：目标应用政策（GTK 文本视图恒拒，真实 GTK 源 A/B 对照证实，交接 §4.4），非 oink 缺陷，不改代码。
+- **对端离线灰色斜杠磁贴**、**虚拟麦无设置开关**（agent 幂等自建）：均为设计如此。
+- **协议只准 appended key**；serde default 保旧配置含义；默认不套用 Mac Command 语义。
+- `.release-tools/linux-probes/dnd-roles`（顶层）是 11-17 旧协议 stale 二进制，**勿用**；现行=phase5-gate-2026-11-21/w7/bin/dnd-roles。
+
+## 3. 环境坑（本会话新增，其余见 phase8 交接 §6）
+
+- 全量 `cargo test --workspace` 会把 `target/debug/oink` 洗成无 custom-protocol 特性版（窗口永不 shown）——live 起 UI 前必须重跑 `cargo build -p oink-ui --features custom-protocol --bin oink` 并核对 mtime。
+- dnd-roles 探针带 text/uri-list 时，xed 会把纯文本载荷当文件名"打开"；单 token 随机载荷同效——文字类对照实验须用仅文字目标+带空格句子载荷（变体构建法见交接 §4.4）。
+- `linux-native-test.py` 不透传自定义环境变量进探针；`getactivewindow`（WM 视角）可能说谎，焦点真相用 `getwindowfocus`。
+- xdotool XTEST click+key 组合会楔死 metacity 使后续映射窗口永不托管；activate+key（无 click）安全。
+- agent shell 可能带 DISPLAY=:92（Xephyr）——起真 GUI 显式 DISPLAY=:0；原生探针严禁 DISPLAY=:0。
+
+## 4. 红线（全文沿用，违者返工）
+
+不 sudo、不装系统包；不改 CI/GitHub Actions（T8 明确授权的除外）；不 tag、不发 Release；推送/合并须用户当次明确授权；不记录真实按键/剪贴板正文/音频正文/凭证（证据只记结构化数值）；保留红证据；原生限额 4GiB/CPU 200%/TasksMax 1024（systemd-run --user --scope；`cargo test` 不加限额）；严禁向宿主 DISPLAY=:0 注入合成键鼠；原生探针只走 `build-support/linux-native-test.py` 私有 Xephyr，跑后 `pgrep -x Xephyr` 核实零残留；不删除 bait 文件；源文件 ≤500 行（存量超限仅接受 ≤30 行小步接线）；对话与产品 UI 默认中文；用户可感行为修复先复测再提交；每波本地提交，push 须授权。
+
+## 5. 每波 DoD 门禁
+
+```bash
+cargo fmt --all -- --check
+systemd-run --user --scope -p MemoryMax=4G -p CPUQuota=200% -p TasksMax=1024 \
+  cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace --no-fail-fast   # 期望恰 10 failed ⊆ 名单，随 T2 递减
+cd apps/oink && npm run typecheck && npm test && npm run build   # 前端有改动时
+python3 -m unittest discover -s build-support -p 'test_linux*.py'
+python3 crates/oink-protocol/tests/schema_compatibility.py && python3 crates/oink-protocol/tests/compatibility.py   # 动协议时
+```
+
+交付构建顺序：`npm run build` → `cargo build -p oink-ui --features custom-protocol --bin oink` → `cargo build --release 按需在前`；live 验证前逐二进制核对 mtime。
+
+## 6. 建议执行顺序
+
+T1/T2（缺陷先行）→ T13 对账（便宜，厘清残余）→ T8（管线，后续一切的载体）→ T3/T4/T5（功能面对齐）→ T6/T7（需设计评审）→ T9/T10（评估驱动）→ T11/T12/T14（约用户）。
