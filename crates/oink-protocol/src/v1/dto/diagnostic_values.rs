@@ -92,7 +92,7 @@ open_enum!(DiagPlaceholderFallback {Off=0,None=1,NotReady=2,Capacity=3,UnknownSi
 open_enum!(DiagProviderDragPath {Provider=0,DegradedPromise=1,Failed=2});
 open_enum!(DiagNativeHoldEnd {Resume=0,DraggingExited=1,DraggingEnded=2,DropAccepted=3,DropRejected=4,CancelRepositioned=5,HoldRejected=6,HoldUnconfirmed=7});
 open_enum!(DiagImageNudgeReason {InitialHide=0,ImageUpdate=1});
-open_enum!(DiagOs {MacOS=0,Windows=1,Other=2});
+open_enum!(DiagOs {MacOS=0,Windows=1,Other=2,Linux=3});
 open_enum!(DiagSourceInput {Motion=0,RawMotion=1,Button=2,Keyboard=3,Scroll=4,Gesture=5,Contacts=6});
 open_enum!(DiagSourceDestination {Local=0,Forwarded=1,Consumed=2});
 wire_map!(DiagDeltaSnapshot,no_validation,{1=>hid_location:Option<Point>=optional;2=>fold:Option<DiagFold>=optional;3=>warp:Option<DiagWarp>=optional;4=>drop_next:bool=required;});

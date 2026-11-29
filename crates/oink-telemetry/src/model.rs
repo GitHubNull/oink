@@ -50,7 +50,8 @@ closed!(ScriptSlot { Main });
 closed!(Platform {
     Macos,
     Windows,
-    Unknown
+    Unknown,
+    Linux
 });
 closed!(NetworkPath { Direct, Relay, Unknown });
 closed!(Transport { Reliable, Lossy });

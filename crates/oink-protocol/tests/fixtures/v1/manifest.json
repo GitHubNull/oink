@@ -81786,6 +81786,14 @@
       "file": "dto-InputTransformValue-linux-slot.hex",
       "kind": "dto",
       "schema": "InputTransformValue"
+    },
+    {
+      "expected": {
+        "uint": "3"
+      },
+      "file": "enum-DiagOs-3.hex",
+      "kind": "enum",
+      "schema": "DiagOs"
     }
   ],
   "frozen": false,
@@ -81798,5 +81806,5 @@
     "reliable_frame": 16384
   },
   "revision": "2026-10-15-ui-freeze",
-  "schema_sha256": "bc71b6ce7500bd8ee562b851e4c64a3eea242bdff067cfb7f19efd34bf388d4a"
+  "schema_sha256": "31e9627a87dd74f439592f60d30e382af1ce655bea6fc62eb1ef9dd67be43cfc"
 }

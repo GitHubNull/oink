@@ -270,9 +270,7 @@ unit!(oink_clipboard::provider_preparation::PlaceholderFallback=>w::DiagPlacehol
 unit!(super::ProviderDragPath=>w::DiagProviderDragPath{Provider=>Provider,DegradedPromise=>DegradedPromise,Failed=>Failed});
 unit!(oink_foundation::dnd::NativeHoldEnd=>w::DiagNativeHoldEnd{Resume=>Resume,DraggingExited=>DraggingExited,DraggingEnded=>DraggingEnded,DropAccepted=>DropAccepted,DropRejected=>DropRejected,CancelRepositioned=>CancelRepositioned,HoldRejected=>HoldRejected,HoldUnconfirmed=>HoldUnconfirmed});
 unit!(oink_foundation::dnd::ImageNudgeReason=>w::DiagImageNudgeReason{InitialHide=>InitialHide,ImageUpdate=>ImageUpdate});
-// Linux reports as Other in diagnostics: the frozen DiagOs enum predates the
-// Linux port, matching what Linux hosts already exported before Os::Linux.
-unit!(oink_routing::Os=>w::DiagOs{MacOS=>MacOS,Windows=>Windows,Linux=>Other,Other=>Other});
+unit!(oink_routing::Os=>w::DiagOs{MacOS=>MacOS,Windows=>Windows,Linux=>Linux,Other=>Other});
 unit!(oink_routing::router::SourceInput=>w::DiagSourceInput{Motion=>Motion,RawMotion=>RawMotion,Button=>Button,Keyboard=>Keyboard,Scroll=>Scroll,Gesture=>Gesture,Contacts=>Contacts});
 unit!(oink_routing::router::SourceDestination=>w::DiagSourceDestination{Local=>Local,Forwarded=>Forwarded,Consumed=>Consumed});
 structure!(oink_input::warp_delta::DeltaSnapshot=>w::DiagDeltaSnapshot{hid_location,fold,warp,drop_next});
@@ -897,3 +895,17 @@ pub(super) fn segment(value: &store::Segment, rich: bool) -> v1::Result<w::Diagn
 structure!(super::protocol_violations::Issue=>w::DiagnosticProtocolViolation{code,scope,peer_alias,boot_alias,path_alias,kind,type_id,capability,experimental,isolation,at_us,suppressed});
 
 structure!(super::volume::VolumeRefused=>w::VolumeRefused{press_id,reason,source_alias,target_alias,action});
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn linux_keeps_its_own_diagnostic_os_identity() {
+        let linux = Value::wire(&oink_routing::Os::Linux).unwrap();
+        let other = Value::wire(&oink_routing::Os::Other).unwrap();
+        assert_eq!(linux, w::DiagOs::Linux.write());
+        assert_eq!(other, w::DiagOs::Other.write());
+        assert_ne!(linux, other);
+    }
+}

@@ -40,6 +40,7 @@ pub fn platform(os: crate::api::Os) -> Platform {
     match os {
         crate::api::Os::Macos => Platform::Macos,
         crate::api::Os::Windows => Platform::Windows,
+        crate::api::Os::Linux => Platform::Linux,
         _ => Platform::Unknown,
     }
 }
@@ -339,6 +340,17 @@ mod tests {
             (C::Unknown, Codec::Unknown),
         ] {
             assert_eq!(presentation_codec(input), output);
+        }
+    }
+    #[test]
+    fn every_known_os_keeps_its_own_platform_dimension() {
+        for (os, expected) in [
+            (crate::api::Os::Macos, Platform::Macos),
+            (crate::api::Os::Windows, Platform::Windows),
+            (crate::api::Os::Linux, Platform::Linux),
+            (crate::api::Os::Other, Platform::Unknown),
+        ] {
+            assert_eq!(platform(os), expected);
         }
     }
 }
