@@ -2,7 +2,7 @@
 
 ## 0. 一句话状态
 
-**阶段 7（协议、设置与桌面配套）W1–W8 全部实现并逐波本地提交：Unknown 解码门、InputTransform Linux 槽全链、XDG 登录项、崩溃信号数值胶囊、本地 .deb 更新、设置面收尾、Win→Linux 拖拽虚影、C4 出向仪器化；C4（Linux→Windows 浏览器拖拽）四轮根因修复后已闭环——2026-11-29 用户目视确认 Chrome 文字与链接拖入 Windows 均成功；同批复测键映射真键盘、Win→Linux 虚影目视均通过。** 全部门禁绿（全量 workspace 测试 10 failed ⊆ 登记基线 12，W1 顺带修复 2 条，零新增）。**本地提交均未推送**；阶段 8（打包/安装态）未开始；唯一残留=反向遗留项（Win11→Linux Chrome 页面区打开链接），见 §4.3。
+**阶段 7（协议、设置与桌面配套）W1–W8 全部实现并逐波本地提交：Unknown 解码门、InputTransform Linux 槽全链、XDG 登录项、崩溃信号数值胶囊、本地 .deb 更新、设置面收尾、Win→Linux 拖拽虚影、C4 出向仪器化；C4（Linux→Windows 浏览器拖拽）四轮根因修复后已闭环——2026-11-29 用户目视确认 Chrome 文字与链接拖入 Windows 均成功；同批复测键映射真键盘、Win→Linux 虚影目视均通过。** 全部门禁绿（全量 workspace 测试 10 failed ⊆ 登记基线 12，W1 顺带修复 2 条，零新增）。**本地提交均未推送**；阶段 8（打包/安装态）未开始；反向遗留项（Win11→Linux Chrome 页面区打开链接）已闭环（§4.3，修复 `09f8c18`+诊断 `cd1ee87`，2026-11-29 用户复测 5 项全过）；新增一条**设计如此**登记：拖文字到对端编辑器活动选区上被拒=目标应用自身政策，非 oink 缺陷（§4.4）。
 
 ## 1. 仓库、环境与 git 状态
 
@@ -67,6 +67,16 @@
 - **根因（kind=30 serve 轨迹证实）**：Chromium 作为 XDND 目标时，每个在抓取链未完成期间到达的 XdndPosition 都会重置其格式抓取队列；oink 此前的连续 Position（120ms + 移动）把 8 格式抓取链（约 350ms）反复清零，uri-list 永远抓不到 → 渲染进程 `ContainsURL()` false → 全部裁决拒绝。Firefox 不预取全部格式，故不受影响。
 - **修复 `09f8c18`**：Position 串行化（上一枚 XdndStatus 未回不发下一枚）；被拒裁决给同点最多 3 次复评（渲染进程 accept 晚抓取完成一个往返到达）；松手时对未裁决目标等 600ms 宽限。诊断侧 `cd1ee87`：XdndSelection 每次转换发 kind=30 纯数值事件（class/result/bytes/elapsed_us）。
 - **验证**：私有 Xephyr 连续移动场景 4/4 失败 → 全过（DOM 含 text/uri-list 且导航）；2026-11-29 用户真机复测 5 项全过（Chrome 页面区/地址栏、Firefox 页面、文本编辑器、Nemo 文件）。
+
+### 4.4 拖文字到对端编辑器活动选区被拒（设计如此，2026-11-29 定性）
+
+- **现象（用户报告，双向）**：拖文字到对端文本编辑器时，若落点处有先前选中的文字，既不能覆盖也不能插在选区后；须先取消选区再拖。
+- **定性：目标应用自身政策，非 oink 缺陷。** 决定性 A/B（私有 Xephyr，真实 GTK 拖拽源=build-support dnd-roles 变体，仅提供 UTF8_STRING/text/plain，与 oink 文字拖拽同形；落点坐标两次完全一致，仅选区状态不同）：
+  - 无选区（光标在文末）：xed 裁决 **接受**（XdndStatus action=COPY），文字**插入成功**（回读缓冲区含载荷）。
+  - ctrl+a 全选：xed 裁决**拒绝**（action=NONE，源端 drag-failed），缓冲区原样不动。
+  - 与 oink 作为源时的观察完全一致（dropped:false 仅当落点在选区上）→ 拒绝由目标控件在 XdndStatus 阶段作出，源端（含 GTK 原生拖拽）无法强制。GTK 文本视图对落在当前选区内的放置恒返回拒绝；Sublime 同样拒绝（oink 探针证据）。Windows 方向同形：oink 在 Windows 发起真实 OLE DoDragDrop，落点接受与否由目标应用的 DragOver 逐位置裁决，oink 无干预点（可选对照：Windows 本机应用间拖文字到选区，预期同样被拒）。
+- **结论**：不改代码；规避方法=拖前取消选区或落到选区外。若未来产品上要"拖入替换选区"，需按平台目标应用逐一核实支持度，属新需求而非缺陷修复。
+- **排障坑（本轮实证，复用防踩）**：dnd-roles 三格式含 text/uri-list 时 xed 会把纯文本载荷当文件名"打开"（报 Could not find the file 并吃掉后续回读）；载荷为单 token 可打印随机串同效；对照实验须用仅文字目标+带空格句子载荷。linux-native-test.py 不透传自定义环境变量进探针，变体二进制路径须在脚本内写死。
 
 ## 5. 真会话复测清单（用户按需）
 
