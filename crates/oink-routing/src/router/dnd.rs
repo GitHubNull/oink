@@ -293,6 +293,9 @@ pub(super) struct Dnd {
     refused: HashMap<DeviceId, (ClipId, u64)>,
     input_notices: HashMap<DeviceId, (DragKey, u64, SourceButtonDisposition)>,
     native_source: Option<OfferId>,
+    /// 平台在边缘探测建立之前就报来的本机拖拽（快速甩动时捕获先于推力阈值完成）。
+    /// 留给同一次按住的下一个探测绑定；新的 Detected 覆盖它，源拖拽结束清除它。
+    early_detected: Option<(ClipId, Vec<ClipData>)>,
     pending_source: HashMap<(OfferId, Holder), Vec<SourceActionAt>>,
     pub(super) now: u64,
     /// 本机平台能做跨设备拖放（服务进程设置）。
@@ -606,6 +609,9 @@ impl Router {
     }
 
     fn dnd_source_ended(&mut self, id: ClipId, observation: NativeObservation) {
+        if self.dnd.early_detected.as_ref().is_some_and(|(early, _)| *early == id) {
+            self.dnd.early_detected = None;
+        }
         let me = self.me();
         let offer = Self::dnd_offer(id);
         let Some(source) = self.dnd.sources.get_mut(&offer) else {
@@ -1378,12 +1384,25 @@ impl Router {
             State::Idle => {
                 let mut gesture = EdgeGesture::new(edge, dst, at);
                 gesture.push(out, threshold);
+                // 捕获先于探测完成的拖拽在这里补绑；左键必须仍由本机按着，
+                // 否则它是上一次拖拽的遗留，不能随这次贴边移交。
+                let mut content = None;
+                if let Some((id, items)) = self.dnd.early_detected.take()
+                    && self.buttons.get(&MouseButton::Left) == Some(&Target::Local)
+                {
+                    self.dnd_source_learned(id, input, items.clone());
+                    content = Some((id, items));
+                }
+                let crossed = content.is_some() && gesture.crossed(threshold);
                 self.dnd.state = State::Probing {
                     input,
                     gesture,
-                    content: None,
+                    content,
                 };
                 self.out.push(Output::Dnd(DndCmd::Probe { at }));
+                if crossed {
+                    self.dnd_leave(true);
+                }
             }
             State::Probing {
                 input: i,
@@ -2024,7 +2043,10 @@ impl Router {
 
     fn dnd_detected(&mut self, id: ClipId, new_items: Vec<ClipData>) {
         let State::Probing { input, .. } = self.dnd.state else {
-            tracing::debug!(?id, "drag detected but no longer probing: ignored");
+            // 平台的边缘捕获条可以先于探测阈值完成捕获（快速甩动）；也可能是
+            // 探测已撤、拖拽仍在继续。留下来源，同一次按住再次贴边时绑定。
+            tracing::debug!(?id, "drag detected outside probing: kept for the next probe");
+            self.dnd.early_detected = Some((id, new_items));
             return;
         };
         self.dnd_source_learned(id, input, new_items.clone());
@@ -2821,6 +2843,68 @@ mod connection_tests {
     #[test]
     fn native_drag_corner_tangent_keeps_content_until_outward_push() {
         native_drag_tangent_cases(&[(false, 0., -1., 0.)]);
+    }
+
+    #[test]
+    fn native_drag_detected_before_the_probe_binds_when_the_edge_push_arrives() {
+        let (mut a, mut b) = lock_drag_pair();
+        let at = Point::new(999., 300.);
+        a.set_cursor(at);
+        assert_eq!(a.local_button(MouseButton::Left, true), super::super::Disposition::Pass);
+        // The platform's edge catcher can finish its eager capture before the
+        // pointer's outward push crosses the probe threshold: Detected first.
+        let id = ClipId {
+            origin: a.me(),
+            seq: DND_SEQ_BIT | 7,
+        };
+        a.on_dnd_event(DndEvent::Detected {
+            id,
+            items: vec![ClipData::Text("drag".into())],
+        });
+        assert_eq!(a.dnd_state_name(), "idle");
+        a.local_motion(10., 0., Some(at), 20);
+        assert_eq!(
+            a.dnd_state_name(),
+            "ready",
+            "the early detection must bind to the new probe"
+        );
+        a.local_motion(100., 0., Some(at), 21);
+        assert_eq!(a.dnd_state_name(), "leaving");
+        a.on_dnd_event(DndEvent::SourceHeld {
+            id,
+            epoch: a.epoch,
+            ok: true,
+        });
+        let commands = exchange_drag_messages(&mut a, &mut b);
+        assert!(
+            commands
+                .iter()
+                .any(|c| matches!(c, DndCmd::Begin { id: active, .. } if *active == id)),
+            "the bound drag must hand off to the peer"
+        );
+    }
+
+    #[test]
+    fn early_detected_is_dropped_once_the_native_drag_ends() {
+        let (mut a, mut b) = lock_drag_pair();
+        let at = Point::new(999., 300.);
+        a.set_cursor(at);
+        assert_eq!(a.local_button(MouseButton::Left, true), super::super::Disposition::Pass);
+        let id = ClipId {
+            origin: a.me(),
+            seq: DND_SEQ_BIT | 8,
+        };
+        a.on_dnd_event(DndEvent::Detected {
+            id,
+            items: vec![ClipData::Text("drag".into())],
+        });
+        a.on_dnd_event(DndEvent::SourceEnded { id, accepted: false });
+        a.local_motion(100., 0., Some(at), 20);
+        assert_eq!(a.dnd_state_name(), "probing");
+        a.local_motion(100., 0., Some(at), 21);
+        assert_eq!(a.dnd_state_name(), "probing", "an ended drag must not bind or leave");
+        let commands = exchange_drag_messages(&mut a, &mut b);
+        assert!(!commands.iter().any(|c| matches!(c, DndCmd::Begin { .. })));
     }
 
     #[test]
