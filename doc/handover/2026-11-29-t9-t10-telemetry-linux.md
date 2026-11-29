@@ -32,6 +32,7 @@
 - workspace test 两轮（日志 /tmp/t1-wip/w7-gate-test{,2}.log）：
   - 第一轮 3472 passed / 2 failed——两个失败均为 `v1_golden` 快照测试（`schema.json`/`manifest.schema_sha256` 尚未包含 DiagOs=3）：本波备忘漏列夹具再生成步骤，门禁按设计拦截。处置：`v1-fixtures --append-compatible`（冻结纪律内追加：新增 `enum-DiagOs-3.hex`（字节 `03`）、`schema.json` +4 行、`manifest.json` +10/-1，既有夹具字节零改动），`v1_golden` 3/3 复绿。
   - 第二轮 3473 passed / 1 failed——唯一失败 `oink-clipboard content::grants::tests::atomic_save_rebinds_only_after_original_identity_is_gone`（`ContentError(Superseded)` @ tests.rs:538），裁定为**与本波无关的负载相关偶发**：① W7 未触碰 oink-clipboard；② 同代码第一轮该项通过；③ 隔离单跑 5/5 通过；④ W6 全量通过。机制疑点（select 重绑路径 grants.rs:1283-1286 的指纹二次读取比较）登记为 flake 观察项，复发即立项。
+  - **复发结案（2026-11-29 深夜，`ab86b6b`）**：900007 收尾全量再触发一次 → 立项挖根因，机制非二次读指纹，而是**测试场景依赖文件系统巧合**：原测试在路径上原地删+重建替换文件，只有 fs 把刚释放的 inode 与同一粗粒度时钟刻度的 btime 交给替换文件时，`Location::matches`（ino+btime 相等）才把它当成"同一对象"走重绑分支；W2 fail-closed（`9007724`）已定 Linux 无 bookmark/file-ID 解析器时替换对象必须 Superseded，兄弟测试已按平台拆分，唯此测试未拆、靠 inode 复用巧合常绿，并行负载打破巧合即红。修复：替换文件改为**先在旁生成（身份与原件必然不同）再改名就位**，期望按平台拆分（macOS/Windows Gone 后重绑并读出、Linux Superseded），`location.rs` 过时注释同步修正。验证：隔离 15/15、oink-clipboard 全套 305 连跑 3 轮全绿、clippy 零告警；product 代码零改动（语义即 W2 决定）。
   - 口径：3474 个测试中 3473 个两轮均过，1 个已裁定 flake；快照修复后 v1_golden 绿。
 
 ## 遗留
