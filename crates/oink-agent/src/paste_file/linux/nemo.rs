@@ -32,10 +32,14 @@ fn apply_in(ui: &Path, register: bool, language: &str, data_home: Option<&Path>)
 /// receives the folder itself via `%P`. `%F` is the selection's path list
 /// (a single path under `Selection=s`) — not `%f`, which Nemo expands to
 /// the bare display name, leaving the backend a path that resolves nowhere.
+/// The token must stay unquoted: Nemo backslash-escapes spaces inside the
+/// substituted value itself, so wrapping it in quotes keeps those escape
+/// backslashes as literal path bytes (verified with an argv probe on
+/// nemo 6.6.3: quoted "%F" arrives as `a\ b`, unquoted %F as `a b`).
 pub(super) fn action_contents(ui: &Path, language: &str, background: bool) -> String {
     let (selection, argument) = if background { ("None", "%P") } else { ("s", "%F") };
     format!(
-        "[Nemo Action]\nName={name}\nExec=\"{exe}\" --paste-as-file \"{argument}\"\nSelection={selection}\nExtensions=any;\n",
+        "[Nemo Action]\nName={name}\nExec=\"{exe}\" --paste-as-file {argument}\nSelection={selection}\nExtensions=any;\n",
         name = title(language),
         exe = ui.display(),
     )
@@ -65,15 +69,12 @@ mod tests {
         let exe = Path::new("/opt/oink/oink");
         let item = action_contents(exe, "zh-Hans", false);
         assert!(item.contains("Name=粘贴为文件"), "{item}");
-        assert!(
-            item.contains("Exec=\"/opt/oink/oink\" --paste-as-file \"%F\""),
-            "{item}"
-        );
+        assert!(item.contains("Exec=\"/opt/oink/oink\" --paste-as-file %F"), "{item}");
         assert!(item.contains("Selection=s"), "{item}");
         assert!(item.contains("Extensions=any;"), "{item}");
         let background = action_contents(exe, "en", true);
         assert!(background.contains("Name=Paste as File"), "{background}");
-        assert!(background.contains("--paste-as-file \"%P\""), "{background}");
+        assert!(background.contains("--paste-as-file %P"), "{background}");
         assert!(background.contains("Selection=None"), "{background}");
     }
 

@@ -122,7 +122,7 @@ mod tests {
         assert!(packaged(&resolved));
         let item = nemo::action_contents(&resolved, "en", false);
         assert!(
-            item.contains(&format!("Exec=\"{}\" --paste-as-file \"%F\"", ui.display())),
+            item.contains(&format!("Exec=\"{}\" --paste-as-file %F", ui.display())),
             "{item}"
         );
     }
