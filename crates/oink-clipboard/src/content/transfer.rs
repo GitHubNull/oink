@@ -1743,30 +1743,50 @@ mod persistent_tests {
             )
             .await
             .unwrap();
+        // Bookmarks (macOS) and volume file IDs (Windows) follow the rename
+        // across restarts; Linux has neither, so the grant must fail closed
+        // there instead of resolving whatever next occupies the old path.
+        #[cfg(not(any(target_os = "macos", windows)))]
+        {
+            assert!(matches!(
+                replies.messages.as_slice(),
+                [ContentMsg::FileFailed {
+                    reason: Unavailable::NoSuchItem,
+                    ..
+                }]
+            ));
+            return;
+        }
+        #[cfg(any(target_os = "macos", windows))]
         let ContentMsg::FileSelected { entry, .. } = replies.messages.pop().unwrap() else {
             panic!("not selected")
         };
-        let request = ContentMsg::CloudLinkRead {
-            offer,
-            token,
-            node: NodeId(1),
-            version: entry.version,
-            offset: 0,
-        };
-        registry
-            .serve(DeviceId([3; 32]), request.clone(), &mut replies)
-            .await
-            .unwrap();
-        assert!(matches!(
-            replies.messages.pop(),
-            Some(ContentMsg::FileFailed {
-                reason: Unavailable::Permission,
-                ..
-            })
-        ));
-        registry.serve(PEER, request, &mut replies).await.unwrap();
-        assert!(matches!(&replies.messages[0], ContentMsg::FileBlock { bytes, .. } if bytes == b"persistent payload"));
-        assert!(matches!(replies.messages[1], ContentMsg::FileEnd { size: 18, .. }));
+        #[cfg(any(target_os = "macos", windows))]
+        {
+            let request = ContentMsg::CloudLinkRead {
+                offer,
+                token,
+                node: NodeId(1),
+                version: entry.version,
+                offset: 0,
+            };
+            registry
+                .serve(DeviceId([3; 32]), request.clone(), &mut replies)
+                .await
+                .unwrap();
+            assert!(matches!(
+                replies.messages.pop(),
+                Some(ContentMsg::FileFailed {
+                    reason: Unavailable::Permission,
+                    ..
+                })
+            ));
+            registry.serve(PEER, request, &mut replies).await.unwrap();
+            assert!(
+                matches!(&replies.messages[0], ContentMsg::FileBlock { bytes, .. } if bytes == b"persistent payload")
+            );
+            assert!(matches!(replies.messages[1], ContentMsg::FileEnd { size: 18, .. }));
+        }
     }
     #[tokio::test]
     async fn persistent_stream_stops_after_roster_revocation_and_never_reports_complete() {

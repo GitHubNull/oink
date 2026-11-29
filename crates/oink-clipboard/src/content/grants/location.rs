@@ -127,6 +127,14 @@ impl Location {
                 if current.directory != self.fingerprint.directory {
                     return Err(unavailable(Unavailable::Unsupported));
                 }
+                // Without a bookmark or file-ID resolver, Linux cannot follow
+                // a rename across restarts; the recorded path is acceptable
+                // only while the very same object sits there. A replacement
+                // must never be read through the grant.
+                #[cfg(not(any(target_os = "macos", windows)))]
+                if current.identity != self.fingerprint.identity {
+                    return Err(unavailable(Unavailable::Superseded));
+                }
                 #[cfg(target_os = "macos")]
                 if mac::volume_uuid(&self.original)? != self.native.volume_uuid {
                     return Err(unavailable(Unavailable::Permission));

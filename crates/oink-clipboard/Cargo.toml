@@ -29,6 +29,7 @@ blake3 = "1"
 png = "0.18"
 # Native content transfers run on ordinary background tasks.
 tokio.workspace = true
+unicode-normalization = "0.1.26"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # ICCCM selection ownership, XFixes observation and property transfers.

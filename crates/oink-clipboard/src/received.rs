@@ -328,7 +328,8 @@ fn normalized_name(value: &str) -> String {
     }
     #[cfg(not(any(target_os = "macos", windows)))]
     {
-        value.into()
+        use unicode_normalization::UnicodeNormalization;
+        value.nfc().collect()
     }
 }
 

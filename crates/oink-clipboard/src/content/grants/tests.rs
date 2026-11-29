@@ -164,14 +164,25 @@ fn durable_grant_follows_original_identity_after_rename_and_restart() {
     fs::write(&old, b"replacement must never be read").unwrap();
     let store = SourceGrants::load(&store_dir, [(PEER, [1; 32])]).unwrap();
     let namespace = store.open(PEER, token).unwrap();
-    let selected = namespace.select(NodeId(7)).unwrap();
-    let mut bytes = Vec::new();
-    namespace
-        .open(NodeId(7), selected.version, 0)
-        .unwrap()
-        .read_to_end(&mut bytes)
-        .unwrap();
-    assert_eq!(bytes, b"original data");
+    // Bookmarks (macOS) and volume file IDs (Windows) follow the rename across
+    // restarts; Linux has neither, so the grant must fail closed there — the
+    // replacement now sitting at the recorded path must never be read.
+    #[cfg(any(target_os = "macos", windows))]
+    {
+        let selected = namespace.select(NodeId(7)).unwrap();
+        let mut bytes = Vec::new();
+        namespace
+            .open(NodeId(7), selected.version, 0)
+            .unwrap()
+            .read_to_end(&mut bytes)
+            .unwrap();
+        assert_eq!(bytes, b"original data");
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
+    assert_eq!(
+        super::super::reason(&namespace.select(NodeId(7)).unwrap_err()),
+        Unavailable::Superseded
+    );
 }
 
 #[test]
@@ -213,9 +224,19 @@ fn directory_nodes_persist_but_cannot_escape_the_offered_root() {
     let namespace = store.open(PEER, token).unwrap();
     assert_eq!(namespace.list(NodeId(10), None).unwrap(), first);
     fs::rename(root.join("child"), dir.path().join("outside")).unwrap();
+    // macOS/Windows resolve the bookmark/file ID to the escaped location and
+    // reject it as a scope escape. Linux has no rename-following resolver, so
+    // a rename out of the root is indistinguishable from a deletion and
+    // classifies as NoSuchItem — either way the escaped bytes are never read.
+    #[cfg(any(target_os = "macos", windows))]
     assert_eq!(
         super::super::reason(&namespace.select(id).unwrap_err()),
         Unavailable::Permission
+    );
+    #[cfg(not(any(target_os = "macos", windows)))]
+    assert_eq!(
+        super::super::reason(&namespace.select(id).unwrap_err()),
+        Unavailable::NoSuchItem
     );
     assert_eq!(
         super::super::reason(

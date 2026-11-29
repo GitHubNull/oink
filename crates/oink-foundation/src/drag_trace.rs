@@ -247,7 +247,10 @@ fn thread_info() -> (u64, u8, i32) {
     }
     #[cfg(not(any(windows, target_os = "macos")))]
     {
-        (0, 0, -1)
+        // SAFETY: gettid is a read-only per-thread query with no invariants.
+        let tid = unsafe { libc::gettid() } as u64;
+        // The main thread's tid equals the process id; there is no COM here.
+        (tid, (tid == u64::from(std::process::id())) as u8, -1)
     }
 }
 

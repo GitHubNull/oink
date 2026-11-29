@@ -733,11 +733,22 @@ async fn acquired_files_survive_offer_loss_source_rename_and_both_namespace_rest
     )
     .unwrap();
     let files = tokio::task::spawn_blocking(move || {
-        let selected = files.select(NodeId(1)).unwrap();
-        let mut reader = files.open(NodeId(1), selected.version, BLOCK + 1).unwrap();
-        let mut actual = Vec::new();
-        reader.read_to_end(&mut actual).unwrap();
-        assert_eq!(actual, bytes[BLOCK as usize + 1..]);
+        // Bookmarks (macOS) and volume file IDs (Windows) follow the rename
+        // across restarts; Linux has neither, so the link must fail closed
+        // there — the replacement at the recorded path must never be read.
+        #[cfg(any(target_os = "macos", windows))]
+        {
+            let selected = files.select(NodeId(1)).unwrap();
+            let mut reader = files.open(NodeId(1), selected.version, BLOCK + 1).unwrap();
+            let mut actual = Vec::new();
+            reader.read_to_end(&mut actual).unwrap();
+            assert_eq!(actual, bytes[BLOCK as usize + 1..]);
+        }
+        #[cfg(not(any(target_os = "macos", windows)))]
+        assert_eq!(
+            super::super::reason(&files.select(NodeId(1)).unwrap_err()),
+            Unavailable::Superseded
+        );
         files
     })
     .await

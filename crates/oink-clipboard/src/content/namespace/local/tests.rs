@@ -122,7 +122,9 @@ fn external_links_follow_but_replacing_an_ancestor_cannot_redirect_a_reader() {
     std::os::unix::fs::symlink(dir.path().join("outside"), dir.path().join("root/link")).unwrap();
     let tree = Local::new(vec![(NodeId(1), dir.path().join("root"))]).unwrap();
     let page = tree.list(NodeId(1), None).unwrap();
-    assert_eq!(page.entries.len(), if cfg!(target_os = "macos") { 2 } else { 1 });
+    // External links are followed on every desktop platform (identity-pinned
+    // by the Followed guards), so the listing carries file + link everywhere.
+    assert_eq!(page.entries.len(), 2);
     let selected = tree
         .select(page.entries.iter().find(|n| n.name == "file").unwrap().id)
         .unwrap();
