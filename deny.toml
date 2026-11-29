@@ -7,7 +7,11 @@ targets = ["aarch64-apple-darwin", "x86_64-pc-windows-msvc"]
 [advisories]
 version = 2
 yanked = "deny"
-ignore = []
+ignore = [
+  # AVX-512 backend only, which needs a nightly build; ed25519-dalek and
+  # spake2 pin ^4 and the fix landed only in 5.1.0 (semver-major).
+  "RUSTSEC-2026-0620",
+]
 
 [licenses]
 version = 2
