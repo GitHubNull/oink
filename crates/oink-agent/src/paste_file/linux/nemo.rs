@@ -28,13 +28,12 @@ fn apply_in(ui: &Path, register: bool, language: &str, data_home: Option<&Path>)
     write_action(&dir.join(BACKGROUND_ACTION), &action_contents(ui, language, true))
 }
 
-/// One action covers file and directory selections (`%f` is their path and
-/// the backend resolves a selected file to its parent); the background
-/// action receives the folder itself via `%P`. Placeholders must stay quoted:
-/// Nemo word-splits the expanded command line, and unquoted paths containing
-/// spaces arrive as several argv entries.
+/// One action covers file and directory selections; the background action
+/// receives the folder itself via `%P`. `%F` is the selection's path list
+/// (a single path under `Selection=s`) — not `%f`, which Nemo expands to
+/// the bare display name, leaving the backend a path that resolves nowhere.
 pub(super) fn action_contents(ui: &Path, language: &str, background: bool) -> String {
-    let (selection, argument) = if background { ("None", "%P") } else { ("s", "%f") };
+    let (selection, argument) = if background { ("None", "%P") } else { ("s", "%F") };
     format!(
         "[Nemo Action]\nName={name}\nExec=\"{exe}\" --paste-as-file \"{argument}\"\nSelection={selection}\nExtensions=any;\n",
         name = title(language),
@@ -67,7 +66,7 @@ mod tests {
         let item = action_contents(exe, "zh-Hans", false);
         assert!(item.contains("Name=粘贴为文件"), "{item}");
         assert!(
-            item.contains("Exec=\"/opt/oink/oink\" --paste-as-file \"%f\""),
+            item.contains("Exec=\"/opt/oink/oink\" --paste-as-file \"%F\""),
             "{item}"
         );
         assert!(item.contains("Selection=s"), "{item}");
