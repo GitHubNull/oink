@@ -184,6 +184,8 @@ class FramingTests(unittest.TestCase):
                  'linux_dnd_ghost_scenarios.py',
                  'linux_dnd_hosted_file_scenarios.py',
                  'linux_dnd_trace_scenarios.py',
+                 'linux_dnd_windowcache.py',
+                 'linux_phase5_catcher_shape_scenarios.py',
                  'crates/oink-clipboard/src/linux/dnd/ghost.rs',
                  'crates/oink-clipboard/src/linux/dnd/ghost/tests.rs',
                  'crates/oink-clipboard/src/linux/dnd/target.rs',

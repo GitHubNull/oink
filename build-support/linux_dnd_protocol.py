@@ -1,4 +1,5 @@
 """Bounded test-only role transport and private-session validation; no GUI on import."""
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -114,6 +115,54 @@ def peer_environment(primary, metadata):
           and peer['DISPLAY'].split('.')[0] != primary['DISPLAY'].split('.')[0]
           and peer['XAUTHORITY'] != primary['XAUTHORITY'], "peer must be an independent private session")
     return peer
+
+
+class _XWindowAttributes(ctypes.Structure):
+    _fields_ = [('x', ctypes.c_int), ('y', ctypes.c_int), ('width', ctypes.c_int),
+                ('height', ctypes.c_int), ('border_width', ctypes.c_int), ('depth', ctypes.c_int),
+                ('visual', ctypes.c_void_p), ('root', ctypes.c_ulong), ('class', ctypes.c_int),
+                ('bit_gravity', ctypes.c_int), ('win_gravity', ctypes.c_int),
+                ('backing_store', ctypes.c_int), ('backing_planes', ctypes.c_ulong),
+                ('backing_pixel', ctypes.c_ulong), ('save_under', ctypes.c_bool),
+                ('colormap', ctypes.c_ulong), ('map_installed', ctypes.c_bool),
+                ('map_state', ctypes.c_int), ('all_event_masks', ctypes.c_long),
+                ('your_event_mask', ctypes.c_long), ('do_not_propagate_mask', ctypes.c_long),
+                ('override_redirect', ctypes.c_bool), ('screen', ctypes.c_void_p)]
+
+
+def _x11_display():
+    import ctypes.util
+    lib = ctypes.CDLL(ctypes.util.find_library('X11'))
+    lib.XOpenDisplay.restype = ctypes.c_void_p
+    lib.XOpenDisplay.argtypes = [ctypes.c_char_p]
+    lib.XGetWindowAttributes.restype = ctypes.c_bool
+    lib.XGetWindowAttributes.argtypes = [ctypes.c_void_p, ctypes.c_ulong,
+                                         ctypes.POINTER(_XWindowAttributes)]
+    lib.XCloseDisplay.argtypes = [ctypes.c_void_p]
+    display = lib.XOpenDisplay(None)
+    check(display, 'wait_mapped requires the private DISPLAY')
+    return lib, display
+
+
+def wait_mapped(role, timeout=5):
+    """Block until the role's window is server-viewable. READY fires when GTK
+    realizes the window; the metacity-managed server map completes later, and
+    a press before it is delivered to the root window (observed 2026-11-29 as
+    deterministic 'real button press' failures on a slower host)."""
+    xid = role.last and role.last.get('xid')
+    check(xid, f'{role.name}: no window to wait for')
+    lib, display = _x11_display()
+    attrs = _XWindowAttributes()
+    deadline = time.monotonic() + timeout
+    try:
+        while True:
+            if lib.XGetWindowAttributes(display, xid, ctypes.byref(attrs)) and attrs.map_state == 2:
+                return
+            check(time.monotonic() < deadline,
+                  f'{role.name}: window {xid} never became viewable (map_state={attrs.map_state})')
+            time.sleep(0.05)
+    finally:
+        lib.XCloseDisplay(display)
 
 
 class Framer:

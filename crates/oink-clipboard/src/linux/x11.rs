@@ -513,6 +513,36 @@ impl Conn {
         Ok(event_base)
     }
 
+    /// Doorbell for pointer button state changes: XI2 raw button events on
+    /// the root window arrive regardless of grabs or window shapes, and the
+    /// raw selection is non-exclusive (core ButtonPressMask on the root is
+    /// neither). The events themselves are ignored; their arrival wakes the
+    /// poll loop. The returned guard must stay alive for as long as the
+    /// selection is active. Returns None when XI2 >= 2.0 is unavailable —
+    /// callers then rely on their periodic poll alone.
+    pub(crate) fn select_raw_button_events(&self) -> Option<x11_dl::xinput2::XInput2> {
+        use x11_dl::xinput2;
+        let xi2 = xinput2::XInput2::open().ok()?;
+        let (mut major, mut minor) = (2, 0);
+        // SAFETY: two writable ints; the display is open. XIQueryVersion must
+        // precede every other XI2 request on this connection.
+        if unsafe { (xi2.XIQueryVersion)(self.dpy, &mut major, &mut minor) } != 0 {
+            return None;
+        }
+        let mut mask = [0u8; 4];
+        xinput2::XISetMask(&mut mask, xinput2::XI_RawButtonPress);
+        xinput2::XISetMask(&mut mask, xinput2::XI_RawButtonRelease);
+        let mut event_mask = xinput2::XIEventMask {
+            deviceid: xinput2::XIAllDevices,
+            mask_len: mask.len() as _,
+            mask: mask.as_mut_ptr(),
+        };
+        // SAFETY: one mask entry pointing at a live stack array; the root
+        // window is valid for the connection.
+        unsafe { (xi2.XISelectEvents)(self.dpy, self.root_window(), &mut event_mask, 1) };
+        Some(xi2)
+    }
+
     pub(crate) fn change_property(&self, window: u64, property: u64, type_: u64, format: i32, bytes: &[u8]) {
         // SAFETY: the buffer length in `format` units is derived from `bytes`.
         unsafe {

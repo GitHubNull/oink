@@ -20,6 +20,7 @@ from linux_dnd_protocol import (
     ARM, CLIP_CHECK, DELAY, DISARM, DOWN, ESCAPE, FETCH, FOCUS, FREE, HELD, LOAD,
     MOVE, ORPHAN_UP, READ_SELECTION, RETURNED, STATUS, UP,
     Blocked, Failure, Role, check, isolated_environment, peer_environment,
+    wait_mapped,
 )
 
 COPY = 2  # GDK_ACTION_COPY
@@ -115,6 +116,7 @@ def clipboard(sentinel, *roles):
 def start(source):
     source.command(FOCUS)
     quiet(source, lambda r: r['begin'] == 0, .1)
+    wait_mapped(source)  # press before the managed map lands on the root window
     source.command(MOVE, source.last['x'], source.last['y'])
     source.command(DOWN)
     wait(source, lambda r: r['press'] == 1, 'real button press')

@@ -7,6 +7,7 @@ pub(crate) mod fuse;
 mod publish;
 mod selection;
 mod serve;
+mod shape;
 mod sys;
 mod uris;
 mod virtual_files;

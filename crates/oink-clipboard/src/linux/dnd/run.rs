@@ -8,7 +8,7 @@ use oink_foundation::Point;
 use oink_foundation::dnd::DragAnchor;
 
 use super::window::Xdnd;
-use super::{Command, Shared, ghost, platform, source, target, trace, window};
+use super::{Command, Shared, ghost, input, platform, source, target, trace, window};
 use crate::ClipboardError;
 use crate::dnd::{DragOperation, PlatformDndEvent};
 use crate::linux::atoms::Atoms;
@@ -70,6 +70,9 @@ pub(super) struct Run {
     /// Drag ghost for the live own drag; destroyed at the single `end_own`
     /// funnel so no exit path can leak the override-redirect window.
     pub(super) ghost: Option<ghost::Ghost>,
+    /// Catcher input-region state machine: click-transparent at rest, full
+    /// while a drag can be heading for the strip.
+    input: input::CatcherInput,
 }
 
 impl Run {
@@ -110,7 +113,19 @@ impl Run {
             &[window::XDND_VERSION],
         );
         window::name_catcher(&self.conn, window);
+        self.input.apply(&self.conn, window);
         Some(window)
+    }
+
+    /// Flip the catcher (and migration) input regions with drag state; see
+    /// the input module docs for the press-to-first-motion deadline.
+    fn poll_catcher_input(&mut self) {
+        let forced = self.held.is_some() || self.own.is_some();
+        let mut windows = vec![self.catcher];
+        if let Some(migration) = self.migration {
+            windows.push(migration);
+        }
+        self.input.poll(&self.conn, forced, &windows);
     }
 
     /// The window the source currently talks to: until the source's hit
@@ -360,6 +375,7 @@ pub(super) fn run(shared: Arc<Shared>, commands: mpsc::Receiver<Command>, wake: 
     let Ok((conn, atoms, xdnd, catcher, source_window, grip)) = setup() else {
         return;
     };
+    let input = input::CatcherInput::load(&conn);
     let (jobs_tx, jobs_rx) = mpsc::channel();
     let serve_ctx = ServeContext {
         window: source_window,
@@ -384,11 +400,19 @@ pub(super) fn run(shared: Arc<Shared>, commands: mpsc::Receiver<Command>, wake: 
         held: None,
         own: None,
         ghost: None,
+        input,
     };
+    // The initial catcher is created in setup() before the shape handle
+    // exists, so give it the at-rest empty region here, before it is mapped.
+    run.input.apply(&run.conn, run.catcher);
     // Map the catcher before any drag can start: Chromium builds its drag
     // hit-test cache from the window tree at drag start, so the edge strip
     // must exist, mapped and correctly placed, from the very first frame.
     run.place_catcher(run.probe_at);
+    // Raw button events wake the loop the moment any press or release lands,
+    // so poll_catcher_input flips the strip region between the source's press
+    // and its first drag motion. Without XI2 the idle tick is the fallback.
+    let _doorbell = run.conn.select_raw_button_events();
     let mut stopping = false;
     loop {
         while let Ok(command) = commands.try_recv() {
@@ -412,6 +436,7 @@ pub(super) fn run(shared: Arc<Shared>, commands: mpsc::Receiver<Command>, wake: 
         run.poll_foreign_watchdog();
         run.poll_migration();
         run.poll_own();
+        run.poll_catcher_input();
         serve::expire(&run.conn, &mut run.serve);
         run.conn.flush();
         if stopping {

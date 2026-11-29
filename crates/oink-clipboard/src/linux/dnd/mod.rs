@@ -20,6 +20,7 @@ use crate::ClipboardError;
 
 mod foreign;
 mod ghost;
+mod input;
 mod own;
 mod run;
 mod source;

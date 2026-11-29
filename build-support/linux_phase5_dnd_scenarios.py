@@ -35,13 +35,15 @@ from linux_dnd_protocol import (
     Failure,
     check,
     isolated_environment,
+    wait_mapped,
 )
 from linux_dnd_scenarios import Group, clipboard, evidence, exact, wait
 
-# Product catcher parks on empty desktop; product source starts over the
-# target role window (900,220 + 230x220, centered).
-CATCHER_POINT = (640, 500)
-RESUME_POINT = (700, 520)
+# Product catcher is a full-span edge strip since 9bca908 (Chromium WindowCache
+# requires a permanently mapped strip covering the entire edge). Points must lie
+# inside the bottom strip y∈[792,800); the old 8x64 footprint is gone.
+CATCHER_POINT = (640, 795)
+RESUME_POINT = (700, 795)
 TARGET_POINT = (1015, 330)
 TEXT = b"oink-phase5-dnd-text"
 INCR_SIZE = 150_000
@@ -121,11 +123,11 @@ class Probe:
                 return self.stash[name].pop(0)
             left = deadline - time.monotonic()
             if left <= 0:
-                raise Failure(f'{self.tag}: timeout waiting for {name}')
+                raise Failure(f'{self.tag}: timeout waiting for {name}: {self.stderr()[-2000:]}')
             try:
                 value = self.lines.get(timeout=left)
             except queue.Empty:
-                raise Failure(f'{self.tag}: timeout waiting for {name}') from None
+                raise Failure(f'{self.tag}: timeout waiting for {name}: {self.stderr()[-2000:]}') from None
             if value is None:
                 raise Failure(f'{self.tag}: exited waiting for {name}: {self.stderr()}')
             if value.get('event') == 'error':
@@ -194,6 +196,7 @@ def cleanup_source(source):
 def start_source_drag(source):
     """Mirror linux_dnd_scenarios.start: focus, press, begin a real GTK drag."""
     source.command(FOCUS)
+    wait_mapped(source)  # press before the managed map lands on the root window
     source.command(MOVE, source.last['x'], source.last['y'])
     source.command(DOWN)
     wait(source, lambda r: r['press'] == 1, 'real button press')
@@ -468,7 +471,10 @@ def main():
             finally:
                 # A failed scenario must not leave its probe backend (and its
                 # mapped XdndAware catcher windows) on the shared display for
-                # the next scenario's drag to find.
+                # the next scenario's drag to find. A mid-drag abort also leaves
+                # the XTEST button held, which silently devours the next
+                # scenario's press behind the implicit grab.
+                subprocess.run(['xdotool', 'mouseup', '1'], check=False, capture_output=True)
                 for client in CLIENTS[mark:]:
                     client.stop()
                 del CLIENTS[mark:]
