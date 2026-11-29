@@ -532,24 +532,46 @@ fn atomic_save_rebinds_only_after_original_identity_is_gone() {
     let store = SourceGrants::load(dir.path(), [(PEER, [1; 32])]).unwrap();
     let token = store.issue(PEER, source.as_ref(), &[NodeId(1)]).unwrap();
     let namespace = store.open(PEER, token).unwrap();
+    #[cfg(any(target_os = "macos", windows))]
     let before = namespace.select(NodeId(1)).unwrap();
+    #[cfg(not(any(target_os = "macos", windows)))]
+    namespace.select(NodeId(1)).unwrap();
+    // Stage the replacement beside the original so its identity is provably
+    // distinct (a direct rewrite at the same path may be handed the freed
+    // inode and same-clock birth time, which reads as the very same object),
+    // then swap it in the atomic-save shape.
+    let staged = dir.path().join("staged");
+    fs::write(&staged, b"replacement content").unwrap();
     fs::remove_file(&path).unwrap();
-    fs::write(&path, b"replacement content").unwrap();
-    let after = namespace.select(NodeId(1)).unwrap();
-    assert_ne!(before.version, after.version);
-    let mut bytes = Vec::new();
-    namespace
-        .open(NodeId(1), after.version, 0)
-        .unwrap()
-        .read_to_end(&mut bytes)
-        .unwrap();
-    assert_eq!(bytes, b"replacement content");
-    drop(namespace);
-    drop(store);
-    let store = SourceGrants::load(dir.path(), [(PEER, [1; 32])]).unwrap();
+    fs::rename(&staged, &path).unwrap();
+    // Bookmarks (macOS) and volume file IDs (Windows) prove the original is
+    // gone and fall back to the recorded path, so the atomic-save replacement
+    // is rebound and read. Linux has neither resolver and cannot distinguish
+    // an atomic save from a foreign object landing at the recorded path, so
+    // the grant fails closed.
+    #[cfg(any(target_os = "macos", windows))]
+    {
+        let after = namespace.select(NodeId(1)).unwrap();
+        assert_ne!(before.version, after.version);
+        let mut bytes = Vec::new();
+        namespace
+            .open(NodeId(1), after.version, 0)
+            .unwrap()
+            .read_to_end(&mut bytes)
+            .unwrap();
+        assert_eq!(bytes, b"replacement content");
+        drop(namespace);
+        drop(store);
+        let store = SourceGrants::load(dir.path(), [(PEER, [1; 32])]).unwrap();
+        assert_eq!(
+            store.open(PEER, token).unwrap().select(NodeId(1)).unwrap().version,
+            after.version
+        );
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
     assert_eq!(
-        store.open(PEER, token).unwrap().select(NodeId(1)).unwrap().version,
-        after.version
+        super::super::reason(&namespace.select(NodeId(1)).unwrap_err()),
+        Unavailable::Superseded
     );
 }
 

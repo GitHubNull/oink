@@ -114,7 +114,9 @@ impl Location {
                 .ok_or_else(|| unavailable(Unavailable::Superseded));
         }
         // The path is only a fast hint. Prefer the original object whenever it
-        // still exists; atomic-save replacements are allowed only after Gone.
+        // still exists; a replacement at the path is an atomic save only when
+        // the identity fallback below accepts it — macOS/Windows after Gone,
+        // Linux never (no resolver distinguishes a save from a foreign object).
         if let Ok(current) = local::inspect(&self.path)
             && self.matches(&self.path, &current)?
         {
