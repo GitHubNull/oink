@@ -4,6 +4,7 @@
 //! shared source encoder, then observes foreign demand via DemandMonitor.
 //! Only counts/flags/levels are recorded, never audio content.
 use std::io::Write;
+#[cfg(target_os = "linux")]
 use std::time::{Duration, Instant};
 
 fn emit(value: &serde_json::Value) {
@@ -13,22 +14,19 @@ fn emit(value: &serde_json::Value) {
 }
 
 fn main() {
-    let source = std::env::args()
-        .position(|arg| arg == "--source")
-        .and_then(|index| std::env::args().nth(index + 1))
-        .unwrap_or_else(|| "pulse:source:oink_test_source".into());
-    let seconds = std::env::args()
-        .position(|arg| arg == "--seconds")
-        .and_then(|index| std::env::args().nth(index + 1))
-        .and_then(|value| value.parse::<u64>().ok())
-        .unwrap_or(10);
     #[cfg(not(target_os = "linux"))]
-    {
-        emit(&serde_json::json!({"stage": "unsupported_platform"}));
-        return;
-    }
+    emit(&serde_json::json!({"stage": "unsupported_platform"}));
     #[cfg(target_os = "linux")]
     {
+        let source = std::env::args()
+            .position(|arg| arg == "--source")
+            .and_then(|index| std::env::args().nth(index + 1))
+            .unwrap_or_else(|| "pulse:source:oink_test_source".into());
+        let seconds = std::env::args()
+            .position(|arg| arg == "--seconds")
+            .and_then(|index| std::env::args().nth(index + 1))
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(10);
         let permission = oink_audio::microphone::permission();
         emit(&serde_json::json!({
             "stage": "permission",

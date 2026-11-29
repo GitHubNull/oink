@@ -3,10 +3,12 @@
 //! second for `--seconds N`; the probe loads/unloads a module in between and
 //! verifies the generation advanced and the wake callback fired.
 use std::io::Write;
+#[cfg(target_os = "linux")]
 use std::sync::{
     Arc,
     atomic::{AtomicU64, Ordering},
 };
+#[cfg(target_os = "linux")]
 use std::time::Duration;
 
 fn emit(value: &serde_json::Value) {
@@ -16,18 +18,15 @@ fn emit(value: &serde_json::Value) {
 }
 
 fn main() {
-    let seconds = std::env::args()
-        .position(|arg| arg == "--seconds")
-        .and_then(|index| std::env::args().nth(index + 1))
-        .and_then(|value| value.parse::<u64>().ok())
-        .unwrap_or(10);
     #[cfg(not(target_os = "linux"))]
-    {
-        emit(&serde_json::json!({"stage": "unsupported_platform"}));
-        return;
-    }
+    emit(&serde_json::json!({"stage": "unsupported_platform"}));
     #[cfg(target_os = "linux")]
     {
+        let seconds = std::env::args()
+            .position(|arg| arg == "--seconds")
+            .and_then(|index| std::env::args().nth(index + 1))
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(10);
         let wakes = Arc::new(AtomicU64::new(0));
         let wakes_for_callback = wakes.clone();
         let _subscription = oink_audio::device_notifications::subscribe(Arc::new(move || {

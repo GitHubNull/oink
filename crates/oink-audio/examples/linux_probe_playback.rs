@@ -4,6 +4,7 @@
 //! prints one JSON tick per second. The probe measures the tone at the sink
 //! monitor with parec; only levels/counts are recorded, never audio content.
 use std::io::Write;
+#[cfg(target_os = "linux")]
 use std::time::{Duration, Instant};
 
 fn emit(value: &serde_json::Value) {
@@ -13,22 +14,19 @@ fn emit(value: &serde_json::Value) {
 }
 
 fn main() {
-    let seconds = std::env::args()
-        .position(|arg| arg == "--seconds")
-        .and_then(|index| std::env::args().nth(index + 1))
-        .and_then(|value| value.parse::<u64>().ok())
-        .unwrap_or(12);
-    let output = std::env::args()
-        .position(|arg| arg == "--output")
-        .and_then(|index| std::env::args().nth(index + 1))
-        .unwrap_or_else(|| "pulse:sink:oink_test".into());
     #[cfg(not(target_os = "linux"))]
-    {
-        emit(&serde_json::json!({"stage": "unsupported_platform"}));
-        return;
-    }
+    emit(&serde_json::json!({"stage": "unsupported_platform"}));
     #[cfg(target_os = "linux")]
     {
+        let seconds = std::env::args()
+            .position(|arg| arg == "--seconds")
+            .and_then(|index| std::env::args().nth(index + 1))
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(12);
+        let output = std::env::args()
+            .position(|arg| arg == "--output")
+            .and_then(|index| std::env::args().nth(index + 1))
+            .unwrap_or_else(|| "pulse:sink:oink_test".into());
         let config = oink_audio::dsp::Config::opus_10ms();
         let Ok((mut encoder, mut encoded)) = oink_audio::source::channel(config, 100, false) else {
             emit(&serde_json::json!({"stage": "channel_error"}));

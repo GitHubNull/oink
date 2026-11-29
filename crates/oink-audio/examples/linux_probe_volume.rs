@@ -3,9 +3,14 @@
 //! sink, applies an absolute write, observes an external change through the
 //! subscribe latch, verifies a missing sink fails closed, then restores the
 //! original reading. Only percents/mute flags are recorded, never audio.
-use std::io::{BufRead, Write};
+#[cfg(target_os = "linux")]
+use std::io::BufRead;
+use std::io::Write;
+#[cfg(target_os = "linux")]
 use std::sync::Arc;
+#[cfg(target_os = "linux")]
 use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(target_os = "linux")]
 use std::time::{Duration, Instant};
 
 fn emit(value: &serde_json::Value) {
@@ -14,22 +19,20 @@ fn emit(value: &serde_json::Value) {
     let _ = stdout.flush();
 }
 
+#[cfg(target_os = "linux")]
 fn reading_json(reading: &oink_audio::volume::Reading) -> serde_json::Value {
     serde_json::json!({"percent": reading.percent, "muted": reading.muted})
 }
 
 fn main() {
-    let output = std::env::args()
-        .position(|arg| arg == "--output")
-        .and_then(|index| std::env::args().nth(index + 1))
-        .unwrap_or_else(|| "pulse:sink:oink_test".into());
     #[cfg(not(target_os = "linux"))]
-    {
-        emit(&serde_json::json!({"stage": "unsupported_platform"}));
-        return;
-    }
+    emit(&serde_json::json!({"stage": "unsupported_platform"}));
     #[cfg(target_os = "linux")]
     {
+        let output = std::env::args()
+            .position(|arg| arg == "--output")
+            .and_then(|index| std::env::args().nth(index + 1))
+            .unwrap_or_else(|| "pulse:sink:oink_test".into());
         let wakes = Arc::new(AtomicU64::new(0));
         let wake_wakes = wakes.clone();
         let wake = Arc::new(move || {

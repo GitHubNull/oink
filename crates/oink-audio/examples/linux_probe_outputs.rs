@@ -10,10 +10,7 @@ fn emit(value: &serde_json::Value) {
 
 fn main() {
     #[cfg(not(target_os = "linux"))]
-    {
-        emit(&serde_json::json!({"stage": "unsupported_platform"}));
-        return;
-    }
+    emit(&serde_json::json!({"stage": "unsupported_platform"}));
     #[cfg(target_os = "linux")]
     {
         match oink_audio::playback::outputs() {
