@@ -140,3 +140,4 @@ T1/T2（缺陷先行）→ T13 对账（便宜，厘清残余）→ T8（管线�
   - `volume/linux.rs`：`query()` 加锁发请求、`Native::drop` 改为锁内摘除订阅回调后交由 `Connection::drop` 有序 teardown；
   - `linux/devices.rs`（subscribe）、`linux/enumerate.rs`（4 处 introspect）、`linux/mic_virtual.rs`（5 处 module/source op）、`linux/mic_demand.rs`（2 处 introspect + Drop 内 disconnect）、`linux/microphone.rs`（source_info introspect + teardown disconnect）全部加锁。
 - **门禁**：fmt/clippy（-D warnings）/全量 workspace 测试通过后本地提交（未推送）；构建 900009 交用户复测——复测步骤见 `.release-tools/install-900009.sh`。
+- **900009 安装态复测（2026-11-30，用户）**：反复快速切换输出设备无异常退出；切换到任一输出设备后 win11 均恢复出声 → 崩溃场景验收通过。用户观察"本机设备与 win11 同时出声"，定性=**设计如此**：Linux 端采集当前默认 sink 的 monitor（复制一份转发），本机播放从不停（§7 语义；capture.rs:1 模块文档），切设备只是把采集点移到新默认输出；本机静音会连转发一起静音（capture.rs:9-12 阶段 2 探针实证），故无"仅对端出声"开关。声音设置里的 "Oink Microphone Feed" 为虚拟麦克风渲染节点，正常存在，不应选作输出。
