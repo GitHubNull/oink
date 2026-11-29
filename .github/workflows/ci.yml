@@ -119,3 +119,64 @@ jobs:
         run: |
           if ! cargo deny --version 2>/dev/null | grep -q '0.20.2$'; then cargo install cargo-deny --version 0.20.2 --locked; fi
           cargo deny check
+  linux:
+    # Layer 1 gates (fmt/clippy/tests) run before the expensive layer 2
+    # packaging smoke so a cheap failure never pays for the release build.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_BUILD_JOBS: '4'
+      RUST_TEST_THREADS: '4'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: dtolnay/rust-toolchain@e2a55d2ffb04f378e9626c28d38b36d230d1e12f
+        with:
+          toolchain: '1.99.0'
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          key: x86_64-unknown-linux-gnu
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14.6'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24.14.1'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: System build dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config dpkg-dev \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            libpulse-dev libasound2-dev libssl-dev
+      - name: Rust formatting, clippy and workspace tests (layer 1)
+        shell: bash
+        run: |
+          cargo fmt --all --check
+          python build-support/ci.py
+      - name: Packaging pure tests
+        shell: bash
+        run: python -m unittest discover -s packaging/tests -v
+      - name: Build product binaries and assemble the local .deb (layer 2)
+        shell: bash
+        run: |
+          npm ci
+          npm run -w apps/oink build
+          export OINK_RELEASE_BUILD=1
+          export OINK_SOURCE_TREE_SHA256="$(python -c 'import sys; sys.path.insert(0, "build-support"); from provenance import source_tree_sha256, ROOT; print(source_tree_sha256(ROOT))')"
+          cargo build --release --locked -p oink-ui --features custom-protocol --bin oink
+          cargo build --release --locked -p oink-agent --bins
+          version="$(python -c 'import json; print(json.load(open("packaging/identity.json"))["version"])')"
+          # Build 1 with the explicit override: CI packages are throwaway
+          # smoke artifacts, never shipped, so the monotonic floor stays.
+          python packaging/linux/deb.py --binaries target/release \
+            --output "${{ runner.temp }}/oink-ci.deb" \
+            --version "$version" --build 1 \
+            --source-tree-sha256 "$OINK_SOURCE_TREE_SHA256" \
+            --allow-nonmonotonic-build
+      - name: Local .deb update path tests
+        shell: bash
+        run: cargo test --locked -p oink-agent local_deb

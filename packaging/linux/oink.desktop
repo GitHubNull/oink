@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Oink
+GenericName=Input Sharing
+Comment=Share keyboard, mouse, clipboard, drag-and-drop and audio across computers
+Exec=/opt/oink/oink
+Icon=oink
+Terminal=false
+Categories=Utility;Network;
+Keywords=keyboard;mouse;clipboard;share;remote;
+StartupNotify=true

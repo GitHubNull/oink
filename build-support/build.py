@@ -15,7 +15,37 @@ from update_qualification import origin as test_origin, verify_binaries
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTITY = json.loads((ROOT / 'packaging/identity.json').read_text())
-TARGETS = ('aarch64-apple-darwin', 'x86_64-pc-windows-msvc', 'x86_64-apple-darwin')
+# Per-target descriptors. native_flags selects the compiler family for path
+# remapping; packager selects the post-build steps; version_scheme 'encoded'
+# numbers builds via identity.encode_build, while the Linux local .deb keeps
+# the fork's monotonic sequence enforced by packaging/linux/build-floor.json.
+TARGETS = {
+    'aarch64-apple-darwin': {
+        'roles': ['ui', 'agent', 'crash_collector', 'backend'],
+        'binary_suffix': '', 'packages': ['oink-ui', 'oink-agent', 'oink-crash'],
+        'native_flags': 'gcc', 'split_debuginfo': True,
+        'packager': 'macos', 'version_scheme': 'encoded',
+    },
+    'x86_64-apple-darwin': {
+        'roles': ['ui', 'agent', 'crash_collector', 'backend'],
+        'binary_suffix': '', 'packages': ['oink-ui', 'oink-agent', 'oink-crash'],
+        'native_flags': 'gcc', 'split_debuginfo': True,
+        'packager': 'macos', 'version_scheme': 'encoded',
+    },
+    'x86_64-pc-windows-msvc': {
+        'roles': ['ui', 'agent', 'service', 'update_worker', 'crash_collector'],
+        'binary_suffix': '.exe',
+        'packages': ['oink-ui', 'oink-agent', 'oink-crash', 'oink-winsvc'],
+        'native_flags': 'msvc', 'split_debuginfo': False,
+        'packager': 'windows', 'version_scheme': 'encoded', 'test_feed': True,
+    },
+    'x86_64-unknown-linux-gnu': {
+        'roles': ['ui', 'agent', 'backend'],
+        'binary_suffix': '', 'packages': ['oink-ui', 'oink-agent'],
+        'native_flags': 'gcc', 'split_debuginfo': False,
+        'packager': 'linux-deb', 'version_scheme': 'monotonic',
+    },
+}
 
 
 def run(*args, **kwargs):
@@ -55,7 +85,7 @@ def main():
         test_origin(a.windows_update_test_feed)
     except ValueError as error:
         p.error(str(error))
-    if a.windows_update_test_feed and a.target != TARGETS[1]:
+    if a.windows_update_test_feed and not TARGETS[a.target].get('test_feed'):
         p.error('test update feeds are Windows-only')
     if environment.get('OINK_WINDOWS_UPDATE_TEST_FEED') and environment['OINK_WINDOWS_UPDATE_TEST_FEED'] != a.windows_update_test_feed:
         p.error('test feed environment requires the matching explicit build flag')
@@ -75,8 +105,14 @@ def main():
         p.error('source-tree-sha256 must be 64 lowercase hexadecimal characters')
     if a.version != IDENTITY['version']:
         p.error('version must match packaging/identity.json and the Cargo/npm manifests')
+    spec = TARGETS[a.target]
     try:
-        display_version = release_version(a.version, a.source_commit, a.build)
+        if spec['version_scheme'] == 'encoded':
+            display_version = release_version(a.version, a.source_commit, a.build)
+        else:
+            # The fork's local .deb sequence does not encode the version; the
+            # monotonic floor in packaging/linux/build-floor.json guards it.
+            display_version = a.version
     except ValueError as error:
         p.error(str(error))
     inventory = json.loads(a.source_inventory.read_text())['files'] if a.source_inventory else None
@@ -101,14 +137,14 @@ def main():
     flags += [f'--remap-path-prefix={ROOT}=oink', f'--remap-path-prefix={cargo_home}=cargo']
     # Opus C assertions retain __FILE__ at runtime. Rust's path remapping does
     # not affect native C/C++; MSVC pathmap requires deterministic compilation.
-    native = [] if a.target.endswith('-apple-darwin') else ['/experimental:deterministic']
+    native = [] if spec['native_flags'] == 'gcc' else ['/experimental:deterministic']
     for directory, logical in ((ROOT, 'oink'), (cargo_home, 'cargo')):
-        native.append(f'-ffile-prefix-map={directory}={logical}' if a.target.endswith('-apple-darwin')
+        native.append(f'-ffile-prefix-map={directory}={logical}' if spec['native_flags'] == 'gcc'
                       else f'/pathmap:{directory}={logical}')
     environment['CC_SHELL_ESCAPED_FLAGS'] = '1'
     for name in ('CFLAGS', 'CXXFLAGS'):
         environment[name] = (environment.get(name, '') + ' ' + shlex.join(native)).strip()
-    if a.target == TARGETS[1]:
+    if spec['packager'] == 'windows':
         # Keep the private PDB filename, never the builder's absolute directory,
         # in the installed executable's CodeView record.
         flags += ['-C', 'link-arg=/PDBALTPATH:%_PDB%', '-C', 'target-feature=+crt-static']
@@ -117,8 +153,8 @@ def main():
     features = 'custom-protocol'
     if a.windows_update_test_feed:
         features += ',oink-winsvc/test-feed'
-    macos = a.target.endswith('-apple-darwin')
-    if macos:
+    macos = spec['packager'] == 'macos'
+    if spec['split_debuginfo']:
         # rustc must gather native objects while its LTO temporary directories
         # still exist; running dsymutil later loses their debug information.
         environment['CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO'] = 'packed'
@@ -145,16 +181,14 @@ def main():
     # every product package together so dependencies have one feature resolution.
     # A second cargo build without the UI used a smaller graph and recompiled
     # the backend and its dependencies. Keep Tauri's config/frontend preparation.
-    packages = ['-p', 'oink-ui', '-p', 'oink-agent', '-p', 'oink-crash']
-    if not macos:
-        packages += ['-p', 'oink-winsvc']
+    packages = [argument for name in spec['packages'] for argument in ('-p', name)]
     run(npm, 'run', '-w', 'apps/oink', 'tauri', '--', 'build', '--ci', '--no-bundle', '--no-sign',
         '--target', a.target, '--features', features, '--config', json.dumps(config), '--', '--locked', *packages,
         cwd=ROOT, env=environment)
-    roles = ['ui', 'agent', 'crash_collector', 'backend'] if macos else ['ui', 'agent', 'service', 'update_worker', 'crash_collector']
+    roles = spec['roles']
     output = Path(environment.get('CARGO_TARGET_DIR', ROOT / 'target')) / a.target / 'release'
-    names = [IDENTITY['binaries'][role] + ('' if macos else '.exe') for role in roles]
-    if not macos:
+    names = [IDENTITY['binaries'][role] + spec['binary_suffix'] for role in roles]
+    if spec['packager'] == 'windows':
         from windows_credential_provider import build as build_credential_provider
         build_credential_provider(output, environment)
         names.append('OinkCredentialProvider.dll')
@@ -172,10 +206,23 @@ def main():
     verify_binaries([path for path in (ROOT / 'apps/oink/dist').rglob('*') if path.is_file()], a.windows_update_test_feed)
     record = dict(schema=1, provenance='source-tree', source_tree_sha256=a.source_tree_sha256,
                   version=display_version, source_commit=a.source_commit, build=a.build, target=a.target,
-                  updater_included=not macos, collector_included=True, worker_static_crt=not macos,
+                  updater_included=spec['packager'] == 'windows', collector_included=True,
+                  worker_static_crt=spec['packager'] == 'windows',
                   update_test_feed=a.windows_update_test_feed, update_test_fail_health=a.windows_update_test_fail_health,
                   identity_sha256=digest(ROOT / 'packaging/identity.json'),
                   files={name: digest(output / name) for name in names})
+    if spec['packager'] == 'linux-deb':
+        import importlib.util
+        deb_spec = importlib.util.spec_from_file_location('linux_deb', ROOT / 'packaging/linux/deb.py')
+        deb = importlib.util.module_from_spec(deb_spec)
+        deb_spec.loader.exec_module(deb)
+        architecture = deb.DEB_ARCH[a.target.split('-')[0]]
+        package = output / f'oink_{a.version}-build{a.build}_{architecture}.deb'
+        try:
+            deb.build_deb(output, package, a.version, a.build, a.source_tree_sha256, architecture)
+        except ValueError as error:
+            raise RuntimeError(f'Linux package assembly failed: {error}') from error
+        record['package'] = {'name': package.name, 'sha256': digest(package)}
     (output / 'release-build.json').write_text(json.dumps(record, indent=2) + '\n')
 
 
