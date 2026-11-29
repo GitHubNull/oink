@@ -223,6 +223,9 @@ export const SECTIONS: SectionMeta[] = [
                 }, get desc() {
                     return tr('音频转发到本机时，用哪个设备播放');
                 }, get keywords() { return tr('扬声器 耳机 声音 出口'); } },
+            // Linux 上转发采集自默认 sink 的 monitor 且从不静音本机（静音 sink 会连带
+            // 静音 monitor，见 oink-audio/linux/capture.rs 模块文档），「转发同时保持
+            // 本机播放」是恒成立行为，开关无意义，故隐藏。
             { id: 'keepLocalPlayback', not: 'linux', get label() {
                     return tr('转发同时保持本机播放');
                 }, get desc() {
