@@ -5,6 +5,7 @@ sys.path[:0] = [str(ROOT / "build-support"), str(ROOT / "build-support/update")]
 """Exercise the Linux .deb assembly without cargo, npm or real ELF payloads."""
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -72,6 +73,7 @@ class Staging(unittest.TestCase):
             script.write_text('#!/bin/sh\nexit 0\n')
         return binaries
 
+    @unittest.skipIf(os.name == 'nt', 'POSIX mode and symlink semantics')
     def test_stage_lays_out_payload_and_normalizes_permissions(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
