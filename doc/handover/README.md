@@ -24,7 +24,7 @@
 
 ## 索引
 
-当前续作入口：[第十二轮：阶段 7 续作（验收收尾与阶段 7 任务）](2026-11-28-linux-x11-phase7-continuation.md)。阶段 1–6 已收口并推送至 `GitHubNull/oink`（HEAD `6827051`）；阶段 5/6 真实会话验收已按用户决定收尾，阶段 7/8 未开始；此前各轮保持历史快照。
+当前续作入口：[Linux X11 差距收口与安装态验收（第十四轮）](2026-11-29-linux-x11-gap-closure-handoff.md)。阶段 1–7 已收口并推送至 `GitHubNull/oink`（HEAD `6827051`）；阶段 8 与差距收口 W1–W8 已完成、本地提交未推送；900009 构建待用户安装复测（含 900008 快速切输出 SIGABRT 修复）。此前各轮保持历史快照。
 
 | 日期 | 范围 | 文档 | 状态 |
 |---|---|---|---|
@@ -39,7 +39,9 @@
 | 2026-11-21 | Linux X11 阶段 5 交接（第九轮） | [2026-11-21-linux-x11-phase5-handoff.md](2026-11-21-linux-x11-phase5-handoff.md) | 历史快照：阶段 5 后续已完成并收口（6270bb6） |
 | 2026-11-22 | Linux X11 阶段 6 交接（第十轮） | [2026-11-22-linux-x11-phase6-handoff.md](2026-11-22-linux-x11-phase6-handoff.md) | 历史快照：阶段 6 后续已完成并收口 |
 | 2026-11-23 | Linux X11 阶段 7 交接（第十一轮） | [2026-11-23-linux-x11-phase7-handoff.md](2026-11-23-linux-x11-phase7-handoff.md) | 历史快照：阶段 6 已完成；真实会话验收随后完成 |
-| 2026-11-28 | Linux X11 阶段 7 续作（第十二轮） | [2026-11-28-linux-x11-phase7-continuation.md](2026-11-28-linux-x11-phase7-continuation.md) | 当前续作入口：验收收尾、门禁全绿、已推送（6827051）；阶段 7 P7-1–P7-7 未开始 |
+| 2026-11-28 | Linux X11 阶段 7 续作（第十二轮） | [2026-11-28-linux-x11-phase7-continuation.md](2026-11-28-linux-x11-phase7-continuation.md) | 历史快照：验收收尾、门禁全绿、已推送（6827051） |
+| 2026-11-28 | Linux X11 阶段 8 交接（第十三轮） | [2026-11-28-linux-x11-phase8-handoff.md](2026-11-28-linux-x11-phase8-handoff.md) | 历史快照：阶段 8 构建/菜单/autostart 后续完成 |
+| 2026-11-29 | Linux X11 差距收口（第十四轮） | [2026-11-29-linux-x11-gap-closure-handoff.md](2026-11-29-linux-x11-gap-closure-handoff.md) | 当前续作入口：W1–W8 全收口、T12-a 跟随修复、900008→900009（SIGABRT 修复待装复测） |
 
 ## 长期计划
 

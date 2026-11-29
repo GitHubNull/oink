@@ -24,9 +24,10 @@ struct SourceMatch {
     device: InputDevice,
 }
 
-fn source_matches(conn: &sys::Connection) -> Result<Vec<SourceMatch>, String> {
+fn source_matches(conn: &mut sys::Connection) -> Result<Vec<SourceMatch>, String> {
     let (tx, rx) = mpsc::channel::<()>();
     let matches: Arc<Mutex<Vec<SourceMatch>>> = Arc::new(Mutex::new(Vec::new()));
+    conn.mainloop.lock();
     let _op = {
         let matches = matches.clone();
         conn.context
@@ -46,18 +47,21 @@ fn source_matches(conn: &sys::Connection) -> Result<Vec<SourceMatch>, String> {
                 }
             })
     };
+    conn.mainloop.unlock();
     sys::wait_op(&rx, "virtual source lookup")?;
     let matches = matches.lock().unwrap_or_else(|e| e.into_inner());
     Ok(matches.clone())
 }
 
-fn load_module(conn: &sys::Connection, name: &str, argument: &str, what: &str) -> Result<u32, String> {
+fn load_module(conn: &mut sys::Connection, name: &str, argument: &str, what: &str) -> Result<u32, String> {
     let (tx, rx) = mpsc::channel();
+    conn.mainloop.lock();
     let _op = {
         conn.context.introspect().load_module(name, argument, move |index| {
             let _ = tx.send(index);
         })
     };
+    conn.mainloop.unlock();
     sys::wait_op(&rx, what)
 }
 
@@ -76,13 +80,13 @@ fn remap_source_args() -> String {
 /// `oink_input` is reused, never replaced; two or more make the state
 /// Ambiguous so the caller resolves by explicit ID instead of first-match.
 pub fn ensure() -> Result<VirtualOutput, String> {
-    let conn = sys::connect("oink-mic-virtual")?;
-    let existing = source_matches(&conn)?;
+    let mut conn = sys::connect("oink-mic-virtual")?;
+    let existing = source_matches(&mut conn)?;
     let output = match existing.len() {
         0 => {
-            let sink_module = load_module(&conn, "module-null-sink", &null_sink_args(), "null sink module")?;
+            let sink_module = load_module(&mut conn, "module-null-sink", &null_sink_args(), "null sink module")?;
             let source_module = load_module(
-                &conn,
+                &mut conn,
                 "module-remap-source",
                 &remap_source_args(),
                 "remap source module",
@@ -92,7 +96,7 @@ pub fn ensure() -> Result<VirtualOutput, String> {
             // modules we just created and fail closed.
             let deadline = Instant::now() + CREATE_TIMEOUT;
             let confirmed = loop {
-                match source_matches(&conn) {
+                match source_matches(&mut conn) {
                     Ok(found) if !found.is_empty() => break Some(found),
                     Ok(_) if Instant::now() >= deadline => break None,
                     Ok(_) => std::thread::sleep(Duration::from_millis(50)),
@@ -102,9 +106,11 @@ pub fn ensure() -> Result<VirtualOutput, String> {
             let Some(_found) = confirmed else {
                 for index in [sink_module, source_module] {
                     let (tx, rx) = mpsc::channel();
+                    conn.mainloop.lock();
                     let _op = conn.context.introspect().unload_module(index, move |ok| {
                         let _ = tx.send(ok);
                     });
+                    conn.mainloop.unlock();
                     let _ = sys::wait_op(&rx, "virtual module unload");
                 }
                 conn.close();
@@ -142,9 +148,10 @@ fn owned_source(name: &str, argument: &str) -> bool {
 /// private names and UID); same-named foreign modules are never touched.
 /// Reused leftovers from an earlier crash disappear here too.
 pub(crate) fn teardown() -> Result<(), String> {
-    let conn = sys::connect("oink-mic-teardown")?;
+    let mut conn = sys::connect("oink-mic-teardown")?;
     let (tx, rx) = mpsc::channel::<bool>();
     let owned: Arc<Mutex<Vec<(u32, bool)>>> = Arc::new(Mutex::new(Vec::new()));
+    conn.mainloop.lock();
     let _op = {
         let owned = owned.clone();
         conn.context
@@ -170,6 +177,7 @@ pub(crate) fn teardown() -> Result<(), String> {
                 }
             })
     };
+    conn.mainloop.unlock();
     let listed = sys::wait_op(&rx, "virtual module inventory")?;
     if !listed {
         conn.close();
@@ -180,9 +188,11 @@ pub(crate) fn teardown() -> Result<(), String> {
     modules.sort_by_key(|(_, source)| !source);
     for (index, _) in modules {
         let (tx, rx) = mpsc::channel();
+        conn.mainloop.lock();
         let _op = conn.context.introspect().unload_module(index, move |ok| {
             let _ = tx.send(ok);
         });
+        conn.mainloop.unlock();
         if !sys::wait_op(&rx, "virtual module unload")? {
             tracing::warn!(module = index, "virtual microphone module unload was refused");
         }

@@ -129,3 +129,14 @@ T1/T2（缺陷先行）→ T13 对账（便宜，厘清残余）→ T8（管线�
   2. **控制线程死亡（现象指纹，根因未复现，已加护栏+可见性）**：原事故后端无 `oink-audio-cont`/`oink-pulse-capt` 线程，而设备监控/报告线程存活、status 快照冻结、configure/refresh 全失败 → 音频控制线程退出而非阻塞。120 轮 pactl 切默认+重开+USB profile 翻转压力（真实 pulse capture、真实 tone）零复现、零 panic 证据；bare GUI 后端 stderr=/dev/null 且无 FILE_WRITER 时 panic 原本不可见。加固：控制线程 supervisor（`link.rs:266-356`，catch_unwind 每轮重建 runtime+Owner，≤8 次 500ms 退避，超限发布 Failed/BackendFailed 快照）+ bare role panic 兜底落盘 `oink-panic.log`（`logs.rs:272`）。
 - **端到端验证（dev 真实栈，真实 pulse monitor capture + Win11 对端在线）**：`pactl set-default-sink` 双向切换 → capture 重绑新 monitor（实测 ~330ms，≤2s 达标）、phase 保持 Forwarding、`forwarding_off_reason=null`、tone 在新默认上 `sent` 立即恢复增长；日志 `audio capture retired outcome=Rebuild restart_reason=Some("default output changed; following")`，无 panic。
 - **遗留**：控制线程死亡根因仍未定位（护栏只保证可见与自愈）；T12-a 其余项与第 5 项复测交用户（build 900008 安装态）。
+
+## 8. 2026-11-29 build 900008 安装态反复切输出设备导致后端 SIGABRT（已修复，待复测）
+
+- **用户报告**：900008 安装态，来回快速切换输出设备几次后整个 Oink 异常退出；退出前切换快速正常。
+- **证据链（硬证据）**：core `coredumpctl` PID 1434335（signal 6/SIGABRT，本地 23:25:40–41）；UI `end=Lost("服务进程断开了连接")`；core 内嵌断言文本 `Assertion 'q->front' failed at ../src/pulsecore/queue.c:81, function pa_queue_push()`；崩溃线程为音频控制线程，栈顶在 `volume::linux::query` → `pa_context_get_sink_info_by_name` → `pa_pstream_send_packet` → `pa_queue_push`。无 `oink-panic.log`（C 层 abort，非 Rust panic）。
+- **根因**：违反 libpulse threaded-mainloop 并发契约（thread-mainloop.h：pa_context/pa_operation 等对象的一切调用须持 mainloop 锁）。`volume::linux::query` 在锁外发 introspection 请求：主循环线程同时消费同一无锁 `pa_queue`（socket 写入队列）或并发 disconnect 释放 pstream 时，`pa_queue_push` 断言 abort。快速切默认输出触发音量端点重绑（open/read/drop 循环），窗口被放大。
+- **复现**：临时压力夹具（30k 次锁外 read + 2000 次 open→read→drop 重绑，8 个 CPU 烧机线程）稳定复现与用户 core 完全相同的断言与 SIGABRT；修复后同夹具通过（夹具已删除，未入库）。
+- **修复范围（同一缺陷类全扫）**：所有 Linux pulse context 调用统一置于 mainloop 锁内——
+  - `volume/linux.rs`：`query()` 加锁发请求、`Native::drop` 改为锁内摘除订阅回调后交由 `Connection::drop` 有序 teardown；
+  - `linux/devices.rs`（subscribe）、`linux/enumerate.rs`（4 处 introspect）、`linux/mic_virtual.rs`（5 处 module/source op）、`linux/mic_demand.rs`（2 处 introspect + Drop 内 disconnect）、`linux/microphone.rs`（source_info introspect + teardown disconnect）全部加锁。
+- **门禁**：fmt/clippy（-D warnings）/全量 workspace 测试通过后本地提交（未推送）；构建 900009 交用户复测——复测步骤见 `.release-tools/install-900009.sh`。

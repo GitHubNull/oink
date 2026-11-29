@@ -39,9 +39,9 @@ fn concrete(name: &Option<String>) -> Option<&str> {
 /// render node) are excluded; the default flag follows the server's
 /// `default_sink`, not a cached index.
 pub fn outputs() -> Result<Vec<OutputDevice>, String> {
-    let conn = sys::connect("oink-enumerate")?;
-    let defaults = query_server_defaults(&conn)?;
-    let sinks = sink_summaries(&conn)?;
+    let mut conn = sys::connect("oink-enumerate")?;
+    let defaults = query_server_defaults(&mut conn)?;
+    let sinks = sink_summaries(&mut conn)?;
     conn.close();
     let default_sink = concrete(&defaults.0);
     Ok(sinks
@@ -57,8 +57,8 @@ pub fn outputs() -> Result<Vec<OutputDevice>, String> {
 /// Concrete default source name, if the server reports one (symbolic
 /// placeholders are not a name and return None).
 pub(crate) fn default_source_name() -> Option<String> {
-    let conn = sys::connect("oink-enumerate").ok()?;
-    let defaults = query_server_defaults(&conn).ok()?;
+    let mut conn = sys::connect("oink-enumerate").ok()?;
+    let defaults = query_server_defaults(&mut conn).ok()?;
     let name = concrete(&defaults.1).map(str::to_string);
     conn.close();
     name
@@ -67,8 +67,8 @@ pub(crate) fn default_source_name() -> Option<String> {
 /// Concrete default sink name, if the server reports one (symbolic
 /// placeholders are not a name and return None).
 pub(crate) fn default_sink_name() -> Option<String> {
-    let conn = sys::connect("oink-enumerate").ok()?;
-    let defaults = query_server_defaults(&conn).ok()?;
+    let mut conn = sys::connect("oink-enumerate").ok()?;
+    let defaults = query_server_defaults(&mut conn).ok()?;
     let name = concrete(&defaults.0).map(str::to_string);
     conn.close();
     name
@@ -79,16 +79,17 @@ pub(crate) fn default_sink_name() -> Option<String> {
 /// microphone render sink), so this lookup does not apply the public
 /// enumeration filter.
 pub(crate) fn default_sink_sample_rate() -> Result<u32, String> {
-    let conn = sys::connect("oink-enumerate")?;
-    let defaults = query_server_defaults(&conn)?;
+    let mut conn = sys::connect("oink-enumerate")?;
+    let defaults = query_server_defaults(&mut conn)?;
     let name = concrete(&defaults.0).ok_or("pulse server reports no concrete default sink")?;
-    let rate = sink_rate_by_name(&conn, name);
+    let rate = sink_rate_by_name(&mut conn, name);
     conn.close();
     rate
 }
 
-fn sink_rate_by_name(conn: &sys::Connection, name: &str) -> Result<u32, String> {
+fn sink_rate_by_name(conn: &mut sys::Connection, name: &str) -> Result<u32, String> {
     let (tx, rx) = mpsc::channel();
+    conn.mainloop.lock();
     let _op = {
         let name = name.to_string();
         conn.context
@@ -100,11 +101,13 @@ fn sink_rate_by_name(conn: &sys::Connection, name: &str) -> Result<u32, String> 
                 ListResult::End | ListResult::Error => {}
             })
     };
+    conn.mainloop.unlock();
     sys::wait_op(&rx, "default sink info")
 }
 
-fn query_server_defaults(conn: &sys::Connection) -> Result<(Option<String>, Option<String>), String> {
+fn query_server_defaults(conn: &mut sys::Connection) -> Result<(Option<String>, Option<String>), String> {
     let (tx, rx) = mpsc::channel();
+    conn.mainloop.lock();
     let _op = {
         conn.context.introspect().get_server_info(move |info| {
             let _ = tx.send((
@@ -113,12 +116,14 @@ fn query_server_defaults(conn: &sys::Connection) -> Result<(Option<String>, Opti
             ));
         })
     };
+    conn.mainloop.unlock();
     sys::wait_op(&rx, "server info")
 }
 
-fn sink_summaries(conn: &sys::Connection) -> Result<Vec<SinkSummary>, String> {
+fn sink_summaries(conn: &mut sys::Connection) -> Result<Vec<SinkSummary>, String> {
     let (tx, rx) = mpsc::channel::<()>();
     let items: Arc<Mutex<Vec<SinkSummary>>> = Arc::new(Mutex::new(Vec::new()));
+    conn.mainloop.lock();
     let _op = {
         let items = items.clone();
         conn.context
@@ -134,6 +139,7 @@ fn sink_summaries(conn: &sys::Connection) -> Result<Vec<SinkSummary>, String> {
                 }
             })
     };
+    conn.mainloop.unlock();
     sys::wait_op(&rx, "sink list")?;
     let items = items.lock().unwrap_or_else(|e| e.into_inner());
     Ok(items.clone())
@@ -142,8 +148,9 @@ fn sink_summaries(conn: &sys::Connection) -> Result<Vec<SinkSummary>, String> {
 /// Whether a source with this exact name currently exists. `None` means the
 /// lookup itself failed; a definitive answer is never guessed.
 pub(crate) fn monitor_exists(name: &str) -> Option<bool> {
-    let conn = sys::connect("oink-enumerate").ok()?;
+    let mut conn = sys::connect("oink-enumerate").ok()?;
     let (tx, rx) = mpsc::channel();
+    conn.mainloop.lock();
     let _op = {
         let name = name.to_string();
         conn.context
@@ -158,6 +165,7 @@ pub(crate) fn monitor_exists(name: &str) -> Option<bool> {
                 ListResult::End => {}
             })
     };
+    conn.mainloop.unlock();
     let found = sys::wait_op(&rx, "source info").ok()?;
     conn.close();
     Some(found)

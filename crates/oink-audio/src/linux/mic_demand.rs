@@ -62,6 +62,7 @@ impl DemandMonitor {
 
     fn refresh_source_index(&mut self) -> Result<u32, String> {
         let (tx, rx) = mpsc::channel();
+        self.conn.mainloop.lock();
         let _op = {
             let name = mic_virtual::VIRTUAL_SOURCE.to_string();
             self.conn
@@ -77,6 +78,7 @@ impl DemandMonitor {
                     ListResult::End => {}
                 })
         };
+        self.conn.mainloop.unlock();
         match sys::wait_op(&rx, "virtual source index")? {
             Some(index) => {
                 self.source_index = Some(index);
@@ -102,6 +104,7 @@ impl DemandMonitor {
         };
         let (tx, rx) = mpsc::channel::<()>();
         let foreign: Arc<AtomicU64> = Arc::new(AtomicU64::new(0));
+        self.conn.mainloop.lock();
         let _op = {
             let foreign = foreign.clone();
             let pid = std::process::id().to_string();
@@ -124,6 +127,7 @@ impl DemandMonitor {
                     }
                 })
         };
+        self.conn.mainloop.unlock();
         sys::wait_op(&rx, "source output list")?;
         Ok(foreign.load(Ordering::Relaxed) > 0)
     }
@@ -137,8 +141,8 @@ impl Drop for DemandMonitor {
         // callback is dispatched after the mainloop stops.
         self.conn.mainloop.lock();
         self.conn.context.set_subscribe_callback(None);
-        self.conn.mainloop.unlock();
         self.conn.context.disconnect();
+        self.conn.mainloop.unlock();
         // Drain in-flight events before stopping: a context freed with
         // undelivered subscription events aborts in pa_queue_free
         // (q->length == 0).

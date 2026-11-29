@@ -26,6 +26,9 @@ pub(crate) fn start() {
 
 fn run() -> Result<(), String> {
     let mut conn = sys::connect("oink-devices")?;
+    // Context calls run under the mainloop lock; the mainloop thread may
+    // otherwise dispatch events over the same objects.
+    conn.mainloop.lock();
     conn.context.set_subscribe_callback(Some(Box::new(|facility, _, _| {
         if let Some(facility) = facility {
             note_facility(facility);
@@ -35,6 +38,7 @@ fn run() -> Result<(), String> {
         InterestMaskSet::SERVER | InterestMaskSet::SINK | InterestMaskSet::SOURCE,
         |_| {},
     );
+    conn.mainloop.unlock();
     // The threaded mainloop keeps running on its own internal thread; park
     // this thread so the connection outlives any single consumer.
     loop {

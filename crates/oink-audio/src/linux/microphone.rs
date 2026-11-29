@@ -44,8 +44,9 @@ struct SourceInfo {
     description: String,
 }
 
-fn source_info(conn: &sys::Connection, name: &str) -> Result<SourceInfo, String> {
+fn source_info(conn: &mut sys::Connection, name: &str) -> Result<SourceInfo, String> {
     let (tx, rx) = mpsc::channel();
+    conn.mainloop.lock();
     let _op = {
         let query = name.to_string();
         let query_ref = query.clone();
@@ -63,6 +64,7 @@ fn source_info(conn: &sys::Connection, name: &str) -> Result<SourceInfo, String>
                 ListResult::End | ListResult::Error => {}
             })
     };
+    conn.mainloop.unlock();
     sys::wait_op(&rx, "microphone source info")
 }
 
@@ -180,8 +182,8 @@ fn run(
         // introspect op on the same context races the stream setup handshake
         // and can leave the record stream stuck in Creating.
         let device = {
-            let info_conn = sys::connect("oink-mic-source-info")?;
-            let device = source_info(&info_conn, &name)?;
+            let mut info_conn = sys::connect("oink-mic-source-info")?;
+            let device = source_info(&mut info_conn, &name)?;
             info_conn.close();
             device
         };
@@ -380,7 +382,9 @@ fn run(
     drop(running.stream);
     // Disconnect before stopping the mainloop: a late uncork callback on a
     // stopped mainloop aborts in pa_mutex_unlock.
+    running.conn.mainloop.lock();
     running.conn.context.disconnect();
+    running.conn.mainloop.unlock();
     // Drain in-flight commands before stopping: a context freed with pending
     // work aborts in pa_queue_free (q->length == 0).
     let deadline = Instant::now() + Duration::from_secs(2);

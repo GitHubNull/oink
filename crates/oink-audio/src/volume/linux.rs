@@ -35,9 +35,16 @@ enum QueryResult {
     NoSuchSink,
 }
 
-fn query(conn: &sys::Connection, name: &str) -> Result<QueryResult, Fault> {
+fn query(conn: &mut sys::Connection, name: &str) -> Result<QueryResult, Fault> {
     let (tx, rx) = mpsc::channel();
-    let _op = {
+    // The PulseAudio context allows no concurrent access: the mainloop thread
+    // dispatches socket traffic (and may tear the connection down) while this
+    // thread appends to the pstream send queue. Without the mainloop lock the
+    // two race and libpulse aborts on a queue invariant (`pa_queue_push`,
+    // `q->front`) or on a queue freed by a concurrent disconnect. The reply
+    // wait itself must run unlocked so the mainloop can dispatch the callback.
+    conn.mainloop.lock();
+    let operation = {
         let name = name.to_string();
         conn.context
             .introspect()
@@ -59,6 +66,8 @@ fn query(conn: &sys::Connection, name: &str) -> Result<QueryResult, Fault> {
                 ListResult::End => {}
             })
     };
+    conn.mainloop.unlock();
+    let _operation = operation;
     sys::wait_op(&rx, "sink volume info").map_err(|_| Fault {
         status: ExitVolumeStatus::Unavailable,
         native_code: None,
@@ -123,7 +132,7 @@ impl Endpoint for Native {
         if !ready(&mut self.conn) {
             return Err(unavailable());
         }
-        match query(&self.conn, &self.name)? {
+        match query(&mut self.conn, &self.name)? {
             QueryResult::Found(sink) => Ok(Reading {
                 percent: sink.percent,
                 muted: sink.muted,
@@ -137,7 +146,7 @@ impl Endpoint for Native {
             return Err(unavailable());
         }
         // Re-query the channel count: cvolumes must match the sink layout.
-        let channels = match query(&self.conn, &self.name)? {
+        let channels = match query(&mut self.conn, &self.name)? {
             QueryResult::Found(sink) => sink.channels,
             QueryResult::NoSuchSink => return Err(unavailable()),
         };
@@ -180,10 +189,13 @@ impl Endpoint for Native {
 
 impl Drop for Native {
     fn drop(&mut self) {
-        // Same orderly teardown as `sys::Connection::drop`, which cannot run
-        // because Drop only gets `&mut self`.
-        self.conn.context.disconnect();
-        self.conn.mainloop.stop();
+        // Detach the subscription callback while the mainloop still runs: a
+        // late event must never be dispatched into a dropped endpoint. The
+        // connection's own Drop then performs the orderly locked
+        // disconnect/drain/stop.
+        self.conn.mainloop.lock();
+        self.conn.context.set_subscribe_callback(None);
+        self.conn.mainloop.unlock();
     }
 }
 
