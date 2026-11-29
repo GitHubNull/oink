@@ -259,61 +259,101 @@ pub(crate) fn start_link_runtime(
             } else {
                 None
             };
-            let runtime = tokio::runtime::Builder::new_current_thread()
-                .enable_all()
-                .build()
-                .expect("audio control runtime");
-            runtime.block_on(async move {
-                let mut owner = Owner::new(
-                    OwnerContext {
-                        links,
-                        group,
-                        store,
-                        gate,
-                    },
-                    settings,
-                    directory,
-                    state,
-                    volume,
-                    native_services,
-                );
-                keep_local.store(owner.settings.keep_local_playback, Ordering::Release);
-                owner.keep_local = keep_local;
-                let quality_node = weak.clone();
-                owner.on_quality = Some(Arc::new(move |at_ms, observations, output, final_bucket| {
-                    if let Some(inner) = quality_node.upgrade() {
-                        let node = Node { inner };
-                        let view = {
-                            let mut history = lock(&node.inner.audio_quality);
-                            let observations = observations.into_iter().map(|o| (node.device_name(o.device), o));
-                            if final_bucket {
-                                history.flush(at_ms, observations);
-                            } else {
-                                history.record(at_ms, observations);
-                            }
-                            if let Some(output) = output {
-                                history.record_output(output);
-                            }
-                            history.view(at_ms)
-                        };
-                        node.emit(crate::api::ApiEvent::AudioQuality(view));
+            let mut port = port;
+            let mut receive = receive;
+            let mut stop = stop;
+            let mut restarts = 0u32;
+            loop {
+                let runtime = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
+                    Ok(runtime) => runtime,
+                    Err(error) => {
+                        tracing::error!(%error, "audio control runtime unavailable");
+                        break;
                     }
-                }));
-                let statistics_node = weak.clone();
-                owner.on_statistics = Some(Arc::new(move |statistics| {
-                    if let Some(inner) = statistics_node.upgrade() {
-                        Node { inner }.emit(crate::api::ApiEvent::AudioStats(statistics));
+                };
+                let outcome = {
+                    let context = OwnerContext {
+                        links: links.clone(),
+                        group: group.clone(),
+                        store: store.clone(),
+                        gate: gate.clone(),
+                    };
+                    let settings = lock(&store).settings.audio.clone();
+                    let directory = directory.clone();
+                    let state = state.clone();
+                    let volume = volume.clone();
+                    let keep_local = keep_local.clone();
+                    let weak = weak.clone();
+                    let port = &mut port;
+                    let receive = &mut receive;
+                    let stop = &mut stop;
+                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        runtime.block_on(async {
+                            let mut owner = Owner::new(context, settings, directory, state, volume, native_services);
+                            keep_local.store(owner.settings.keep_local_playback, Ordering::Release);
+                            owner.keep_local = keep_local;
+                            let quality_node = weak.clone();
+                            owner.on_quality = Some(Arc::new(move |at_ms, observations, output, final_bucket| {
+                                if let Some(inner) = quality_node.upgrade() {
+                                    let node = Node { inner };
+                                    let view = {
+                                        let mut history = lock(&node.inner.audio_quality);
+                                        let observations =
+                                            observations.into_iter().map(|o| (node.device_name(o.device), o));
+                                        if final_bucket {
+                                            history.flush(at_ms, observations);
+                                        } else {
+                                            history.record(at_ms, observations);
+                                        }
+                                        if let Some(output) = output {
+                                            history.record_output(output);
+                                        }
+                                        history.view(at_ms)
+                                    };
+                                    node.emit(crate::api::ApiEvent::AudioQuality(view));
+                                }
+                            }));
+                            let statistics_node = weak.clone();
+                            owner.on_statistics = Some(Arc::new(move |statistics| {
+                                if let Some(inner) = statistics_node.upgrade() {
+                                    Node { inner }.emit(crate::api::ApiEvent::AudioStats(statistics));
+                                }
+                            }));
+                            let status_node = weak.clone();
+                            owner.on_status = Some(Arc::new(move |status| {
+                                if let Some(inner) = status_node.upgrade() {
+                                    Node { inner }.emit(crate::api::ApiEvent::Audio(status));
+                                }
+                            }));
+                            owner.run(port, receive, stop).await;
+                            drop(owner); // native capture and mute are released before reporting completion
+                        });
+                    }))
+                };
+                match outcome {
+                    Ok(()) => break,
+                    Err(payload) => {
+                        let reason = panic_reason(payload.as_ref());
+                        if *stop.borrow() {
+                            break;
+                        }
+                        // Restart the owner in place: a panic lost the audio
+                        // reactive loop, but the node, links and channels are
+                        // still valid and the published snapshot must not stay
+                        // stale forever.
+                        restarts += 1;
+                        if restarts > 8 {
+                            tracing::error!(restarts, reason = %reason, "audio control panicked repeatedly; audio surface unavailable");
+                            let mut snapshot = lock(&state);
+                            snapshot.phase = AudioPhase::Failed;
+                            snapshot.problem = Some(Problem::new(dto::UserFacingCode::BackendFailed));
+                            break;
+                        }
+                        tracing::error!(restarts, reason = %reason, "audio control panicked; restarting the audio owner");
+                        thread::sleep(Duration::from_millis(500));
                     }
-                }));
-                owner.on_status = Some(Arc::new(move |status| {
-                    if let Some(inner) = weak.upgrade() {
-                        let node = Node { inner };
-                        node.emit(crate::api::ApiEvent::Audio(status));
-                    }
-                }));
-                owner.run(port, receive, stop).await;
-                drop(owner); // native capture and mute are released before reporting completion
-            });
+                }
+            }
             let _ = finished.send(());
         })?;
     let task = tokio::spawn(async move {
@@ -321,6 +361,16 @@ pub(crate) fn start_link_runtime(
         let _ = worker.join();
     });
     Ok((handle, task))
+}
+
+fn panic_reason(payload: &(dyn std::any::Any + Send)) -> String {
+    if let Some(text) = payload.downcast_ref::<&str>() {
+        (*text).to_string()
+    } else if let Some(text) = payload.downcast_ref::<String>() {
+        text.clone()
+    } else {
+        "non-string panic payload".into()
+    }
 }
 
 type QualityCallback = Arc<
@@ -773,9 +823,9 @@ impl Owner {
     }
     async fn run(
         &mut self,
-        mut port: ModulePort,
-        mut commands: tokio::sync::mpsc::UnboundedReceiver<Command>,
-        mut stop: tokio::sync::watch::Receiver<bool>,
+        port: &mut ModulePort,
+        commands: &mut tokio::sync::mpsc::UnboundedReceiver<Command>,
+        stop: &mut tokio::sync::watch::Receiver<bool>,
     ) {
         let mut changes = self.group.subscribe();
         let wake = self.streams.wake();
@@ -1085,6 +1135,29 @@ impl Owner {
         }
     }
     fn apply_capture_takeover(&mut self) {
+        if self.platform.follows_default_output() {
+            // Linux captures the default sink's monitor and local playback
+            // keeps sounding, so a default-output switch moves the capture to
+            // the new sink: the same internal replacement as a health restart,
+            // never a takeover that turns the user's forwarding off.
+            if self.retired_capture_off_reason == Some(oink_audio::ForwardingOffReason::DefaultOutputChanged) {
+                self.retired_capture_off_reason = None;
+            }
+            if self.settings.forwarding_enabled
+                && self
+                    .capture
+                    .as_ref()
+                    .is_some_and(|capture| !capture.local_controls_changed() && capture.default_output_changed())
+            {
+                self.restart_reason = Some("default output changed; following".into());
+                let _ = self.release_capture();
+                // The join can observe a later notification; following still
+                // owns that reason. Local-controls takeovers keep priority.
+                if self.retired_capture_off_reason == Some(oink_audio::ForwardingOffReason::DefaultOutputChanged) {
+                    self.retired_capture_off_reason = None;
+                }
+            }
+        }
         let reason = self.retired_capture_off_reason.take().or_else(|| {
             self.capture
                 .as_ref()

@@ -27,6 +27,7 @@ struct State {
     capture_finish_hook: Option<Box<dyn FnOnce() + Send>>,
     cleanup_error: Option<String>,
     follows_default: bool,
+    follow_default_output: bool,
     default_output: Option<String>,
     cleanup_failed: bool,
     playback_error: Option<String>,
@@ -243,6 +244,9 @@ impl AudioPlatform for Platform {
     }
     fn supports_default_following(&self) -> bool {
         lock(&self.0).follows_default
+    }
+    fn follows_default_output(&self) -> bool {
+        lock(&self.0).follow_default_output
     }
     fn supports_source_retry(&self) -> bool {
         lock(&self.0).supports_source_retry
@@ -1292,6 +1296,94 @@ async fn default_change_during_capture_retirement_switches_to_local_before_reope
         let sent = running.owners[0].sent.load(Ordering::Relaxed);
         running.supply(0, 0.1);
         assert!(running.owners[0].sent.load(Ordering::Relaxed) > sent);
+        assert_eq!(running.owners[0].settings.forwarding_off_reason, None);
+        running.stop().await;
+    }
+}
+
+#[tokio::test]
+async fn default_change_follows_new_output_without_disabling_forwarding() {
+    let mut running = Running::start(true).await;
+    let state = running.platforms[0].0.clone();
+    lock(&state).follow_default_output = true;
+    let claim = running.owners[0].resolution;
+    lock(&state).default_output_changed = true;
+    running.owners[0].tick();
+    let owner = &running.owners[0];
+    assert!(owner.settings.forwarding_enabled);
+    assert_eq!(owner.settings.forwarding_off_reason, None);
+    assert!(owner.capture.is_none());
+    assert!(owner.retired_capture_off_reason.is_none());
+    assert_eq!(
+        owner.restart_reason.as_deref(),
+        Some("default output changed; following")
+    );
+    assert_eq!(owner.resolution, claim);
+    assert_eq!(
+        AgentConfig::load_from(&running.directories[0]).unwrap().settings.audio,
+        owner.settings
+    );
+    // A pulse default notification is consumed once; the replacement capture
+    // must reopen on its own instead of re-triggering the follow release.
+    lock(&state).default_output_changed = false;
+    running.until(Running::prepared_route_ready).await;
+    let sent = running.owners[0].sent.load(Ordering::Relaxed);
+    running.supply(0, 0.1);
+    assert!(running.owners[0].sent.load(Ordering::Relaxed) > sent);
+    running.owners[0].tick();
+    assert!(running.owners[0].settings.forwarding_enabled);
+    assert_eq!(running.owners[0].settings.forwarding_off_reason, None);
+    running.stop().await;
+}
+
+#[tokio::test]
+async fn late_default_change_during_capture_retirement_still_follows() {
+    for during_finish in [false, true] {
+        let mut running = Running::start(true).await;
+        let state = running.platforms[0].0.clone();
+        lock(&state).follow_default_output = true;
+        let claim = running.owners[0].resolution;
+        let changed = state.clone();
+        // Same ordering as the takeover test: the notification lands after
+        // tick_running's first check, either while reading restart_reason or
+        // while joining the old worker.
+        let notify: Box<dyn FnOnce() + Send> = Box::new(move || {
+            lock(&changed).default_output_changed = true;
+        });
+        {
+            let mut state = lock(&state);
+            state.capture_restart = Some("default audio output changed".into());
+            if during_finish {
+                state.capture_finish_hook = Some(notify);
+            } else {
+                state.capture_restart_hook = Some(notify);
+            }
+        }
+        running.owners[0].tick();
+        let owner = &running.owners[0];
+        assert!(
+            owner.settings.forwarding_enabled,
+            "a default change retires display capture but must keep forwarding on"
+        );
+        assert_eq!(owner.settings.forwarding_off_reason, None);
+        assert!(owner.capture.is_none());
+        assert!(owner.retired_capture_off_reason.is_none());
+        assert_eq!(owner.resolution, claim);
+        assert_eq!(
+            AgentConfig::load_from(&running.directories[0]).unwrap().settings.audio,
+            owner.settings
+        );
+        {
+            let mut state = lock(&state);
+            state.default_output_changed = false;
+            state.capture_restart = None;
+        }
+        running.until(Running::prepared_route_ready).await;
+        let sent = running.owners[0].sent.load(Ordering::Relaxed);
+        running.supply(0, 0.1);
+        assert!(running.owners[0].sent.load(Ordering::Relaxed) > sent);
+        running.owners[0].tick();
+        assert!(running.owners[0].settings.forwarding_enabled);
         assert_eq!(running.owners[0].settings.forwarding_off_reason, None);
         running.stop().await;
     }

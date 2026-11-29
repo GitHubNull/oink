@@ -258,9 +258,29 @@ fn install(directive: &str, file: Option<FileWriter>) {
             // Keep local panic details in the ordinary log, never in telemetry.
             if let Some(writer) = FILE_WRITER.get() {
                 writer.record_panic(format!("ERROR oink_panic: {info}\n"));
+            } else {
+                write_panic_fallback(info);
             }
             previous(info);
         }));
+    }
+}
+
+/// Bare roles without a file writer (a GUI-spawned backend) send stderr to
+/// /dev/null, so a panic outside a role's error handler would otherwise leave
+/// no trace at all. Best effort only; the hook must never panic.
+fn write_panic_fallback(info: &std::panic::PanicHookInfo<'_>) {
+    let dir = log_dir();
+    if std::fs::create_dir_all(&dir).is_err() {
+        return;
+    }
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("oink-panic.log"))
+    {
+        use std::io::Write;
+        let _ = writeln!(file, "ERROR oink_panic: {info}");
     }
 }
 

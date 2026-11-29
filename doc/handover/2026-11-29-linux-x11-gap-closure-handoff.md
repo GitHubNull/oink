@@ -120,3 +120,12 @@ python3 crates/oink-protocol/tests/schema_compatibility.py && python3 crates/oin
 ## 6. 建议执行顺序
 
 T1/T2（缺陷先行）→ T13 对账（便宜，厘清残余）→ T8（管线，后续一切的载体）→ T3/T4/T5（功能面对齐）→ T6/T7（需设计评审）→ T9/T10（评估驱动）→ T11/T12/T14（约用户）。
+
+## 7. 2026-11-29 T12-a 音频抽检缺陷：切换本机默认输出（build 900008 修复）
+
+- **用户报告（900007 安装态）**：T12-a 第 5 项切默认输出（Cinnamon 声音设置选 UGREEN USB「模拟输出」）后，到 Win11 的音频转发彻底停止；此后任何配置调整无效、音量也调不了。其余抽查项基本正常。
+- **两层定性**：
+  1. **产品语义缺口（确定，已修复）**：Linux 与 Win/mac 共用 takeover 语义——`DefaultOutputChanged` → 转发关闭并持久化 off_reason、须手动重开；但 Linux 采集的是默认 sink 的 monitor 且本机播放不停，清单要求"自动跟随新默认输出，2 秒内恢复"。修复：`AudioPlatform::follows_default_output()`（Linux=true，`audio.rs:262,371`）+ `apply_capture_takeover` 跟随分支（`link.rs:1138-1158`）：默认变化只重建 capture（Rebuild），`forwarding_enabled` 保持 true、清 `retired_capture_off_reason=DefaultOutputChanged`；local-controls takeover 优先级不变。合成测试 2 条新增（普通切换跟随；retirement 期间迟到通知仍跟随），既有非跟随 takeover 测试保持绿。
+  2. **控制线程死亡（现象指纹，根因未复现，已加护栏+可见性）**：原事故后端无 `oink-audio-cont`/`oink-pulse-capt` 线程，而设备监控/报告线程存活、status 快照冻结、configure/refresh 全失败 → 音频控制线程退出而非阻塞。120 轮 pactl 切默认+重开+USB profile 翻转压力（真实 pulse capture、真实 tone）零复现、零 panic 证据；bare GUI 后端 stderr=/dev/null 且无 FILE_WRITER 时 panic 原本不可见。加固：控制线程 supervisor（`link.rs:266-356`，catch_unwind 每轮重建 runtime+Owner，≤8 次 500ms 退避，超限发布 Failed/BackendFailed 快照）+ bare role panic 兜底落盘 `oink-panic.log`（`logs.rs:272`）。
+- **端到端验证（dev 真实栈，真实 pulse monitor capture + Win11 对端在线）**：`pactl set-default-sink` 双向切换 → capture 重绑新 monitor（实测 ~330ms，≤2s 达标）、phase 保持 Forwarding、`forwarding_off_reason=null`、tone 在新默认上 `sent` 立即恢复增长；日志 `audio capture retired outcome=Rebuild restart_reason=Some("default output changed; following")`，无 panic。
+- **遗留**：控制线程死亡根因仍未定位（护栏只保证可见与自愈）；T12-a 其余项与第 5 项复测交用户（build 900008 安装态）。

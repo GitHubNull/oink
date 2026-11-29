@@ -256,6 +256,12 @@ trait AudioPlatform: Send + Sync {
     fn supports_default_following(&self) -> bool {
         false
     }
+    /// The capture is the live monitor of whatever sink is default and local
+    /// playback never stops (Linux), so a default-output switch moves the
+    /// capture to the new sink instead of ending the user's forwarding.
+    fn follows_default_output(&self) -> bool {
+        false
+    }
     fn default_output_id(&self) -> Option<String> {
         None
     }
@@ -361,6 +367,9 @@ impl AudioPlatform for SystemAudio {
     }
     fn supports_default_following(&self) -> bool {
         cfg!(target_os = "macos")
+    }
+    fn follows_default_output(&self) -> bool {
+        cfg!(target_os = "linux")
     }
     fn default_output_id(&self) -> Option<String> {
         #[cfg(target_os = "macos")]
