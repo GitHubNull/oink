@@ -176,15 +176,22 @@ fn restart_and_check(home: &Path, expected: usize) {
 fn fatal_host_panic_keeps_crash_recovery() {
     let _scenario = watchdog::Scenario::new(module_path!(), "fatal_host_panic_keeps_crash_recovery");
     let home = tempfile::tempdir().unwrap();
-    let mut child = Command::new(std::env::current_exe().unwrap())
+    let child = Command::new(std::env::current_exe().unwrap())
         .args(["exit_child", "--exact", "--nocapture"])
         .env("OINK_TEST_EXIT_HOME", home.path())
         .env("OINK_TEST_EXIT_PANIC", "1")
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
         .spawn()
         .unwrap();
     watchdog::phase(&format!("wait for synthetic-panic child pid={} to exit", child.id()));
-    let status = child.wait().unwrap();
-    assert!(!status.success());
+    let output = child.wait_with_output().unwrap();
+    assert!(!output.status.success());
+    // The panic is deliberate; capturing the pipes keeps the child's libtest
+    // FAILED block out of the harness stream, where a failure-name sweep over
+    // the workspace log would misread it as a real failure.
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("synthetic fatal host panic"), "{stderr}");
     restart_and_check(home.path(), 1);
 }
 
