@@ -570,6 +570,12 @@ async fn missing_permissions_block_then_recover_without_restart_scenario() {
         an.input_status().unwrap().resource_faults.keyboard,
         Some(oink_protocol::v1::dto::ResourceFaultCode::CaptureUnavailable)
     );
+    // The failed attach records its fault first; detaching the pre-revoke
+    // capture completes asynchronously in the capture loop.
+    wait_for("failed attach leaves no active capture", 3., || {
+        an.capture_active() != Some(true)
+    })
+    .await;
     assert!(an.capture_active() != Some(true));
     assert_eq!(an.overview().unwrap().service, ServiceState::Degraded);
 
