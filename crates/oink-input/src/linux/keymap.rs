@@ -2,6 +2,7 @@
 
 use oink_foundation::input::{KeyCode, MouseButton};
 
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(super) fn x_button(button: MouseButton) -> Option<u32> {
     Some(match button {
         MouseButton::Left => 1,
@@ -24,6 +25,7 @@ pub(crate) fn x_keycode(code: KeyCode) -> Option<u32> {
 
 /// X11 键码 → HID 用法（`x_keycode` 的反向）。evdev 43 同时对应 0x31/0x32，
 /// 反向扫描取先出现的 0x31。
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(super) fn hid_usage(keycode: u32) -> Option<KeyCode> {
     let evdev = u16::try_from(keycode.checked_sub(8)?).ok()?;
     (0x04..=0xE7)
