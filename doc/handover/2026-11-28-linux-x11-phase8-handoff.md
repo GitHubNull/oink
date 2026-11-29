@@ -114,3 +114,11 @@
 - **roles 二进制坑（后续代理注意）**：`.release-tools/linux-probes/dnd-roles` 是 11-17 旧协议版（R 帧字段数与现行 `linux_dnd_protocol.FIELDS` 不符，报 invalid report shape/status）；现行二进制用 `.release-tools/linux-probes/phase5-gate-2026-11-21/w7/bin/dnd-roles`（sha256 c157533e…，phase6 同哈希）。
 - **残留说明**：测试令牌 b3 留在本机剪贴板（原内容为空被覆盖前未备份——Windows 侧初始为空，本机侧为临时令牌链）；实栈 `oink-agent run` + UI（后台任务）仍在跑，供用户继续做链接方向/反向遗留复测，不需要时 `oink-agent stop` 或杀进程即可。C4 已于 11-29 闭环（§4）。
 - **仍属用户物理项**：仅 .deb 实际安装（阶段 8 产物 + 系统安装器）；C4 真浏览器拖拽（文字+链接）、键映射真键盘、虚影目视均已于 11-29 用户确认（§4/§5）。
+
+## 9. 2026-11-29 本机生产 .deb（手工补位，阶段 8 管线未建前）
+
+- **产物**：`.release-tools/dist/oink_0.3.7_amd64.deb`（gitignored），sha256 `1c1e66b97a8b22179e85f1004a7b0759418ac721f391206a4a36349e6d1eefed`，29.9MB；版本 0.3.7、**build 900002**（fork 序列：900001=0.3.5 Windows MSI，后续本机构建须单调递增）。
+- **配方**：`OINK_RELEASE_BUILD=900002 OINK_SOURCE_TREE_SHA256=041ae7c6…24f5`（provenance.source_tree_sha256 实算）→ `npm run build`（apps/oink）→ `cargo build --release --locked -p oink-ui --features custom-protocol --bin oink` → `cargo build --release --locked -p oink-agent --bins`（5m17s）。**UI 在 Linux 经 `exe.parent()/oink-backend` 拉起后端**（service.rs start_once），故载荷=三二进制 `oink`/`oink-backend`/`oink-agent` + `installed.json`（packaged() 门槛），布局 `/opt/oink/` + `/usr/bin/oink` 符号链接 + desktop 文件 + hicolor 图标 32/128/256/512。
+- **control 契约**（oink 自家 local_deb 校验，缺一不可）：`Package: oink`、`Architecture: amd64`、`Version`（semver，防降级）、`X-Oink-Build`（数值 1..2^31）、`X-Oink-Source-Tree`（64 小写 hex）。Depends 依据 ldd 全闭包 **+ dlopen 审计**：`libxtst6` 必须显式列出（XTEST 注入走 x11_dl dlopen，ldd 不可见，缺了核心输入注入静默失效）；音频纯 libpulse 无外部 CLI 依赖。
+- **验收**：契约复算 5/5 PASS；`cargo test -p oink-agent local_deb` 7/7（含真 dpkg-deb live staging）；`dpkg-deb -x` 解包裸跑 `oink-agent --version`=0.3.7（版本嵌入证实）；三二进制 ldd 零缺失；目录 755/文件 644/二进制 755；`--root-owner-group`。
+- **边界**：未签名、无 maintainer scripts（桌面/图标缓存靠 dpkg trigger 自动刷新）、仅 dpkg 系发行版、本机用途；安装前须退出 dev 栈（共享 `~/.local/share/oink` 与实例锁）。
