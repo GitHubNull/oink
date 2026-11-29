@@ -11,18 +11,15 @@ fn emit(value: &serde_json::Value) {
 }
 
 fn main() {
-    let seconds = std::env::args()
-        .position(|arg| arg == "--seconds")
-        .and_then(|index| std::env::args().nth(index + 1))
-        .and_then(|value| value.parse::<u64>().ok())
-        .unwrap_or(14);
     #[cfg(not(target_os = "linux"))]
-    {
-        emit(&serde_json::json!({"stage": "unsupported_platform"}));
-        return;
-    }
+    emit(&serde_json::json!({"stage": "unsupported_platform"}));
     #[cfg(target_os = "linux")]
     {
+        let seconds = std::env::args()
+            .position(|arg| arg == "--seconds")
+            .and_then(|index| std::env::args().nth(index + 1))
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(14);
         let config = oink_audio::dsp::Config::opus_10ms();
         let Ok((encoder, mut output)) = oink_audio::source::channel(config, 100, false) else {
             emit(&serde_json::json!({"stage": "channel_error"}));

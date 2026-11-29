@@ -228,6 +228,10 @@ pub(crate) fn start(remote: &oink_agent::remote::RemoteApi, messages: Messages) 
                         let _ = child.wait();
                     });
                 }
+                #[cfg(any(target_os = "linux", test))]
+                Step::Autostart | Step::Integrations | Step::RemoveData => {
+                    unreachable!("Linux-only step in the macOS sequence")
+                }
             }
             Ok(())
         })();

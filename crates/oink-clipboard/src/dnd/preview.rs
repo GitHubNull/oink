@@ -173,7 +173,8 @@ fn entry(path: String, is_dir: bool) -> FileEntry {
 }
 
 /// Synthetic shared 3x2 PNG: red/green/white above blue/yellow/transparent.
-#[cfg(all(test, debug_assertions))]
+#[cfg(test)]
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(crate) fn asymmetric_png() -> Vec<u8> {
     vec![
         137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 3, 0, 0, 0, 2, 8, 6, 0, 0, 0, 157, 116,
