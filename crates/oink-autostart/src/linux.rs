@@ -29,17 +29,24 @@ fn autostart_dir_from_env() -> Option<PathBuf> {
     autostart_dir(std::env::var_os("XDG_CONFIG_HOME"), std::env::var_os("HOME"))
 }
 
-/// The current process may register only when it is the packaged GUI binary;
-/// the backend (`oink-backend`), the CLI and development trees must not create
-/// login entries that outlive or contradict an installation.
+/// The registering process may be the packaged GUI binary itself or the
+/// backend/CLI beside it — on Linux the settings API is served by
+/// `oink-backend`, so requiring the caller to *be* the GUI would refuse every
+/// installed layout. What must exist is the packaged GUI binary they resolve
+/// to; development trees still fail the `installed.json` marker check.
 fn classify_exe(exe: &Path) -> Result<PathBuf, LaunchAtLoginProblem> {
-    if exe.file_name() != Some(std::ffi::OsStr::new(GUI_EXE)) {
+    let gui = if exe.file_name() == Some(std::ffi::OsStr::new(GUI_EXE)) {
+        exe.to_path_buf()
+    } else {
+        exe.with_file_name(GUI_EXE)
+    };
+    if !gui.is_file() {
         return Err(LaunchAtLoginProblem::MainAppRequired);
     }
-    if !exe.is_file() || !exe.with_file_name("installed.json").is_file() {
+    if !gui.with_file_name("installed.json").is_file() {
         return Err(LaunchAtLoginProblem::InstalledAppRequired);
     }
-    Ok(exe.to_path_buf())
+    Ok(gui)
 }
 
 fn ui_exe() -> Result<PathBuf, LaunchAtLoginProblem> {
@@ -202,11 +209,17 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let backend = root.path().join("oink-backend");
         std::fs::write(&backend, b"x").unwrap();
+        // No GUI beside the caller: nothing a login entry could launch.
         assert_eq!(classify_exe(&backend), Err(P::MainAppRequired));
         let exe = fake_install(root.path());
+        // A development tree (GUI without the install marker) stays refused,
+        // whether the caller is the GUI itself or the backend beside it.
         assert_eq!(classify_exe(&exe), Err(P::InstalledAppRequired));
+        assert_eq!(classify_exe(&backend), Err(P::InstalledAppRequired));
         package(&exe);
         assert_eq!(classify_exe(&exe), Ok(exe.clone()));
+        // The installed backend registers the sibling GUI, never itself.
+        assert_eq!(classify_exe(&backend), Ok(exe.clone()));
     }
 
     #[test]
