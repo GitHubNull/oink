@@ -19,7 +19,7 @@ TREE = 'a' * 64
 
 class Depends(unittest.TestCase):
     def test_dlopen_audit_is_always_present_and_unknown_sonames_fail(self):
-        with patch.object(D, 'needed_sonames', return_value=['libwebkit2gtk-4.1.so.37', 'libc.so.6']):
+        with patch.object(D, 'needed_sonames', return_value=['libwebkit2gtk-4.1.so.0', 'libc.so.6']):
             packages = D.depends_for(['binary'])
         self.assertIn('libwebkit2gtk-4.1-0', packages)
         self.assertIn('libxtst6', packages)
