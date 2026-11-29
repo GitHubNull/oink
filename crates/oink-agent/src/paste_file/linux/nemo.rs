@@ -30,11 +30,13 @@ fn apply_in(ui: &Path, register: bool, language: &str, data_home: Option<&Path>)
 
 /// One action covers file and directory selections (`%f` is their path and
 /// the backend resolves a selected file to its parent); the background
-/// action receives the folder itself via `%P`.
+/// action receives the folder itself via `%P`. Placeholders must stay quoted:
+/// Nemo word-splits the expanded command line, and unquoted paths containing
+/// spaces arrive as several argv entries.
 pub(super) fn action_contents(ui: &Path, language: &str, background: bool) -> String {
     let (selection, argument) = if background { ("None", "%P") } else { ("s", "%f") };
     format!(
-        "[Nemo Action]\nName={name}\nExec=\"{exe}\" --paste-as-file {argument}\nSelection={selection}\nExtensions=any;\n",
+        "[Nemo Action]\nName={name}\nExec=\"{exe}\" --paste-as-file \"{argument}\"\nSelection={selection}\nExtensions=any;\n",
         name = title(language),
         exe = ui.display(),
     )
@@ -64,12 +66,15 @@ mod tests {
         let exe = Path::new("/opt/oink/oink");
         let item = action_contents(exe, "zh-Hans", false);
         assert!(item.contains("Name=粘贴为文件"), "{item}");
-        assert!(item.contains("Exec=\"/opt/oink/oink\" --paste-as-file %f"), "{item}");
+        assert!(
+            item.contains("Exec=\"/opt/oink/oink\" --paste-as-file \"%f\""),
+            "{item}"
+        );
         assert!(item.contains("Selection=s"), "{item}");
         assert!(item.contains("Extensions=any;"), "{item}");
         let background = action_contents(exe, "en", true);
         assert!(background.contains("Name=Paste as File"), "{background}");
-        assert!(background.contains("--paste-as-file %P"), "{background}");
+        assert!(background.contains("--paste-as-file \"%P\""), "{background}");
         assert!(background.contains("Selection=None"), "{background}");
     }
 

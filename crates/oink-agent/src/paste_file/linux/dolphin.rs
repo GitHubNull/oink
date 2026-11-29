@@ -32,7 +32,7 @@ fn apply_in(ui: &Path, register: bool, language: &str, data_home: Option<&Path>)
 
 fn menu_contents(ui: &Path, language: &str) -> String {
     format!(
-        "[Desktop Entry]\nType=Service\nServiceTypes=KonqPopupMenu/Plugin\nMimeType=all/allfiles;inode/directory;\nActions=OinkPasteAsFile;\nX-KDE-Priority=TopLevel\n\n[Desktop Action OinkPasteAsFile]\nName={name}\nExec=\"{exe}\" --paste-as-file %f\nIcon=edit-paste\n",
+        "[Desktop Entry]\nType=Service\nServiceTypes=KonqPopupMenu/Plugin\nMimeType=all/allfiles;inode/directory;\nActions=OinkPasteAsFile;\nX-KDE-Priority=TopLevel\n\n[Desktop Action OinkPasteAsFile]\nName={name}\nExec=\"{exe}\" --paste-as-file \"%f\"\nIcon=edit-paste\n",
         name = title(language),
         exe = ui.display(),
     )
@@ -49,7 +49,10 @@ mod tests {
         assert!(menu.contains("MimeType=all/allfiles;inode/directory;"), "{menu}");
         assert!(menu.contains("Actions=OinkPasteAsFile;"), "{menu}");
         assert!(menu.contains("Name=粘贴为文件"), "{menu}");
-        assert!(menu.contains("Exec=\"/opt/oink/oink\" --paste-as-file %f"), "{menu}");
+        assert!(
+            menu.contains("Exec=\"/opt/oink/oink\" --paste-as-file \"%f\""),
+            "{menu}"
+        );
     }
 
     #[test]

@@ -97,7 +97,7 @@ fn without_ours(contents: &str) -> Option<String> {
 
 fn action_block(ui: &Path, language: &str) -> String {
     format!(
-        "<action>\n\t<icon>edit-paste</icon>\n\t<name>{name}</name>\n\t<command>\"{exe}\" --paste-as-file %f</command>\n\t<patterns>*</patterns>\n\t<directories/>\n\t<files/>\n</action>\n",
+        "<action>\n\t<icon>edit-paste</icon>\n\t<name>{name}</name>\n\t<command>\"{exe}\" --paste-as-file \"%f\"</command>\n\t<patterns>*</patterns>\n\t<directories/>\n\t<files/>\n</action>\n",
         name = xml(title(language)),
         exe = xml(&ui.display().to_string()),
     )
@@ -127,7 +127,7 @@ mod tests {
         let merged = std::fs::read_to_string(dir.join("uca.xml")).unwrap();
         assert!(merged.contains("Open Terminal Here"), "{merged}");
         assert!(merged.contains("<name>粘贴为文件</name>"), "{merged}");
-        assert!(merged.contains("\"/opt/oink/oink\" --paste-as-file %f"), "{merged}");
+        assert!(merged.contains("\"/opt/oink/oink\" --paste-as-file \"%f\""), "{merged}");
         assert!(
             merged.contains("<directories/>") && merged.contains("<files/>"),
             "{merged}"
@@ -194,6 +194,9 @@ mod tests {
     #[test]
     fn command_paths_escape_xml_entities() {
         let block = action_block(Path::new("/opt/o&ink/oink"), "en");
-        assert!(block.contains("\"/opt/o&amp;ink/oink\" --paste-as-file %f"), "{block}");
+        assert!(
+            block.contains("\"/opt/o&amp;ink/oink\" --paste-as-file \"%f\""),
+            "{block}"
+        );
     }
 }
