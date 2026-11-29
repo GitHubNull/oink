@@ -200,6 +200,18 @@ def main():
     if macos:
         from macos_imports import verify_imports
         verify_imports([output / name for name in names], IDENTITY['macos_minimum'])
+    if spec['packager'] == 'linux-deb':
+        # The shared release policy embeds DWARF (debug=1, strip=none); macOS
+        # splits it at compile time and Windows emits PDBs, so Linux must split
+        # here or the shipped binaries carry every line table (3x package size).
+        # Symtab stays: panic/capsule messages resolve names without .debug.
+        for name in names:
+            binary = output / name
+            if a.symbols_output:
+                debug = a.symbols_output.resolve() / 'linux' / f'{name}.debug'
+                debug.parent.mkdir(parents=True, exist_ok=True)
+                run('objcopy', '--only-keep-debug', binary, debug)
+            run('objcopy', '--strip-debug', binary)
     if source_tree_sha256(ROOT, inventory) != a.source_tree_sha256:
         raise RuntimeError('Source tree changed during build; rebuild the recorded tree')
     verify_binaries([output / name for name in names], a.windows_update_test_feed)
