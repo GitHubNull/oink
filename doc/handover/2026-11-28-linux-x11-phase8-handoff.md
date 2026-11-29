@@ -61,9 +61,12 @@
 - `oink_dnd_x11` 轨迹（`/tmp/oink-live-agent.log`，11-28 晚用户复测共 26 个会话）：Chrome 外来拖拽会话完整走通 `kind=10`（version=5，types 7–12）→ `kind=14 result=1 reps=7–12 bytes=1600–1851 elapsed_us≈8.6ms` → `kind=13 accepted=1`；Firefox 双向同时正常。
 - 后续取证入口：检索 `"oink_dnd_x11"` 行（UTC，+8 换算），正常序列 15→10→14→12→13→16（probe→enter→capture→drop→finish→unprobe_source）。
 
-### 4.3 遗留项（唯一，独立登记，未修）
+### 4.3 反向 Win11→Linux Chrome 页面区拖放（已闭环，2026-11-29）
 
-- **反向 Win11→Linux：Chrome 链接拖到 Linux Chrome 页面区不打开**（拖到地址栏可以；拖到 Linux Firefox 可以；从 Linux Firefox 拖到 Win11 Chrome 也可以）。本机 own-drag 轨迹里对应落点 `OwnStatus result=0`（目标拒绝），属 Linux Chrome 作为 XDND 目标接收侧的问题，与 C4 数据/投递管线无关。下一步排查。
+- **现象**：Chrome 链接拖到 Linux Chrome 页面区不打开（地址栏可以；Firefox 双向可以）。own-drag 轨迹落点 `OwnStatus result=0`。
+- **根因（kind=30 serve 轨迹证实）**：Chromium 作为 XDND 目标时，每个在抓取链未完成期间到达的 XdndPosition 都会重置其格式抓取队列；oink 此前的连续 Position（120ms + 移动）把 8 格式抓取链（约 350ms）反复清零，uri-list 永远抓不到 → 渲染进程 `ContainsURL()` false → 全部裁决拒绝。Firefox 不预取全部格式，故不受影响。
+- **修复 `09f8c18`**：Position 串行化（上一枚 XdndStatus 未回不发下一枚）；被拒裁决给同点最多 3 次复评（渲染进程 accept 晚抓取完成一个往返到达）；松手时对未裁决目标等 600ms 宽限。诊断侧 `cd1ee87`：XdndSelection 每次转换发 kind=30 纯数值事件（class/result/bytes/elapsed_us）。
+- **验证**：私有 Xephyr 连续移动场景 4/4 失败 → 全过（DOM 含 text/uri-list 且导航）；2026-11-29 用户真机复测 5 项全过（Chrome 页面区/地址栏、Firefox 页面、文本编辑器、Nemo 文件）。
 
 ## 5. 真会话复测清单（用户按需）
 
