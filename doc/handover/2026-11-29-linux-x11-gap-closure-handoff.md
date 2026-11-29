@@ -50,6 +50,13 @@
 - 线索：机制可移植——oink 已有 XTEST 注入（代输通道）与 logind 交互先例；缺口=Linux 凭证存储后端（建议 Secret Service/zbus，评估现有依赖树）+ 锁屏状态检测（org.freedesktop.ScreenSaver/logind）+ typing 的 Linux 臂。**安全敏感**：凭证永不落明文、不进日志/诊断（现 Password 类型已 redacted+zeroize，沿用该模式）。
 - 验收：设计评审先行（存储后端+锁屏检测选型写进方案）；实现后真机锁屏场景用户验收；凭证零落盘明文（结构级检查）。
 
+**T7b Linux 登录前（pre-login）键鼠共享——架构级缺口，用户 2026-11-29 实感提出**
+- 现状：Linux oink 是纯用户会话应用，XDG autostart 也在登录后才拉起；登录界面（显示管理器的 X 会话）里无任何 oink 进程——两边都在登录界面时键鼠共享无解，"Linux 已登录→对端登录界面"方向可用但反向死局。
+- 对照：Windows 有完整 pre-login 架构（`crates/oink-winsvc/src/platform/prelogin.rs`+`prelogin_policy.rs`，设计文档 `docs/design/winsvc.md`"登录前后台"）——SYSTEM 服务在用户登录前监督 `oink.exe --prelogin`，机器级身份（HKLM 认领+`%ProgramData%` 保护快照，管理员批准一次）；autoUnlock/credential provider 配套（T7）。Linux 无任何对应物。
+- 线索（仅方向，方案须先行评审）：systemd 系统服务 + 显示管理器 X 会话接入（MDM/LightDM/GDM 各自的 X server 与 XAUTHORITY 获取，root 上下文）+ 机器级身份存储（`/var/lib/oink` root-only，对照 winsvc 快照/DACL 语义）+ 与 XDG autostart 的所有权互斥（同一时刻只有一个身份）；X 之外（Wayland DM）不在范围。安全模型比照 winsvc：用户目录永不由 root 写、快照单向（work 不回拷）。
+- 验收：设计评审（含威胁模型）先行；实现后在 MDM 登录界面真机验收双向键鼠；与 T7 联动（登录界面输密码=typing 通道复用）。
+- 过渡方案（已告知用户）：本机自动登录 / PiKVM / 物理键鼠。
+
 ### P3 工程/发布管线类（阶段 8 主体）
 
 **T8 打包管线工具化（当前为手工补位）**
