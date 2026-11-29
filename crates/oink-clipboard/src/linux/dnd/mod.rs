@@ -24,7 +24,7 @@ mod own;
 mod run;
 mod source;
 mod target;
-mod trace;
+pub(crate) mod trace;
 mod window;
 
 /// Reply deadline for commands the drag thread must acknowledge.

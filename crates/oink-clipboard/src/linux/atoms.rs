@@ -38,6 +38,8 @@ pub(crate) struct Atoms {
     pub atom_type: u64,
     pub oink_selection: u64,
     pub oink_timestamp: u64,
+    /// XDND drag selection; serve outcomes on it feed the dnd trace.
+    pub xdnd: u64,
 }
 
 impl Atoms {
@@ -52,6 +54,7 @@ impl Atoms {
             "ATOM",
             OINK_SELECTION,
             OINK_TIMESTAMP,
+            "XdndSelection",
         ];
         let atoms = conn.intern(&names)?;
         Ok(Self {
@@ -64,6 +67,7 @@ impl Atoms {
             atom_type: atoms[6],
             oink_selection: atoms[7],
             oink_timestamp: atoms[8],
+            xdnd: atoms[9],
         })
     }
 }

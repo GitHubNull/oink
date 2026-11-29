@@ -185,6 +185,7 @@ fn x11_dnd_numeric_field(name: &str) -> bool {
             | "truncated"
             | "width"
             | "height"
+            | "class"
     )
 }
 fn windows_drop_formats(value: &str) -> bool {
@@ -1829,11 +1830,13 @@ mod tests {
             tracing::info!(target: "oink_dnd_x11", kind = 14_u8, session = 7_u64, result = 1_u8,
                 reps = 3_u32, bytes = 2048_u64, elapsed_us = 55_u64, positions = 9_u32,
                 held = 1_u8, accepted = 1_u8, width = 24_u64, height = 24_u64);
+            tracing::info!(target: "oink_dnd_x11", kind = 30_u8, class = 2_u8, result = 0_u8,
+                bytes = 57_u64, elapsed_us = 12_u64);
             tracing::info!(target: "unrelated", session = 7_u64, kind_mask = 19_u32,
                 version = 5_u32, positions = 9_u32);
         });
         let rows = lock(&rows);
-        assert_eq!(rows.len(), 3);
+        assert_eq!(rows.len(), 4);
         assert_eq!(rows[0].0.len(), 6);
         for (name, value) in [
             ("kind", 10.),
@@ -1848,8 +1851,19 @@ mod tests {
         assert!(rows[0].1.is_empty());
         assert_eq!(rows[1].0.len(), 11);
         assert!(rows[1].1.is_empty());
-        assert!(rows[2].0.is_empty());
+        assert_eq!(rows[2].0.len(), 5);
+        for (name, value) in [
+            ("kind", 30.),
+            ("class", 2.),
+            ("result", 0.),
+            ("bytes", 57.),
+            ("elapsed_us", 12.),
+        ] {
+            assert!(rows[2].0.contains(&(name.into(), value)), "{name}");
+        }
         assert!(rows[2].1.is_empty());
+        assert!(rows[3].0.is_empty());
+        assert!(rows[3].1.is_empty());
     }
 
     #[test]

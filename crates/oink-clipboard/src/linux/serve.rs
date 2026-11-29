@@ -1,9 +1,11 @@
 //! Selection serving for the X11 owner: ICCCM conversion replies, direct and
 //! INCR transfers, MULTIPLE fan-out, and lazy source resolution on workers.
-use crate::linux::atoms::Atoms;
+use crate::linux::atoms::{self, Atoms};
 use crate::linux::binding::Source;
+use crate::linux::dnd::trace;
 use crate::linux::sys::Wakeup;
 use crate::linux::x11::{self, Conn};
+use crate::model::StandardFormat;
 use std::collections::HashMap;
 use std::io;
 use std::sync::{Arc, mpsc};
@@ -22,6 +24,7 @@ pub(super) struct JobDone {
     requestor: u64,
     property: u64,
     target: u64,
+    started: Instant,
     result: io::Result<Vec<u8>>,
 }
 
@@ -116,6 +119,7 @@ fn serve(conn: &Conn, atoms: &Atoms, ctx: &Context, state: &mut State, request: 
         request.property
     };
     if request.time != 0 && request.time < u64::from(timestamp) {
+        report(conn, ctx.selection, atoms, request.target, 11, 0, 0);
         refuse(conn, ctx.selection, request.requestor, request.target);
         return;
     }
@@ -138,8 +142,9 @@ fn serve(conn: &Conn, atoms: &Atoms, ctx: &Context, state: &mut State, request: 
                 target: request.target,
                 property,
                 generation,
+                started: Instant::now(),
             };
-            spawn_job(conn, ctx, state, job, read);
+            spawn_job(conn, atoms, ctx, state, job, read);
         }
         None => control_target(conn, atoms, ctx.selection, state, request, property),
     }
@@ -322,10 +327,12 @@ struct Job {
     target: u64,
     property: u64,
     generation: u64,
+    started: Instant,
 }
 
 fn spawn_job(
     conn: &Conn,
+    atoms: &Atoms,
     ctx: &Context,
     state: &mut State,
     job: Job,
@@ -333,6 +340,7 @@ fn spawn_job(
 ) {
     let (requestor, target) = (job.requestor, job.target);
     if state.jobs >= MAX_JOBS {
+        report(conn, ctx.selection, atoms, target, 12, 0, 0);
         refuse(conn, ctx.selection, requestor, target);
         return;
     }
@@ -348,19 +356,23 @@ fn spawn_job(
                 requestor,
                 property: job.property,
                 target,
+                started: job.started,
                 result,
             });
             wake.wake();
         });
     if spawned.is_err() {
         state.jobs -= 1;
+        report(conn, ctx.selection, atoms, target, 12, 0, 0);
         refuse(conn, ctx.selection, requestor, target);
     }
 }
 
 pub(super) fn finish_job(conn: &Conn, atoms: &Atoms, selection: u64, state: &mut State, done: JobDone) {
     state.jobs = state.jobs.saturating_sub(1);
+    let elapsed_us = u64::try_from(done.started.elapsed().as_micros()).unwrap_or(u64::MAX);
     if !matches!(state.ownership.as_ref(), Some(ownership) if ownership.generation == done.generation) {
+        report(conn, selection, atoms, done.target, 13, 0, elapsed_us);
         return;
     }
     match done.result {
@@ -371,8 +383,33 @@ pub(super) fn finish_job(conn: &Conn, atoms: &Atoms, selection: u64, state: &mut
                 target: done.target,
             };
             write_target(conn, atoms, selection, state, &reply, &data);
+            report(conn, selection, atoms, done.target, 0, data.len() as u64, elapsed_us);
         }
-        Err(_) => refuse(conn, selection, done.requestor, done.target),
+        Err(error) => {
+            let reason = crate::content::reason(&error) as u8 + 1;
+            report(conn, selection, atoms, done.target, reason, 0, elapsed_us);
+            refuse(conn, selection, done.requestor, done.target);
+        }
+    }
+}
+
+/// XdndSelection conversion outcome for the numeric dnd trace; other
+/// selections (CLIPBOARD) stay out to keep the budget for drag sessions.
+fn report(conn: &Conn, selection: u64, atoms: &Atoms, target: u64, result: u8, bytes: u64, elapsed_us: u64) {
+    if selection != atoms.xdnd {
+        return;
+    }
+    trace::serve(class_of(conn, target), result, bytes, elapsed_us);
+}
+
+/// Class folds the requested target into the documented trace families
+/// without letting atom names reach the trace.
+fn class_of(conn: &Conn, target: u64) -> u8 {
+    match conn.atom_name(target).as_deref().and_then(atoms::standard) {
+        Some(StandardFormat::Text) => 0,
+        Some(StandardFormat::Html) => 1,
+        Some(StandardFormat::Url) => 2,
+        _ => 3,
     }
 }
 

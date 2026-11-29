@@ -55,6 +55,11 @@ enum Kind {
     /// carries the reason code (1 = requestor setup, 2 = selection unowned,
     /// 3 = every offered type unreadable).
     CaptureFail = 28,
+    /// XdndSelection conversion outcome. `class` folds the requested target
+    /// (0 text, 1 html, 2 uri-list, 3 other); `result` 0 wrote the property,
+    /// 1..=10 refusal reason (Unavailable discriminant + 1), 11 timestamp
+    /// gate, 12 job budget or spawn failure, 13 stale generation drop.
+    Serve = 30,
 }
 
 fn admit_in(window: &mut (Instant, u32)) -> Option<bool> {
@@ -234,6 +239,13 @@ pub(super) fn capture_failed(session: u64, reason: u8) {
     let Some(truncated) = admitted() else { return };
     tracing::info!(target: "oink_dnd_x11", kind = Kind::CaptureFail as u8, session,
         result = reason, truncated, "dnd x11");
+}
+
+/// XdndSelection conversion outcome; see [`Kind::Serve`] for the codes.
+pub(crate) fn serve(class: u8, result: u8, bytes: u64, elapsed_us: u64) {
+    let Some(truncated) = admitted() else { return };
+    tracing::info!(target: "oink_dnd_x11", kind = Kind::Serve as u8, class,
+        result, bytes, elapsed_us, truncated, "dnd x11");
 }
 
 #[cfg(test)]
