@@ -8,8 +8,19 @@ use oink_agent::backend::{PanelAnchor, PanelRect};
 use oink_agent::config::UiLanguage;
 use tauri::{AppHandle, PhysicalPosition, PhysicalRect};
 
-const TRAY_ID: &str = "main";
+const TRAY_ID: &str = "oink";
 const WATCHER: &str = "org.kde.StatusNotifierWatcher";
+
+/// tray-icon names its temp files `<dir>/tray-icon-{id}-{counter}.png`, so apps
+/// sharing the default `$XDG_RUNTIME_DIR/tray-icon` directory under the same
+/// tray id silently overwrite each other's icon file, and the panel keeps
+/// loading the announced path. Keep ours in a private directory.
+fn temp_dir(runtime_dir: Option<std::ffi::OsString>) -> std::path::PathBuf {
+    runtime_dir
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir)
+        .join("oink")
+}
 
 pub(crate) fn install(app: &AppHandle) {
     if !watcher_available() {
@@ -27,6 +38,7 @@ pub(crate) fn install(app: &AppHandle) {
         .icon(icon)
         .tooltip("Oink")
         .show_menu_on_left_click(true)
+        .temp_dir_path(temp_dir(std::env::var_os("XDG_RUNTIME_DIR")))
         .build(app)
     {
         tracing::warn!(%error, "Linux tray could not be created");
@@ -165,5 +177,13 @@ mod tests {
             }
         );
         assert_eq!(anchor.scale_factor, 1.5);
+    }
+
+    #[test]
+    fn tray_icon_files_live_outside_the_shared_tray_dir() {
+        let dir = temp_dir(Some("/run/user/1000".into()));
+        assert_eq!(dir, std::path::PathBuf::from("/run/user/1000/oink"));
+        let fallback = temp_dir(None);
+        assert_eq!(fallback, std::env::temp_dir().join("oink"));
     }
 }
