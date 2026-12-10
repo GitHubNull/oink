@@ -83,6 +83,7 @@
 9. **Wayland-only 下跳过 claim**（`e94174c`）：修复前打开开关仍会弹 polkit 授权并 enable 单元，违背决策 4「安静待命」；现 `apply_layers` 在 `wayland_only` 时不调 `claim()`（测试用 panic 断言 claim 不被调用），用户层注册不变，UI 提示与隐藏授权按钮一致。
 10. **`wayland_only()` 用户态误报**（`1e530ba`，装机后实测发现）：用户后端以普通用户身份调 `wayland_only()`，LightDM 的 `/var/run/lightdm/root`（0700 root）使其 `discover()` 必然失败，X11 会话被误判 Wayland-only——UI 显示「Wayland 不支持」且不弹授权。修复：新增 `has_x_server()` 只看 Xorg/X 进程存在性（不看 auth），`discover()` 仍只用于 root supervisor。**教训：任何面向 UI 的 /proc 探测都要按调用者权限设计，测试 fixture 的 auth 文件由测试进程自建，模拟不出 root-only auth**。
 11. **注销残留会话永久 closing**（`b0d4bf6`，装机实测发现）：geoclue demo agent / printer applet 等桌面辅助进程注销后以 PPID=1 残留，logind 会话停在 `State=closing` 永不 `Removed`（`last` 可见会话已 logout、`loginctl` 可见 closing），互斥判定误当作人类会话 → greeter 期间 worker 永不启动、journal 只有一行 Started。修复：读取 logind 会话 `State` 属性，`closing` 不计入人类会话（未知状态仍保守阻止）。**排查手法：`last -x` 看登录历史、`loginctl show-session <id> -p Class,Type,State` 看 closing、`journalctl -u systemd-logind` 看 “Waiting for processes to exit” 且无 “Removed session”，cgroup.procs 定位挂住进程**。
+12. **worker 拉起 root 会话总线**（`f23c53e`，装机实测发现）：pre-login worker 的 GTK/GIO 依赖在缺 `DBUS_SESSION_BUS_ADDRESS` 时经 greeter X11 autolaunch 拉起 **root dbus-daemon**，并 D-Bus 激活 `at-spi`、`gvfsd`、`xdg-desktop-portal` 等 root 会话服务（Cinnamon 屏保被以 root 激活并报 `loginctl show-user root`）。修复：worker env 加 `DBUS_SESSION_BUS_ADDRESS=disable:`、`GTK_A11Y=none`、`NO_AT_BRIDGE=1`，e2e 断言三变量；accept 脚本新增「服务 cgroup 只允许 supervisor/worker」审计。**教训：任何在图形会话里运行的进程都要显式切断会话总线，libdbus 的 X11 autolaunch 会自动以当前用户身份拉起服务**。
 
 ## 8. 用户红线与禁止事项
 

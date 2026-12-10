@@ -108,6 +108,9 @@ LightDM 的 auth 目录是 0700 root，用户态 `discover()` 必然读不到，
 语义——无 IPC、无 tray、无 UI、无剪贴板；输入捕获/注入走现有 X11 后端（XTEST + XI2），
 `mode_switch_in_callback=false`、`capture_reports_key_repeat=true`、`cursor_trail=false`；
 SIGTERM/SIGINT 由 `AgentHost` 的 `Termination` 监听优雅停机。
+worker 环境显式禁用会话总线（`DBUS_SESSION_BUS_ADDRESS=disable:`、`GTK_A11Y=none`、
+`NO_AT_BRIDGE=1`）：否则 libdbus 会经 greeter 的 X11 自动拉起 **root 会话总线**，并由 D-Bus
+激活 at-spi/gvfs/xdg portal 全套 root 会话服务（实测事故，`f23c53e` 修复）。
 
 ### 3.5 与 T7（autoUnlock）联动（评审点 B 定稿）
 
