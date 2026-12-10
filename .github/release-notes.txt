@@ -1,17 +1,16 @@
-Oink 0.4.0 adds the Interface Wiring canvas for routing system audio and microphones between computers.
+Oink 0.4.1 lets another computer use its keyboard and mouse on this Linux machine's sign-in screen, before anyone logs in.
 
 New
 
-- Interface Wiring canvas (cable icon on the display canvas): drag from a computer's audio output to another computer's audio input to choose where sound plays; drag microphone outputs to microphone inputs to share and fan out a microphone;
-- Multiple computers can feed one audio output (mixing), and one microphone can feed multiple receivers;
-- Select a wire and press Delete (or its × button), or use Disconnect all, to remove routes; dragging an occupied output or a single-wire input re-plugs the route;
-- Volume and mute controls on every port, card repositioning with alignment guides and grid snapping;
+- Linux: with "Launch at login" enabled, the sign-in screen (LightDM and MDM) joins your Oink network, so another computer can move the pointer and type the password there; the machine-level helper starts with the system, hands over to Oink as soon as you log in, and resumes when you log out;
+- The administrator authorization prompt appears once per machine; turning the switch off releases the machine-level access immediately, without a second confirmation;
+- When the sign-in screen can't be shared (Wayland-only display managers), Settings explains why instead of offering the authorization button;
 
 Fixes
 
-- Fixed a host holding an unused audio/microphone receiver seat (with no incoming wire) being wrongly blocked from forwarding with "A host receiving audio/microphone can't forward it".
+- Linux uninstall guidance now mentions that purging the package also removes the machine-level sign-in identity;
 
-Compatibility: 0.4.0 can connect to 0.3.0 and later.
+Compatibility: 0.4.1 can connect to 0.3.0 and later.
 
 ## Downloads
 
