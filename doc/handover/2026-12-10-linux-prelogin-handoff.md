@@ -28,7 +28,8 @@
 
 ## 4. 已验证证据（自动化）
 
-- `cargo test -p oink-linsvc -p oink-autostart -p oink-agent --all-targets`：全绿（`oink-linsvc` 22 项、`oink-autostart` 46 项、`oink-agent` 1200 项及集成测试）。
+- `cargo test -p oink-linsvc -p oink-autostart -p oink-agent --all-targets`：全绿（`oink-linsvc` 22 项、`oink-autostart` 46 项、`oink-agent` 1200+ 项及集成测试）。
+  - `prelogin::export_tests::platform_export::normal_exit_flushes_pending_snapshot_without_waiting_for_debounce`：用 `Node::prepare` + `FakeStore` 验证在 2s 防抖尚未触发时正常退出也会通过捕获的活 `store` 完成最终快照推送（修复重构引入的 `S::default()` `unreachable!` panic 回归，同时保护 Windows 与 Linux）。
   - `supervisor_end_to_end_claim_push_spawn_handoff_and_release`（0.55s）：临时目录 Layout + 伪 `/proc/42/cmdline`（`Xorg :99 -auth …`）+ 记录型 `TestUnits`（**不触碰宿主机 systemd**），走完 socket Status → claim → Snapshot 推送 → 子进程环境断言（`DISPLAY`/`XAUTHORITY`/`HOME`/`XDG_CACHE_HOME`/`OINK_PRELOGIN=1`）→ 用户登录 SIGTERM 回收 → 回到 greeter 退避复起（PID 变化）→ Release 停机 + `disable` 单元 + 退出清理 socket。
 - `cargo clippy -p oink-linsvc -p oink-autostart -p oink-agent -p oink-ui --all-targets -- -D warnings`：0 告警。
 - `python3 packaging/tests/test_linux_deb.py`：15 项 OK（含 `postinst` 无 `enable` 红线、`dpkg-deb -e` 校验 maintainer scripts 0755、`systemd-analyze verify` 正常/缺失跳过/坏单元拒绝）。
@@ -73,6 +74,7 @@
 4. **Wayland-only DM**：平台限制，不支持登录前键鼠；监督者安静待命，设置页显示提示并隐藏「授权」按钮。
 5. **greeter 密码代输**：已决策不做（凭证在用户 keyring，登录前不可用）；greeter 密码由共享键盘远程手动输入。
 6. **日志时间戳**：UTC（Z 后缀），对照本机口述时间需 +8。
+7. **Node 绑定的 Store 禁止实现 panic 型 `Default`**：`ExportTrigger` 存于非泛型 `NodeInner`，退出钩子须通过 `Arc<dyn Fn(&Path) + Send + Sync>` 捕获活 `store`（`exit_flush`），不能用 `S::default()` 重建（`6b4d823` 修复）。
 
 ## 8. 用户红线与禁止事项
 
@@ -97,4 +99,4 @@
 
 | 日期 | 代理 | 范围 | 结果 | 产物 |
 |---|---|---|---|---|
-| 2026-12-10 | Qoder | P1–P5 实现 + 自动化门禁 + 文档同步 | 代码完成，待用户 MDM 真机验收 | `crates/oink-linsvc/`、`oink-agent/src/prelogin/`、`packaging/linux/`、`oink_0.4.0-build900019_amd64.deb`、`.release-tools/{install,accept}-900019.sh` |
+| 2026-12-10 | Qoder | P1–P5 实现 + 退出导出修复 + 自动化门禁 + 文档同步 | `7bf0d28` 功能、`ecbf69e` 文档、`6b4d823` 退出导出修复（均未推送）；待用户 MDM 真机验收 | `crates/oink-linsvc/`、`oink-agent/src/prelogin/`、`packaging/linux/`、`oink_0.4.0-build900019_amd64.deb`、`.release-tools/{install,accept}-900019.sh` |
