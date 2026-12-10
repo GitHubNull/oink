@@ -14,7 +14,7 @@
 - 本机栈：Linux Mint Cinnamon + **LightDM**（Mint 21+ 默认；X11 greeter，Xorg
   `/usr/lib/xorg/Xorg :0 -auth /var/run/lightdm/root/:0`，auth 目录 0700 root），systemd 255，
   `systemd-analyze` 可用。设计文档早期写的「MDM」为旧版 Mint 栈，已更正。
-- 构建纪律：安装包必须从干净已提交树经 `build-support/build.py` 产出，`--source-commit` 取 `git rev-parse HEAD` 完整 40 位；本地构建号地板 `900017`，本轮最终使用 `900020`（`900018`/`900019` 均为含已修 bug 的作废包）。
+- 构建纪律：安装包必须从干净已提交树经 `build-support/build.py` 产出，`--source-commit` 取 `git rev-parse HEAD` 完整 40 位；本地构建号地板 `900017`，本轮最终使用 `900021`（`900018`/`900019`/`900020` 均为含已修 bug 的作废包）。
 - 未推送、未打 tag、未发版（push / tag / 合并 main 均需用户单独指令）。
 
 ## 3. 任务表
@@ -26,7 +26,7 @@
 | P3 | deb 打包（unit/policy/maintainer scripts/verify） | 已完成 | `packaging/linux/{oink-prelogin.service,com.hachiwii.oink.policy,postinst,prerm,postrm}`、`deb.py` |
 | P4 | UI 接线（复用开关、Wayland 提示、卸载 purge 引导） | 已完成 | `SettingsPage.tsx`、`UninstallControl.tsx`、四语 i18n |
 | P5 | 自动化门禁 | 已完成 | 见 §4 |
-| P6 | LightDM 真机验收（装包→认领→greeter 键鼠→登录/注销交接→释放→purge） | **待用户执行** | 见 §8 与 `.release-tools/accept-900020.sh` |
+| P6 | LightDM 真机验收（装包→认领→greeter 键鼠→登录/注销交接→释放→purge） | **待用户执行** | 见 §8 与 `.release-tools/accept-900021.sh` |
 
 ## 4. 已验证证据（自动化）
 
@@ -82,6 +82,7 @@
 8. **用户态 `store::status()` 权限链路**（`e94174c` 修复）：`identity/`（0700 root）不可被用户进程进入，修复前 `Machine::status()` 恒 `PermissionDenied → Rejected`——claim 后 UI 状态错误、快照导出链 `enabled()` 失败导致快照永不推送（worker 永不启动）、关开关跳过 release 残留 enabled。修复：`status()` 对 `PermissionDenied` 降级为 `snapshot=false`（UI 只用 `enabled/owner`，root 侧 supervisor 不受影响），用 identity 目录内 symlink（同 `ErrorKind`）模拟 EACCES 做回归测试。**教训：store 测试里 claim/push 的文件由测试进程自己创建（owner==caller），模拟不出「root 创建、用户读取」——跨权限面必须用错误类型注入**。
 9. **Wayland-only 下跳过 claim**（`e94174c`）：修复前打开开关仍会弹 polkit 授权并 enable 单元，违背决策 4「安静待命」；现 `apply_layers` 在 `wayland_only` 时不调 `claim()`（测试用 panic 断言 claim 不被调用），用户层注册不变，UI 提示与隐藏授权按钮一致。
 10. **`wayland_only()` 用户态误报**（`1e530ba`，装机后实测发现）：用户后端以普通用户身份调 `wayland_only()`，LightDM 的 `/var/run/lightdm/root`（0700 root）使其 `discover()` 必然失败，X11 会话被误判 Wayland-only——UI 显示「Wayland 不支持」且不弹授权。修复：新增 `has_x_server()` 只看 Xorg/X 进程存在性（不看 auth），`discover()` 仍只用于 root supervisor。**教训：任何面向 UI 的 /proc 探测都要按调用者权限设计，测试 fixture 的 auth 文件由测试进程自建，模拟不出 root-only auth**。
+11. **注销残留会话永久 closing**（`b0d4bf6`，装机实测发现）：geoclue demo agent / printer applet 等桌面辅助进程注销后以 PPID=1 残留，logind 会话停在 `State=closing` 永不 `Removed`（`last` 可见会话已 logout、`loginctl` 可见 closing），互斥判定误当作人类会话 → greeter 期间 worker 永不启动、journal 只有一行 Started。修复：读取 logind 会话 `State` 属性，`closing` 不计入人类会话（未知状态仍保守阻止）。**排查手法：`last -x` 看登录历史、`loginctl show-session <id> -p Class,Type,State` 看 closing、`journalctl -u systemd-logind` 看 “Waiting for processes to exit” 且无 “Removed session”，cgroup.procs 定位挂住进程**。
 
 ## 8. 用户红线与禁止事项
 

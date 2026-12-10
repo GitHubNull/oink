@@ -95,8 +95,9 @@ LightDM 的 auth 目录是 0700 root，用户态 `discover()` 必然读不到，
   socket 发 `Release` 帧，监督者校验 `SO_PEERCRED` uid == `owner_uid` 后停止 worker、清空
   `identity/`、并 `systemctl disable oink-prelogin.service`（不带 `--now`，避免杀掉自身 cgroup）。
 - 互斥（`crates/oink-linsvc/src/session.rs`）：logind `ListSessions` + `Class == "user"`
-  （D-Bus 不可达时 utmp 兜底；uid < 1000 与 gdm/lightdm/mdm/sddm/root 不计），**或**存在
-  非 root `oink-backend` 进程（解析 `/proc/<pid>/status` 的 `Uid:`，排除监督者自己的子进程）
+  （D-Bus 不可达时 utmp 兜底；uid < 1000 与 gdm/lightdm/mdm/sddm/root 不计；
+  **`State == "closing"` 的注销残留会话不计**——桌面辅助进程不退导致会话永久 closing 是常态），
+  **或**存在非 root `oink-backend` 进程（解析 `/proc/<pid>/status` 的 `Uid:`，排除监督者自己的子进程）
   → 立即停止 worker，保证同一时刻只有一个身份在线。
 - 用户目录保护：worker 启动前校验 euid==0、`OINK_PRELOGIN=1`、`DISPLAY`、`XAUTHORITY`，
   `env_clear()` 后仅注入白名单环境变量，`HOME` 与全部 `XDG_*` 指向 `/var/lib/oink/work`。
