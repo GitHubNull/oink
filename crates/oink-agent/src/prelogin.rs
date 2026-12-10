@@ -39,7 +39,7 @@ pub(crate) struct ExportTrigger {
     #[cfg(any(windows, target_os = "linux"))]
     generation: AtomicU64,
     #[cfg(any(windows, target_os = "linux"))]
-    flush: fn(&Path),
+    flush: Arc<dyn Fn(&Path) + Send + Sync>,
 }
 
 impl Default for ExportTrigger {
@@ -49,7 +49,7 @@ impl Default for ExportTrigger {
             #[cfg(any(windows, target_os = "linux"))]
             generation: AtomicU64::new(0),
             #[cfg(any(windows, target_os = "linux"))]
-            flush: |_| {},
+            flush: Arc::new(|_| {}),
         }
     }
 }
@@ -129,7 +129,7 @@ pub(super) trait IntoMachineState {
 }
 
 #[cfg(any(windows, target_os = "linux"))]
-pub(super) trait SnapshotStore: MachineLayer + Clone + Send + 'static {
+pub(super) trait SnapshotStore: MachineLayer + Clone + Send + Sync + 'static {
     type File: Copy + PartialEq + Send + 'static;
     const ALL: [Self::File; 5];
     fn file_name(file: Self::File) -> &'static str;
@@ -188,16 +188,16 @@ fn export<S: SnapshotStore>(store: &S, directory: &Path) {
 }
 
 #[cfg(any(windows, target_os = "linux"))]
-fn default_export<S: SnapshotStore + Default>(directory: &Path) {
-    export(&S::default(), directory);
+fn exit_flush<S: SnapshotStore>(store: S) -> Arc<dyn Fn(&Path) + Send + Sync> {
+    Arc::new(move |directory| export(&store, directory))
 }
 
 #[cfg(any(windows, target_os = "linux"))]
-fn start_export<S: SnapshotStore + Default>(node: &Node, store: S) -> tokio::task::JoinHandle<()> {
+fn start_export<S: SnapshotStore>(node: &Node, store: S) -> tokio::task::JoinHandle<()> {
     let wake = Arc::new(ExportTrigger {
         wake: tokio::sync::Notify::new(),
         generation: AtomicU64::new(0),
-        flush: default_export::<S>,
+        flush: exit_flush(store.clone()),
     });
     let _ = node.inner.prelogin_export.set(wake.clone());
     let directory = node.data_dir().to_owned();
@@ -270,10 +270,12 @@ impl Node {
         #[cfg(any(windows, target_os = "linux"))]
         if let Some(trigger) = self.inner.prelogin_export.get() {
             let directory = self.data_dir().to_owned();
-            let flush = trigger.flush;
+            let flush = Arc::clone(&trigger.flush);
             let push = tokio::task::spawn_blocking(move || flush(&directory));
-            if tokio::time::timeout(Duration::from_secs(2), push).await.is_err() {
-                tracing::warn!("pre-login snapshot export at exit timed out");
+            match tokio::time::timeout(Duration::from_secs(2), push).await {
+                Ok(Ok(())) => {}
+                Ok(Err(error)) => tracing::warn!(%error, "pre-login snapshot export at exit failed"),
+                Err(_) => tracing::warn!("pre-login snapshot export at exit timed out"),
             }
         }
     }
@@ -359,5 +361,86 @@ mod export_tests {
             })
             .unwrap();
         assert!(called.get());
+    }
+
+    #[cfg(any(windows, target_os = "linux"))]
+    mod platform_export {
+        use super::super::{SnapshotStore, start_export};
+        use crate::node::{Node, NodeOptions};
+        use oink_autostart::{MachineLayer, PreloginProblem, PreloginState};
+        use oink_test_support::input::FakeInput;
+        use std::io;
+        use std::sync::{Arc, Mutex};
+
+        type Pushed = Vec<(u8, Vec<u8>)>;
+
+        #[derive(Clone, Default)]
+        struct FakeStore {
+            pushes: Arc<Mutex<Vec<Pushed>>>,
+        }
+
+        impl MachineLayer for FakeStore {
+            fn status(&self) -> Result<PreloginState, PreloginProblem> {
+                Ok(PreloginState::Enabled)
+            }
+            fn claim(&self) -> Result<PreloginState, PreloginProblem> {
+                Ok(PreloginState::Enabled)
+            }
+            fn release(&self) -> Result<PreloginState, PreloginProblem> {
+                Ok(PreloginState::Off)
+            }
+        }
+
+        impl SnapshotStore for FakeStore {
+            type File = u8;
+            const ALL: [Self::File; 5] = [1, 2, 3, 4, 5];
+            fn file_name(file: Self::File) -> &'static str {
+                match file {
+                    1 => "device.key",
+                    2 => "group-state.json",
+                    _ => "optional.json",
+                }
+            }
+            fn max_bytes(file: Self::File) -> usize {
+                if file == 1 { 32 } else { 4096 }
+            }
+            fn required(file: Self::File) -> bool {
+                file <= 2
+            }
+            fn identity_changed(&self) {}
+            fn push_snapshot(&self, files: &[(Self::File, Vec<u8>)]) -> io::Result<bool> {
+                self.pushes.lock().unwrap().push(files.to_vec());
+                Ok(true)
+            }
+        }
+
+        #[tokio::test]
+        async fn normal_exit_flushes_pending_snapshot_without_waiting_for_debounce() {
+            let home = tempfile::tempdir().unwrap();
+            let node = Node::prepare(NodeOptions {
+                net: oink_test_support::network_config(home.path().to_path_buf(), "exit-export", 0),
+                input: Arc::new(FakeInput::new()),
+                displays: Vec::new(),
+                display_backend: None,
+                clipboard: None,
+                mode_switch_in_callback: true,
+                capture_reports_key_repeat: false,
+                cursor_trail: false,
+            })
+            .unwrap();
+            std::fs::write(node.data_dir().join("device.key"), [7; 32]).unwrap();
+            std::fs::write(node.data_dir().join("group-state.json"), b"{}").unwrap();
+
+            let store = FakeStore::default();
+            let task = start_export(&node, store.clone());
+            // Exit before the 2s debounce fires: the exit hook must flush via the
+            // captured store rather than constructing a default store.
+            node.prelogin_export_on_exit().await;
+            task.abort();
+
+            let pushes = store.pushes.lock().unwrap();
+            assert_eq!(pushes.len(), 1);
+            assert_eq!(pushes[0], vec![(1, vec![7; 32]), (2, b"{}".to_vec())]);
+        }
     }
 }

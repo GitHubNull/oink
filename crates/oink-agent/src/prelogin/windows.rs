@@ -4,11 +4,6 @@ use oink_winsvc::{OwnerView, SnapshotFile, prelogin};
 
 #[derive(Clone)]
 pub(super) struct Service(pub(super) Node);
-impl Default for Service {
-    fn default() -> Self {
-        unreachable!("Windows snapshot export always carries its Node")
-    }
-}
 
 impl MachineLayer for Service {
     fn status(&self) -> Result<PreloginState, PreloginProblem> {

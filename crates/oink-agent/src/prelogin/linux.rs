@@ -4,11 +4,6 @@ use oink_linsvc::{Elevation, Frame, Layout, OwnerView, SnapshotFile, State, elev
 
 #[derive(Clone)]
 pub(super) struct Machine(pub(super) Node);
-impl Default for Machine {
-    fn default() -> Self {
-        unreachable!("Linux snapshot export always carries its Node")
-    }
-}
 
 fn block_on<T>(future: impl std::future::Future<Output = std::io::Result<T>>) -> std::io::Result<T> {
     tokio::runtime::Builder::new_current_thread()
