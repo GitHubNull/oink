@@ -75,6 +75,8 @@
 5. **greeter 密码代输**：已决策不做（凭证在用户 keyring，登录前不可用）；greeter 密码由共享键盘远程手动输入。
 6. **日志时间戳**：UTC（Z 后缀），对照本机口述时间需 +8。
 7. **Node 绑定的 Store 禁止实现 panic 型 `Default`**：`ExportTrigger` 存于非泛型 `NodeInner`，退出钩子须通过 `Arc<dyn Fn(&Path) + Send + Sync>` 捕获活 `store`（`exit_flush`），不能用 `S::default()` 重建（`6b4d823` 修复）。
+8. **用户态 `store::status()` 权限链路**（`e94174c` 修复）：`identity/`（0700 root）不可被用户进程进入，修复前 `Machine::status()` 恒 `PermissionDenied → Rejected`——claim 后 UI 状态错误、快照导出链 `enabled()` 失败导致快照永不推送（worker 永不启动）、关开关跳过 release 残留 enabled。修复：`status()` 对 `PermissionDenied` 降级为 `snapshot=false`（UI 只用 `enabled/owner`，root 侧 supervisor 不受影响），用 identity 目录内 symlink（同 `ErrorKind`）模拟 EACCES 做回归测试。**教训：store 测试里 claim/push 的文件由测试进程自己创建（owner==caller），模拟不出「root 创建、用户读取」——跨权限面必须用错误类型注入**。
+9. **Wayland-only 下跳过 claim**（`e94174c`）：修复前打开开关仍会弹 polkit 授权并 enable 单元，违背决策 4「安静待命」；现 `apply_layers` 在 `wayland_only` 时不调 `claim()`（测试用 panic 断言 claim 不被调用），用户层注册不变，UI 提示与隐藏授权按钮一致。
 
 ## 8. 用户红线与禁止事项
 
