@@ -1,0 +1,100 @@
+# Linux 登录前（pre-login）键鼠共享实施交接
+
+2026-12-10 · 分支 `feat/linux-prelogin`（基线 `ca0e3d6` `chore(release): start 0.4.0`）
+
+## 1. 一句话状态
+
+**代码与自动化门禁已完成；MDM（Linux Mint Cinnamon）登录界面真机验收待用户执行。**
+编译/clippy/单测/打包契约全绿不等于登录界面可用——必须装包、认领并在真实 greeter 验证对端键鼠输入。
+
+## 2. 基线环境与 git 状态
+
+- 仓库：`/home/wgh/dev/cross_platform_app/oink`，分支 `feat/linux-prelogin`。
+- 设计文档：`doc/design/linux-prelogin.md`（状态已更新为「已实施」，评审点 A/B 已定稿）。
+- 本机栈：Linux Mint Cinnamon + MDM（X11 greeter），systemd 255，`systemd-analyze` 可用。
+- 构建纪律：安装包必须从干净已提交树经 `build-support/build.py` 产出，`--source-commit` 取 `git rev-parse HEAD` 完整 40 位；本地构建号地板 `900017`，本轮使用 `900019`（900018 预留）。
+- 未推送、未打 tag、未发版（push / tag / 合并 main 均需用户单独指令）。
+
+## 3. 任务表
+
+| ID | 范围 | 状态 | 证据 / 下一步 |
+|---|---|---|---|
+| P1 | `oink-linsvc` 机器存储、wire 协议、polkit 认领 | 已完成 | `crates/oink-linsvc/src/{lib,store,policy,wire,claim}.rs` |
+| P2 | X server 发现、会话互斥、supervisor、worker Linux 臂 | 已完成 | `xserver.rs`、`session.rs`、`supervisor.rs` + `supervisor/tests.rs`、`oink-agent/src/prelogin/{linux,worker}.rs` |
+| P3 | deb 打包（unit/policy/maintainer scripts/verify） | 已完成 | `packaging/linux/{oink-prelogin.service,com.hachiwii.oink.policy,postinst,prerm,postrm}`、`deb.py` |
+| P4 | UI 接线（复用开关、Wayland 提示、卸载 purge 引导） | 已完成 | `SettingsPage.tsx`、`UninstallControl.tsx`、四语 i18n |
+| P5 | 自动化门禁 | 已完成 | 见 §4 |
+| P6 | MDM 真机验收（装包→认领→greeter 键鼠→登录/注销交接→释放→purge） | **待用户执行** | 见 §8 与 `.release-tools/accept-900019.sh` |
+
+## 4. 已验证证据（自动化）
+
+- `cargo test -p oink-linsvc -p oink-autostart -p oink-agent --all-targets`：全绿（`oink-linsvc` 22 项、`oink-autostart` 46 项、`oink-agent` 1200 项及集成测试）。
+  - `supervisor_end_to_end_claim_push_spawn_handoff_and_release`（0.55s）：临时目录 Layout + 伪 `/proc/42/cmdline`（`Xorg :99 -auth …`）+ 记录型 `TestUnits`（**不触碰宿主机 systemd**），走完 socket Status → claim → Snapshot 推送 → 子进程环境断言（`DISPLAY`/`XAUTHORITY`/`HOME`/`XDG_CACHE_HOME`/`OINK_PRELOGIN=1`）→ 用户登录 SIGTERM 回收 → 回到 greeter 退避复起（PID 变化）→ Release 停机 + `disable` 单元 + 退出清理 socket。
+- `cargo clippy -p oink-linsvc -p oink-autostart -p oink-agent -p oink-ui --all-targets -- -D warnings`：0 告警。
+- `python3 packaging/tests/test_linux_deb.py`：15 项 OK（含 `postinst` 无 `enable` 红线、`dpkg-deb -e` 校验 maintainer scripts 0755、`systemd-analyze verify` 正常/缺失跳过/坏单元拒绝）。
+- 前端：`tsc --noEmit`、目标 vitest（含 Wayland 提示与授权按钮隐藏用例）、`cargo check -p oink-ui --features custom-protocol`。
+- 依赖与署名：`Cargo.lock` 仅新增内部 path crate `oink-linsvc`，零新增外部 registry 依赖，`third-party-licenses.json` / `THIRD_PARTY_LICENSES.md` / `NOTICE` 无漂移。
+- 行数约束：所有新增/修改 Rust 文件 ≤436 行；`SettingsPage.tsx`（553→557）与 `SettingsPage.test.tsx`（538→552）在 HEAD 已超限，本次仅最小增量（+10/-3、+14）。
+
+## 5. 产品代码现状（关键锚点）
+
+- `crates/oink-linsvc/src/lib.rs:52`：`Layout::system()` → `/var/lib/oink`（`state.json` 0644 / `identity/` 0700 / `work/` 0700 / `Logs/` 0700）、`/run/oink/prelogin.sock`（0666）、`/opt/oink/{oink-agent,oink-backend}`；`packaged_install()` 要求 `installed.json` + `oink` + `/run/systemd/system`。
+- `crates/oink-linsvc/src/store.rs:202`：`ready()` 要求 `state.enabled && state.owner_uid == snapshot_owner`；快照整目录原子替换（`identity.new.<pid>` → `identity.old.<pid>`），文件 0600，拒绝符号链接。
+- `crates/oink-linsvc/src/supervisor.rs:314`：`run_with_probe` 主循环（1.5s `POLL`、5s `RESTART_DELAY`、2.5s `STOP_GRACE`）；`ChildProcess::spawn` `env_clear()` 后仅注入白名单 env；Release 时 `systemctl disable`（不带 `--now`，避免自杀 cgroup）。
+- `crates/oink-linsvc/src/xserver.rs:128`：扫 `/proc/<pid>/cmdline` 匹配 `Xorg`/`X`，`-auth` → `environ` → MDM/LightDM/GDM 路径兜底；`wayland_only()` 区分无 Xorg 但有 DM 进程。
+- `crates/oink-linsvc/src/session.rs:50`：`user_backend_alive` 读 `/proc/<pid>/status` 的 `Uid:`（**不能看 `exe` 属主**，安装后二进制恒为 root），排除 supervisor 自身 child pid。
+- `crates/oink-agent/src/prelogin/linux.rs:50`：`MachineLayer` 实现——`claim` 走 `pkexec /opt/oink/oink-agent prelogin-claim`；`release` 走 socket `Release` 帧（免确认，`SO_PEERCRED` uid==owner）；`wayland_only` 上报 UI。
+- `crates/oink-agent/src/prelogin/worker.rs:1`：`oink-backend --prelogin` 入口校验、单向重建 `work/`、初始化日志与 `Profile::Prelogin`（无 IPC/tray/UI/剪贴板，XTEST 注入）。
+- `crates/oink-agent/src/backend/main.rs`：Linux 下 `--prelogin-supervise` → `oink_linsvc::run()`，`--prelogin` → `oink_agent::prelogin::run()`，先于普通 session 分类。
+
+## 6. 环境手册与构建命令
+
+- Node 钉版：`PATH="$PWD/.release-tools/node-v24.14.1-linux-x64/bin:$PATH"`（shell 默认 24.14.0 会撞 `EBADENGINE`）。
+- 构建（干净已提交树）：
+  ```bash
+  TREE=$(python3 build-support/provenance.py)
+  COMMIT=$(git rev-parse HEAD)
+  PATH="$PWD/.release-tools/node-v24.14.1-linux-x64/bin:$PATH" \
+    python3 build-support/build.py \
+      --target x86_64-unknown-linux-gnu \
+      --source-tree-sha256 "$TREE" \
+      --source-commit "$COMMIT" \
+      --build 900019 \
+      --symbols-output /home/wgh/oink-symbols/900019
+  ```
+- 产物：`target/x86_64-unknown-linux-gnu/release/oink_0.4.0-build900019_amd64.deb`。
+- 隔离测试入口：supervisor 测试用 `#[tokio::test(start_paused = true)]` + `Probe` / `UnitControl` 注入，无需 root、不碰真实 `/var/lib/oink`、`/run/oink` 或 `systemctl`。
+
+## 7. 已知坑与平台限制
+
+1. **Tokio 暂停时钟陷阱**：`start_paused = true` 下，测试里只做真实 `spawn_blocking(sleep)` 会让 1500ms 虚拟 `POLL` 永不触发；而等待真实子进程退出时若无真实阻塞任务，虚拟时钟又会瞬间耗尽 `STOP_GRACE`/socket 超时。测试侧用「100ms 虚拟推进 + 5ms 真实让出」轮询，并在 `Release` 期间用 `exchange_realtime` 保持真实节拍。
+2. **systemd 沙箱红线**：unit 用 `ProtectHome=read-only`（保留 `/run/user/<gdm-uid>/gdm/Xauthority` 可读），**绝不能加 `PrivateTmp=true`**（会隔离 `/tmp/.X11-unix/X0`）。
+3. ** DM 覆盖**：MDM 有先例路径 + 通用 Xorg cmdline 发现；LightDM/GDM 已实现但**未经真机验证**。
+4. **Wayland-only DM**：平台限制，不支持登录前键鼠；监督者安静待命，设置页显示提示并隐藏「授权」按钮。
+5. **greeter 密码代输**：已决策不做（凭证在用户 keyring，登录前不可用）；greeter 密码由共享键盘远程手动输入。
+6. **日志时间戳**：UTC（Z 后缀），对照本机口述时间需 +8。
+
+## 8. 用户红线与禁止事项
+
+- **严禁向用户真实桌面注入合成键鼠**（XTEST/xdotool/对端转发搬动指针）；greeter 输入验证由用户在登录界面物理/对端手动操作，代理不得注销用户当前会话。
+- **root 进程永不读写用户 home**：快照单向（用户 → 机器），`work/` 不回拷。
+- 需要 sudo 的操作只提供脚本交用户执行，不尝试非交互 sudo。
+- 未经用户明确指令：不 push、不打 tag、不合并 main、不触发发版。
+
+## 9. 验收标准（DoD，交用户执行）
+
+安装与验收脚本：`.release-tools/install-900019.sh`（装包 + 自动静态审计）、`.release-tools/accept-900019.sh`（认领后状态/fd/互斥审计）。
+
+1. 安装 `900019` 后，`oink-prelogin.service` 处于 **disabled**（未认领不启动）。
+2. 设置页打开「开机自动启动」→ 弹出一次 polkit 授权 → 允许后 `systemctl is-enabled oink-prelogin.service` = `enabled`，`/var/lib/oink/identity/` 生成且权限 0700/`device.key` 0600。
+3. **登录界面可用**：对端局域网主机连接本机，在本机 MDM greeter 移动鼠标、输入用户名与密码并登录成功（反向死局解除）。
+4. **交接互斥**：登录瞬间 `--prelogin` worker 退出，用户会话 oink 接管；注销回到 greeter 后 worker 复起；`pgrep -fa oink-backend` 任一时刻至多一个实例。
+5. **红线审计**：supervisor 与 worker 的 `/proc/<pid>/fd` 无任何 `/home/` 路径。
+6. **释放免确认**：关闭「开机自动启动」→ 不弹授权框，`identity/` 清空、单元 disabled、worker 停止。
+7. **卸载清理**：需要彻底卸载时使用 `sudo dpkg --purge oink`，确认 `/var/lib/oink` 与 `/run/oink` 被清除。
+
+## 10. 交接记录
+
+| 日期 | 代理 | 范围 | 结果 | 产物 |
+|---|---|---|---|---|
+| 2026-12-10 | Qoder | P1–P5 实现 + 自动化门禁 + 文档同步 | 代码完成，待用户 MDM 真机验收 | `crates/oink-linsvc/`、`oink-agent/src/prelogin/`、`packaging/linux/`、`oink_0.4.0-build900019_amd64.deb`、`.release-tools/{install,accept}-900019.sh` |
