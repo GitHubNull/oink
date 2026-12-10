@@ -33,6 +33,8 @@ mod worker;
 
 #[cfg(target_os = "linux")]
 pub use linux::run;
+#[cfg(windows)]
+pub use windows::run;
 
 pub(crate) struct ExportTrigger {
     wake: tokio::sync::Notify,
@@ -42,11 +44,13 @@ pub(crate) struct ExportTrigger {
     flush: Arc<dyn Fn(&Path) + Send + Sync>,
 }
 
+#[cfg(any(windows, target_os = "linux"))]
 #[derive(Default)]
 struct Exported<T> {
     last: Option<(u64, T)>,
 }
 
+#[cfg(any(windows, target_os = "linux"))]
 impl<T: PartialEq> Exported<T> {
     fn export(
         &mut self,
@@ -269,7 +273,7 @@ impl Node {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, any(windows, target_os = "linux")))]
 mod export_tests {
     use super::Exported;
     use std::{cell::Cell, io};

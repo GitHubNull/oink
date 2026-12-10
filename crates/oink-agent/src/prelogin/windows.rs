@@ -63,7 +63,7 @@ impl SnapshotStore for Service {
     }
 }
 
-pub(super) fn run() -> u8 {
+pub fn run() -> u8 {
     worker::run_platform()
 }
 

@@ -11,6 +11,10 @@
 //! - `/run/oink/prelogin.sock` (0666): local socket authenticated with
 //!   `SO_PEERCRED`. Root never reads or writes a user's home directory.
 
+// The crate is a Linux system service; it exists as an empty crate on other
+// platforms so the workspace still builds.
+#![cfg(target_os = "linux")]
+
 use std::path::{Path, PathBuf};
 
 #[cfg(target_os = "linux")]
