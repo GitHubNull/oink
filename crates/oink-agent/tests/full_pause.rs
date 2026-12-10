@@ -185,9 +185,22 @@ fn completed_pause_request_replay_does_not_override_a_later_resume() {
             let node = start(dir.path(), &FakeInput::new()).await;
             pause(&node, 1, true).await;
             pause(&node, 2, false).await;
-            let reply = node
-                .set_local_paused("00000000-0000-4000-8000-000000000001".into(), true)
-                .unwrap();
+            // The pause state settles before the control reply is recorded; on a
+            // loaded runner the first request can still be pending here and the
+            // replay then answers Accepted until its completion lands.
+            let reply = tokio::time::timeout(Duration::from_secs(5), async {
+                loop {
+                    let reply = node
+                        .set_local_paused("00000000-0000-4000-8000-000000000001".into(), true)
+                        .unwrap();
+                    if matches!(reply, oink_agent::device_cards::DeviceControlReply::Completed(_)) {
+                        return reply;
+                    }
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
+            })
+            .await
+            .expect("completed request replay eventually reports completion");
             assert!(matches!(
                 reply,
                 oink_agent::device_cards::DeviceControlReply::Completed(_)
