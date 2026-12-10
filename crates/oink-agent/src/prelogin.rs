@@ -42,18 +42,6 @@ pub(crate) struct ExportTrigger {
     flush: Arc<dyn Fn(&Path) + Send + Sync>,
 }
 
-impl Default for ExportTrigger {
-    fn default() -> Self {
-        Self {
-            wake: tokio::sync::Notify::new(),
-            #[cfg(any(windows, target_os = "linux"))]
-            generation: AtomicU64::new(0),
-            #[cfg(any(windows, target_os = "linux"))]
-            flush: Arc::new(|_| {}),
-        }
-    }
-}
-
 #[derive(Default)]
 struct Exported<T> {
     last: Option<(u64, T)>,
@@ -274,7 +262,7 @@ impl Node {
             let push = tokio::task::spawn_blocking(move || flush(&directory));
             match tokio::time::timeout(Duration::from_secs(2), push).await {
                 Ok(Ok(())) => {}
-                Ok(Err(error)) => tracing::warn!(%error, "pre-login snapshot export at exit failed"),
+                Ok(Err(error)) => tracing::warn!(%error, "pre-login snapshot export at exit panicked"),
                 Err(_) => tracing::warn!("pre-login snapshot export at exit timed out"),
             }
         }

@@ -194,7 +194,13 @@ fn stage_dir_path(layout: &Layout, label: &str) -> PathBuf {
 
 pub fn status(layout: &Layout, caller_uid: u32) -> io::Result<State> {
     let machine = read_state(layout)?;
-    let snapshot = ready(layout)?.is_some();
+    let snapshot = match ready(layout) {
+        Ok(owner) => owner.is_some(),
+        // 非 root 调用者无权进入 0700 的 identity/（EACCES）：状态视图降级为
+        // 「无快照」；enabled/owner 仍来自 0644 的 state.json。
+        Err(error) if error.kind() == io::ErrorKind::PermissionDenied => false,
+        Err(error) => return Err(error),
+    };
     Ok(view(&machine, snapshot, caller_uid))
 }
 
@@ -333,7 +339,25 @@ mod tests {
         claim(&layout, 1001).unwrap();
         assert!(
             ready(&layout).unwrap().is_none(),
-            "same-owner reclaim drops stale snapshot"
+            "the different-owner claim already discarded 1000's snapshot"
+        );
+    }
+
+    #[test]
+    fn status_degrades_when_the_caller_cannot_read_the_identity() {
+        let (_temp, layout) = fixture();
+        claim(&layout, 1000).unwrap();
+        push(&layout, 1000, &files(1)).unwrap();
+        let key = layout.identity_dir().join("device.key");
+        std::fs::remove_file(&key).unwrap();
+        std::os::unix::fs::symlink("/etc/passwd", &key).unwrap();
+        let state = status(&layout, 1000).unwrap();
+        assert!(state.enabled);
+        assert_eq!(state.owner, crate::OwnerView::Caller);
+        assert!(!state.snapshot, "PermissionDenied degrades to no snapshot");
+        assert!(
+            ready(&layout).is_err(),
+            "the root view still rejects the corrupt snapshot"
         );
     }
 

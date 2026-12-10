@@ -151,7 +151,7 @@ fn wayland_only_flag_flows_through_enable_and_disable() {
             Ok(PreloginState::Off)
         }
         fn claim(&self) -> Result<PreloginState, PreloginProblem> {
-            Ok(PreloginState::Off)
+            panic!("a Wayland-only display manager must never trigger a claim");
         }
         fn release(&self) -> Result<PreloginState, PreloginProblem> {
             Ok(PreloginState::Off)
@@ -163,6 +163,7 @@ fn wayland_only_flag_flows_through_enable_and_disable() {
     let machine = WaylandMachine;
     let on = apply_layers(true, user(LaunchAtLoginState::Disabled), mutate, &machine).unwrap();
     assert!(on.prelogin.wayland_only);
+    assert_eq!(on.prelogin.state, PreloginState::Off);
     let off = apply_layers(false, user(LaunchAtLoginState::Enabled), mutate, &machine).unwrap();
     assert!(off.prelogin.wayland_only);
     let legacy: LaunchAtLoginStatus =

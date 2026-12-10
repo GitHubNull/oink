@@ -256,7 +256,11 @@ fn apply_layers(
         let mut status = apply_enabled(true, current, mutate)?;
         status.prelogin = match machine.status() {
             Ok(state @ (PreloginState::Enabled | PreloginState::Unsupported)) => prelogin_status(Ok(state), state),
+            // A Wayland-only greeter cannot run the worker: skip the claim
+            // prompt entirely and leave the machine layer untouched.
+            Ok(state) if wayland_only => prelogin_status(Ok(state), state),
             Ok(state) => prelogin_status(machine.claim(), state),
+            Err(problem) if wayland_only => prelogin_status(Err(problem), PreloginState::Off),
             Err(_) => prelogin_status(machine.claim(), PreloginState::Off),
         };
         status.prelogin.wayland_only = wayland_only;
