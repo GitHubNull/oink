@@ -5,6 +5,7 @@ members = [
     "crates/oink-input",
     "crates/oink-locator",
     "crates/oink-winsvc",
+    "crates/oink-linsvc",
     "crates/oink-update",
     "crates/oink-display",
     "crates/oink-routing",
@@ -44,6 +45,7 @@ oink-telemetry = { path = "crates/oink-telemetry" }
 oink-crash = { path = "crates/oink-crash" }
 oink-audio = { path = "crates/oink-audio" }
 oink-autostart = { path = "crates/oink-autostart" }
+oink-linsvc = { path = "crates/oink-linsvc" }
 
 # 各模块共用的第三方依赖。模块专用的依赖写在各自 crate 的 Cargo.toml 里。
 anyhow = "1"

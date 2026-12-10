@@ -67,6 +67,7 @@ export function UninstallControl({ platform }: { platform: Platform }) {
                     <code>sudo dpkg -r oink</code>{' '}
                     <Button size="sm" variant="ghost" onClick={() => { void navigator.clipboard.writeText('sudo dpkg -r oink'); }}><Icon name="copy"/>{tr('复制')}</Button>
                 </p>
+                <p>{tr('若曾开启「登录前可用」，请改用 sudo dpkg --purge oink，以同时清除机器级身份（/var/lib/oink）。')}</p>
                 <Checkbox checked={clean} onChange={setClean}>{tr('同时清除我的配置与数据（登录项、文件管理器集成、缓存与日志）')}</Checkbox>
                 {clean && <p>{tr('点击「清理并退出」后 Oink 会完成清理并自动退出，然后再执行上面的命令。')}</p>}
                 {pending && <p role="status">{tr('正在清理 Oink 的配置与数据…')}</p>}

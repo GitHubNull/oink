@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ]; then
+    mkdir -p /var/lib/oink
+    chmod 0755 /var/lib/oink
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+        # A fresh install stays disabled until a user claims the identity.
+        # An upgrade restarts the supervisor only if it was already enabled.
+        if [ -L /etc/systemd/system/graphical.target.wants/oink-prelogin.service ]; then
+            systemctl restart oink-prelogin.service >/dev/null 2>&1 || true
+        fi
+    fi
+fi
+
+exit 0

@@ -170,9 +170,9 @@ impl AgentHost {
         Ok(host)
     }
 
-    /// The Windows pre-login backend: no local IPC (nothing in the logon session
-    /// may call it), no tray or UI, no native DnD.
-    #[cfg(windows)]
+    /// The Windows/Linux pre-login backend: no local IPC (nothing in the logon
+    /// session may call it), no tray or UI, no native DnD.
+    #[cfg(any(windows, target_os = "linux"))]
     pub(crate) fn start_prelogin(opts: NodeOptions, lock: InstanceLock) -> anyhow::Result<Self> {
         let rt = runtime()?;
         let termination = {

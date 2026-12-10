@@ -1,0 +1,21 @@
+[Unit]
+Description=Oink pre-login keyboard and mouse sharing
+After=display-manager.service
+Wants=display-manager.service
+
+[Service]
+Type=simple
+ExecStart=/opt/oink/oink-backend --prelogin-supervise
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+ProtectHome=read-only
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=graphical.target

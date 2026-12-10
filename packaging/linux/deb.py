@@ -18,6 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LINUX = Path(__file__).resolve().parent
 BINARIES = ('oink', 'oink-backend', 'oink-agent')
+MAINTAINER_SCRIPTS = ('postinst', 'prerm', 'postrm')
+SYSTEMD_UNIT = 'oink-prelogin.service'
+POLKIT_POLICY = 'com.hachiwii.oink.policy'
 ICONS = ROOT / 'apps/oink/src-tauri/icons'
 ICON_SIZES = {'32x32.png': '32x32', '128x128.png': '128x128',
               '128x128@2x.png': '256x256', 'icon.png': '512x512'}
@@ -104,15 +107,28 @@ def stage(tree, binaries_dir, version, build, architecture, source_tree_sha256):
         target = tree / f'usr/share/icons/hicolor/{size}/apps'
         target.mkdir(parents=True)
         shutil.copy2(ICONS / icon, target / 'oink.png')
+    unit_dir = tree / 'usr/lib/systemd/system'
+    unit_dir.mkdir(parents=True)
+    shutil.copy2(LINUX / SYSTEMD_UNIT, unit_dir / SYSTEMD_UNIT)
+    policy_dir = tree / 'usr/share/polkit-1/actions'
+    policy_dir.mkdir(parents=True)
+    shutil.copy2(LINUX / POLKIT_POLICY, policy_dir / POLKIT_POLICY)
+    debian = tree / 'DEBIAN'
+    debian.mkdir(parents=True)
+    for script in MAINTAINER_SCRIPTS:
+        shutil.copy2(LINUX / script, debian / script)
     normalize_permissions(tree)
 
 
 def normalize_permissions(tree):
-    """dpkg-deb preserves the staging modes; force 755/644 like the installers."""
+    """dpkg-deb preserves the staging modes; force 755/644 like the installers.
+    Maintainer scripts must be 0755 or dpkg refuses to run them."""
     for path in sorted(tree.rglob('*')):
         if path.is_symlink():
             continue
-        executable = path.is_dir() or (path.parent == tree / 'opt/oink' and path.name in BINARIES)
+        executable = (path.is_dir()
+                      or (path.parent == tree / 'opt/oink' and path.name in BINARIES)
+                      or (path.parent == tree / 'DEBIAN' and path.name in MAINTAINER_SCRIPTS))
         path.chmod(0o755 if executable else 0o644)
 
 
@@ -141,6 +157,14 @@ def verify(package, version, build, architecture, source_tree_sha256, smoke=True
         assert (root / 'opt/oink/installed.json').is_file()
         assert (root / 'usr/bin/oink').is_symlink()
         assert (root / 'usr/share/applications/oink.desktop').is_file()
+        unit = root / f'usr/lib/systemd/system/{SYSTEMD_UNIT}'
+        assert unit.is_file()
+        assert (root / f'usr/share/polkit-1/actions/{POLKIT_POLICY}').is_file()
+        analyzer = shutil.which('systemd-analyze')
+        if analyzer:
+            checked = subprocess.run([analyzer, 'verify', str(unit)], capture_output=True, text=True)
+            if checked.returncode != 0:
+                raise ValueError(f'systemd-analyze verify failed: {checked.stderr.strip()}')
         if not smoke:
             return
         for name in BINARIES:
@@ -166,7 +190,6 @@ def build_deb(binaries_dir, output, version, build, source_tree_sha256,
         tree = Path(temp) / 'tree'
         stage(tree, binaries_dir, version, build, architecture, source_tree_sha256)
         debian = tree / 'DEBIAN'
-        debian.mkdir()
         (debian / 'control').write_text(
             control_text(version, build, architecture, source_tree_sha256, depends))
         (debian / 'control').chmod(0o644)

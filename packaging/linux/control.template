@@ -6,6 +6,7 @@ Section: utils
 Priority: optional
 Homepage: https://github.com/oinkvm/oink
 Depends: {depends}
+Recommends: policykit-1
 Description: Share keyboard, mouse, clipboard, drag-and-drop and audio across computers
  Oink links Windows, macOS and Linux machines on the local network so one
  keyboard and mouse can drive them all, with shared clipboard, drag-and-drop

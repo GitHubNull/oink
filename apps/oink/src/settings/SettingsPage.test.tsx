@@ -263,6 +263,20 @@ it('gates the Linux settings surface to what the backend implements',()=>{
     expect(sections.map(section=>section.id)).toContain(kept);
 });
 
+it('shows the Wayland pre-login limitation without an authorize button on Linux', () => {
+  setLanguage('zh-Hans');
+  const withLaunch = (prelogin: { state: 'off'; problem: null; wayland_only: boolean }) => (
+    <OinkProvider defaultMotion="reduced"><SettingsPage open platform="linux" api={{ ...prefs, launchStatus: { state: 'enabled', configured: true, problem: null, prelogin } }} capsIme={false} query="" jump={null} onActive={() => {}} version="test" upgrade={{available:false,next:''}} perms={perms} onGrant={() => {}} onLog={() => {}} onAbout={() => {}} onBlocklist={() => {}}/></OinkProvider>
+  );
+  const { container, rerender } = render(withLaunch({ state: 'off', problem: null, wayland_only: true }));
+  const row = container.querySelector<HTMLElement>('[data-item="launchAtLogin"]')!;
+  expect(row.textContent).toContain('Wayland 登录界面暂不支持登录前键鼠共享');
+  expect(within(row).queryByRole('button', { name: '授权' })).toBeNull();
+  rerender(withLaunch({ state: 'off', problem: null, wayland_only: false }));
+  expect(row.textContent).toContain('登录前可用需要管理员授权');
+  expect(within(row).getByRole('button', { name: '授权' })).toBeTruthy();
+});
+
 it.each([['zh-Hans','释放磁盘空间。仍在原设备上的文件可以再次下载，其他文件会被删除'],['en','Frees disk space. Files still on the original device can be downloaded again; others are deleted'],['ja','ディスク容量を空けます。元のデバイスにあるファイルは再ダウンロードでき、それ以外は削除されます'],['ko','디스크 공간을 확보합니다. 원래 기기에 있는 파일은 다시 내려받을 수 있고, 나머지는 삭제됩니다']] as const)('describes received cleanup accurately in %s', (language,copy)=>{
  setLanguage(language);const {container}=render(view());
  expect(container.querySelector('[data-item="receivedCleanup"]')?.textContent).toContain(copy);
