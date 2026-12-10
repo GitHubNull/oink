@@ -14,7 +14,7 @@
 - 本机栈：Linux Mint Cinnamon + **LightDM**（Mint 21+ 默认；X11 greeter，Xorg
   `/usr/lib/xorg/Xorg :0 -auth /var/run/lightdm/root/:0`，auth 目录 0700 root），systemd 255，
   `systemd-analyze` 可用。设计文档早期写的「MDM」为旧版 Mint 栈，已更正。
-- 构建纪律：安装包必须从干净已提交树经 `build-support/build.py` 产出，`--source-commit` 取 `git rev-parse HEAD` 完整 40 位；本地构建号地板 `900017`，本轮使用 `900019`（900018 预留）。
+- 构建纪律：安装包必须从干净已提交树经 `build-support/build.py` 产出，`--source-commit` 取 `git rev-parse HEAD` 完整 40 位；本地构建号地板 `900017`，本轮最终使用 `900020`（`900018`/`900019` 均为含已修 bug 的作废包）。
 - 未推送、未打 tag、未发版（push / tag / 合并 main 均需用户单独指令）。
 
 ## 3. 任务表
@@ -26,7 +26,7 @@
 | P3 | deb 打包（unit/policy/maintainer scripts/verify） | 已完成 | `packaging/linux/{oink-prelogin.service,com.hachiwii.oink.policy,postinst,prerm,postrm}`、`deb.py` |
 | P4 | UI 接线（复用开关、Wayland 提示、卸载 purge 引导） | 已完成 | `SettingsPage.tsx`、`UninstallControl.tsx`、四语 i18n |
 | P5 | 自动化门禁 | 已完成 | 见 §4 |
-| P6 | MDM 真机验收（装包→认领→greeter 键鼠→登录/注销交接→释放→purge） | **待用户执行** | 见 §8 与 `.release-tools/accept-900019.sh` |
+| P6 | LightDM 真机验收（装包→认领→greeter 键鼠→登录/注销交接→释放→purge） | **待用户执行** | 见 §8 与 `.release-tools/accept-900020.sh` |
 
 ## 4. 已验证证据（自动化）
 
@@ -62,10 +62,10 @@
       --target x86_64-unknown-linux-gnu \
       --source-tree-sha256 "$TREE" \
       --source-commit "$COMMIT" \
-      --build 900019 \
-      --symbols-output /home/wgh/oink-symbols/900019
+      --build 900020 \
+      --symbols-output /home/wgh/oink-symbols/900020
   ```
-- 产物：`target/x86_64-unknown-linux-gnu/release/oink_0.4.0-build900019_amd64.deb`。
+- 产物：`target/x86_64-unknown-linux-gnu/release/oink_0.4.0-build900020_amd64.deb`。
 - 隔离测试入口：supervisor 测试用 `#[tokio::test(start_paused = true)]` + `Probe` / `UnitControl` 注入，无需 root、不碰真实 `/var/lib/oink`、`/run/oink` 或 `systemctl`。
 
 ## 7. 已知坑与平台限制
@@ -92,9 +92,9 @@
 
 ## 9. 验收标准（DoD，交用户执行）
 
-安装与验收脚本：`.release-tools/install-900019.sh`（装包 + 自动静态审计）、`.release-tools/accept-900019.sh`（认领后状态/fd/互斥审计）。
+安装与验收脚本：`.release-tools/install-900020.sh`（装包 + 自动静态审计）、`.release-tools/accept-900020.sh`（认领后状态/fd/互斥审计）。
 
-1. 安装 `900019` 后，`oink-prelogin.service` 处于 **disabled**（未认领不启动）。
+1. 安装 `900020` 后，`oink-prelogin.service` 处于 **disabled**（未认领不启动）。
 2. 设置页打开「开机自动启动」→ 弹出一次 polkit 授权 → 允许后 `systemctl is-enabled oink-prelogin.service` = `enabled`，`/var/lib/oink/identity/` 生成且权限 0700/`device.key` 0600。
 3. **登录界面可用**：对端局域网主机连接本机，在本机 MDM greeter 移动鼠标、输入用户名与密码并登录成功（反向死局解除）。
 4. **交接互斥**：登录瞬间 `--prelogin` worker 退出，用户会话 oink 接管；注销回到 greeter 后 worker 复起；`pgrep -fa oink-backend` 任一时刻至多一个实例。
@@ -106,5 +106,6 @@
 
 | 日期 | 代理 | 范围 | 结果 | 产物 |
 |---|---|---|---|---|
-| 2026-12-10 | Qoder | P1–P5 实现 + 退出导出修复 + 自动化门禁 + 文档同步 | `7bf0d28` 功能、`ecbf69e` 文档、`6b4d823` 退出导出修复、`e94174c`+`3f13e3f` 审查修复（均未推送）；待用户 MDM 真机验收 | `crates/oink-linsvc/`、`oink-agent/src/prelogin/`、`packaging/linux/`、`.release-tools/{install,accept}-900019.sh` |
-| 2026-12-10 | Qoder | 代码审查 + 重打 | 审查发现 status 权限链（🔴）与 Wayland claim（🟡）并已修复重打；`900018`（含两处 bug 的旧代码包）已作废删除 | `oink_0.4.0-build900019_amd64.deb`（30.5MB，sha256 `4e09520dea701d847ded8edd346c253d61031023f7ff951eb1e141e5201c9659`，commit `3f13e3f`，tree `4116cb26…8c7a97`） |
+| 2026-12-10 | Qoder | P1–P5 实现 + 退出导出修复 + 自动化门禁 + 文档同步 | `7bf0d28` 功能、`ecbf69e` 文档、`6b4d823` 退出导出修复、`e94174c`+`3f13e3f` 审查修复（均未推送）；真机验收以 `900020` 为准 | `crates/oink-linsvc/`、`oink-agent/src/prelogin/`、`packaging/linux/`、`.release-tools/{install,accept}-900020.sh` |
+| 2026-12-10 | Qoder | 代码审查 + 重打 | 审查发现 status 权限链（🔴）与 Wayland claim（🟡）并已修复重打；`900018`（含两处 bug 的旧代码包）已作废删除 | `oink_0.4.0-build900019_amd64.deb`（sha256 `4e09520dea…1c9659`，commit `3f13e3f`；已被 900020 取代） |
+| 2026-12-10 | Qoder | 装机实测 + `wayland_only` 修复 | 900019 安装后实测：X11 会话被误报 Wayland（LightDM auth 0700 用户态不可读）；`1e530ba` 修复并升号 900020，`900019` 作废 | `oink_0.4.0-build900020_amd64.deb`（30.4MB，sha256 `98464f221e6b829a20b4e45eef744466f2c8dcd645bb44c32a846ae3d153e35d`，commit `c6c6150`，tree `d842b928…10ba00`） |
