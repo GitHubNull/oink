@@ -11,7 +11,9 @@
 
 - 仓库：`/home/wgh/dev/cross_platform_app/oink`，分支 `feat/linux-prelogin`。
 - 设计文档：`doc/design/linux-prelogin.md`（状态已更新为「已实施」，评审点 A/B 已定稿）。
-- 本机栈：Linux Mint Cinnamon + MDM（X11 greeter），systemd 255，`systemd-analyze` 可用。
+- 本机栈：Linux Mint Cinnamon + **LightDM**（Mint 21+ 默认；X11 greeter，Xorg
+  `/usr/lib/xorg/Xorg :0 -auth /var/run/lightdm/root/:0`，auth 目录 0700 root），systemd 255，
+  `systemd-analyze` 可用。设计文档早期写的「MDM」为旧版 Mint 栈，已更正。
 - 构建纪律：安装包必须从干净已提交树经 `build-support/build.py` 产出，`--source-commit` 取 `git rev-parse HEAD` 完整 40 位；本地构建号地板 `900017`，本轮使用 `900019`（900018 预留）。
 - 未推送、未打 tag、未发版（push / tag / 合并 main 均需用户单独指令）。
 
@@ -70,13 +72,16 @@
 
 1. **Tokio 暂停时钟陷阱**：`start_paused = true` 下，测试里只做真实 `spawn_blocking(sleep)` 会让 1500ms 虚拟 `POLL` 永不触发；而等待真实子进程退出时若无真实阻塞任务，虚拟时钟又会瞬间耗尽 `STOP_GRACE`/socket 超时。测试侧用「100ms 虚拟推进 + 5ms 真实让出」轮询，并在 `Release` 期间用 `exchange_realtime` 保持真实节拍。
 2. **systemd 沙箱红线**：unit 用 `ProtectHome=read-only`（保留 `/run/user/<gdm-uid>/gdm/Xauthority` 可读），**绝不能加 `PrivateTmp=true`**（会隔离 `/tmp/.X11-unix/X0`）。
-3. ** DM 覆盖**：MDM 有先例路径 + 通用 Xorg cmdline 发现；LightDM/GDM 已实现但**未经真机验证**。
+3. **DM 覆盖**：LightDM 已真机核实（Mint 21+）；MDM/GDM 已实现但**未经真机验证**。
+   `wayland_only()` 在用户态运行：LightDM auth 目录 0700 root 用户态不可读，判据必须是
+   「Xorg 进程是否存在」（`1e530ba` 的 `has_x_server`），不能用 `discover()` 是否成功。
 4. **Wayland-only DM**：平台限制，不支持登录前键鼠；监督者安静待命，设置页显示提示并隐藏「授权」按钮。
 5. **greeter 密码代输**：已决策不做（凭证在用户 keyring，登录前不可用）；greeter 密码由共享键盘远程手动输入。
 6. **日志时间戳**：UTC（Z 后缀），对照本机口述时间需 +8。
 7. **Node 绑定的 Store 禁止实现 panic 型 `Default`**：`ExportTrigger` 存于非泛型 `NodeInner`，退出钩子须通过 `Arc<dyn Fn(&Path) + Send + Sync>` 捕获活 `store`（`exit_flush`），不能用 `S::default()` 重建（`6b4d823` 修复）。
 8. **用户态 `store::status()` 权限链路**（`e94174c` 修复）：`identity/`（0700 root）不可被用户进程进入，修复前 `Machine::status()` 恒 `PermissionDenied → Rejected`——claim 后 UI 状态错误、快照导出链 `enabled()` 失败导致快照永不推送（worker 永不启动）、关开关跳过 release 残留 enabled。修复：`status()` 对 `PermissionDenied` 降级为 `snapshot=false`（UI 只用 `enabled/owner`，root 侧 supervisor 不受影响），用 identity 目录内 symlink（同 `ErrorKind`）模拟 EACCES 做回归测试。**教训：store 测试里 claim/push 的文件由测试进程自己创建（owner==caller），模拟不出「root 创建、用户读取」——跨权限面必须用错误类型注入**。
 9. **Wayland-only 下跳过 claim**（`e94174c`）：修复前打开开关仍会弹 polkit 授权并 enable 单元，违背决策 4「安静待命」；现 `apply_layers` 在 `wayland_only` 时不调 `claim()`（测试用 panic 断言 claim 不被调用），用户层注册不变，UI 提示与隐藏授权按钮一致。
+10. **`wayland_only()` 用户态误报**（`1e530ba`，装机后实测发现）：用户后端以普通用户身份调 `wayland_only()`，LightDM 的 `/var/run/lightdm/root`（0700 root）使其 `discover()` 必然失败，X11 会话被误判 Wayland-only——UI 显示「Wayland 不支持」且不弹授权。修复：新增 `has_x_server()` 只看 Xorg/X 进程存在性（不看 auth），`discover()` 仍只用于 root supervisor。**教训：任何面向 UI 的 /proc 探测都要按调用者权限设计，测试 fixture 的 auth 文件由测试进程自建，模拟不出 root-only auth**。
 
 ## 8. 用户红线与禁止事项
 

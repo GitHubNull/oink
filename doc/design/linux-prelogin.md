@@ -61,16 +61,18 @@ Windows 已有完整 pre-login 架构（`crates/oink-winsvc/src/platform/prelogi
 
 | DM | X server | XAUTHORITY 典型位置 |
 | --- | --- | --- |
-| MDM（本机） | `:0`，root 所有 | Xorg `-auth` 参数，或 `/var/run/mdm/:0`、`run/mdm/*` |
-| LightDM | `:0` | `/var/run/lightdm/root/:0`、`/run/lightdm/root/:0` |
+| LightDM（本机 Mint 21+） | `:0`，root 所有（`-auth /var/run/lightdm/root/:0`，目录 0700 root） | Xorg `-auth` 参数（root 可读） |
+| MDM（旧版 Mint） | `:0`，root 所有 | Xorg `-auth` 参数，或 `/var/run/mdm/:0`、`run/mdm/*` |
 | GDM3 | `:0`（Xorg 模式） | `/run/user/<gdm-uid>/gdm/Xauthority`、`/var/lib/gdm3/.Xauthority` |
 
 发现策略（`crates/oink-linsvc/src/xserver.rs`）：直接扫 `/proc/<pid>/cmdline` 匹配
 `Xorg`/`X`（不 fork `ps`），提取 display（支持 `:N` 或 environ `DISPLAY`）与 `-auth`
 （或 environ `XAUTHORITY`），文件须存在非空；再按上表 DM 路径兜底。拿到后以
 `XAUTHORITY=<file> DISPLAY=<dpy>` 启动 worker。
-Wayland-only DM（无 Xorg 但有 gdm/sddm/lightdm/mdm 等进程）：监督者安静待命（不崩溃、不刷错误），
+Wayland-only DM（无 Xorg 进程但有 gdm/sddm/lightdm/mdm 等进程）：监督者安静待命（不崩溃、不刷错误），
 设置页显示「Wayland 登录界面暂不支持登录前键鼠共享」并隐藏「授权」按钮。
+注意 `wayland_only()` 由**普通用户权限**的用户后端执行，只能判断「Xorg 进程是否存在」；
+LightDM 的 auth 目录是 0700 root，用户态 `discover()` 必然读不到，不能作为 Wayland 判据。
 
 ### 3.3 机器级身份与所有权互斥（对照 winsvc 语义）
 
@@ -144,7 +146,8 @@ greeter 密码由共享键盘远程手动输入（本任务核心价值）；自
 
 ## 6. 平台限制与登记缺口
 
-- **DM 覆盖**：通用 `/proc` Xorg 发现 + MDM/LightDM/GDM 兜底均已实现；真机仅验证 MDM
-  （Linux Mint Cinnamon），LightDM/GDM 登记为「已实现，未经真机验证」。
+- **DM 覆盖**：通用 `/proc` Xorg 发现 + MDM/LightDM/GDM 兜底均已实现；真机环境为
+  LightDM（Linux Mint Cinnamon，`/usr/lib/xorg/Xorg :0 -auth /var/run/lightdm/root/:0`），
+  MDM/GDM 路径登记为「已实现，未经真机验证」。
 - **Wayland-only DM**：不支持（登记为平台限制）；监督者安静待命，设置页提示并不提供授权入口。
 - **pre-login 密码代输**：已决策移除/不做（§3.5），未来若做需机器层凭证存储的独立安全评审。
