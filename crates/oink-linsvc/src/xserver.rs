@@ -139,10 +139,31 @@ pub fn discover(proc_root: &Path) -> Option<XSession> {
     })
 }
 
+/// True when an `Xorg`/`X` server process runs under `/proc`. Unlike
+/// [`discover`] this ignores the auth file: user-facing callers run without
+/// root and cannot read a DM-owned auth (`/var/run/lightdm/root` is 0700).
+fn has_x_server(proc_root: &Path) -> bool {
+    let Ok(entries) = std::fs::read_dir(proc_root) else {
+        return false;
+    };
+    entries.flatten().any(|entry| {
+        if !entry.file_name().to_string_lossy().bytes().all(|b| b.is_ascii_digit()) {
+            return false;
+        }
+        let Ok(cmdline) = std::fs::read(entry.path().join("cmdline")) else {
+            return false;
+        };
+        let Some(argv0) = cmdline.split(|b| *b == 0).find(|s| !s.is_empty()) else {
+            return false;
+        };
+        std::str::from_utf8(argv0).is_ok_and(is_x_server)
+    })
+}
+
 /// True when a display manager is running without an Xorg server (a Wayland
 /// greeter such as GDM/SDDM on Wayland; Xwayland does not count as Xorg).
 pub fn wayland_only(proc_root: &Path) -> bool {
-    if discover(proc_root).is_some() {
+    if has_x_server(proc_root) {
         return false;
     }
     const DM_PROCESSES: &[&str] = &[
@@ -283,7 +304,36 @@ mod tests {
         fake_proc_entry(&proc_root, 10, &["/usr/bin/gdm3"], &[]);
         fake_proc_entry(&proc_root, 11, &["/usr/lib/xorg/Xorg", ":0", "-auth", "/missing"], &[]);
         assert!(discover(&proc_root).is_none());
-        assert!(wayland_only(&proc_root));
+        assert!(
+            !wayland_only(&proc_root),
+            "a running Xorg is an X11 greeter even when its auth is unreadable"
+        );
+    }
+
+    #[test]
+    fn wayland_only_ignores_a_root_only_lightdm_auth() {
+        let temp = tempfile::tempdir().unwrap();
+        let proc_root = temp.path().join("proc");
+        std::fs::create_dir_all(&proc_root).unwrap();
+        fake_proc_entry(
+            &proc_root,
+            1081,
+            &[
+                "/usr/lib/xorg/Xorg",
+                "-core",
+                ":0",
+                "-seat",
+                "seat0",
+                "-auth",
+                "/var/run/lightdm/root/:0",
+            ],
+            &[],
+        );
+        fake_proc_entry(&proc_root, 1063, &["/usr/sbin/lightdm"], &[]);
+        // The user backend cannot enter the 0700 LightDM auth directory, so
+        // discover() is blind; the Xorg process still rules out Wayland-only.
+        assert!(discover(&proc_root).is_none());
+        assert!(!wayland_only(&proc_root));
     }
 
     #[test]
