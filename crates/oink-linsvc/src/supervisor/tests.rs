@@ -166,8 +166,8 @@ async fn supervisor_end_to_end_claim_push_spawn_handoff_and_release() {
             "#!/bin/sh\n",
             "umask 077\n",
             "mkdir -p \"$HOME\"\n",
-            "printf 'DISPLAY=%s\\nXAUTHORITY=%s\\nHOME=%s\\nOINK_PRELOGIN=%s\\nXDG_CACHE_HOME=%s\\n' ",
-            "\"$DISPLAY\" \"$XAUTHORITY\" \"$HOME\" \"$OINK_PRELOGIN\" \"$XDG_CACHE_HOME\" > \"$HOME/worker-env.txt\"\n",
+            "printf 'DISPLAY=%s\\nXAUTHORITY=%s\\nHOME=%s\\nOINK_PRELOGIN=%s\\nXDG_CACHE_HOME=%s\\nDBUS_SESSION_BUS_ADDRESS=%s\\nGTK_A11Y=%s\\nNO_AT_BRIDGE=%s\\n' ",
+            "\"$DISPLAY\" \"$XAUTHORITY\" \"$HOME\" \"$OINK_PRELOGIN\" \"$XDG_CACHE_HOME\" \"$DBUS_SESSION_BUS_ADDRESS\" \"$GTK_A11Y\" \"$NO_AT_BRIDGE\" > \"$HOME/worker-env.txt\"\n",
             "echo $$ > \"$HOME/worker.pid\"\n",
             "trap 'echo stopped > \"$HOME/worker-stopped.txt\"; exit 0' TERM INT\n",
             "while true; do sleep 30 & wait $!; done\n",
@@ -250,6 +250,9 @@ async fn supervisor_end_to_end_claim_push_spawn_handoff_and_release() {
         env_dump.contains(&format!("XDG_CACHE_HOME={}\n", work.join("Cache").display())),
         "{env_dump}"
     );
+    assert!(env_dump.contains("DBUS_SESSION_BUS_ADDRESS=disable:\n"), "{env_dump}");
+    assert!(env_dump.contains("GTK_A11Y=none\n"), "{env_dump}");
+    assert!(env_dump.contains("NO_AT_BRIDGE=1\n"), "{env_dump}");
     let first_pid: u32 = std::fs::read_to_string(work.join("worker.pid"))
         .unwrap()
         .trim()

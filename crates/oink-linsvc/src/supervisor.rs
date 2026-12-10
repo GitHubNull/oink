@@ -95,6 +95,12 @@ impl ChildProcess {
             .env("XDG_CONFIG_HOME", roots.data.join("Config"))
             .env("XDG_STATE_HOME", roots.data.join("State"))
             .env(PRELOGIN_TOKEN, "1")
+            // Without an explicit value libdbus autolaunches a session bus over
+            // the greeter's X11 display — as root — and then D-Bus-activates
+            // at-spi, gvfs and the xdg portals inside the pre-login cgroup.
+            .env("DBUS_SESSION_BUS_ADDRESS", "disable:")
+            .env("GTK_A11Y", "none")
+            .env("NO_AT_BRIDGE", "1")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::inherit())
