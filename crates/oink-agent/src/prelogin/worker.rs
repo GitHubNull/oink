@@ -6,9 +6,6 @@
 //! Node (no IPC, tray, UI, clipboard or audio companions).
 
 #[cfg(windows)]
-use super::*;
-
-#[cfg(windows)]
 pub(super) fn run_platform() -> u8 {
     match run_checked() {
         Ok(()) => 0,

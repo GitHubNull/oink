@@ -162,7 +162,20 @@ def verify(package, version, build, architecture, source_tree_sha256, smoke=True
         assert (root / f'usr/share/polkit-1/actions/{POLKIT_POLICY}').is_file()
         analyzer = shutil.which('systemd-analyze')
         if analyzer:
-            checked = subprocess.run([analyzer, 'verify', str(unit)], capture_output=True, text=True)
+            # verify checks ExecStart against the host filesystem, but the
+            # packaged binary lives in this extracted payload. Point a copy of
+            # the unit at the payload so the check does not depend on Oink
+            # being installed on the build host.
+            text = unit.read_text()
+            for target in re.findall(r'^ExecStart=(/[^\s]+)', text, re.M):
+                packaged = root / target.lstrip('/')
+                if packaged.exists():
+                    text = text.replace(f'ExecStart={target}', f'ExecStart={packaged}')
+            checked_unit = root / 'verify' / SYSTEMD_UNIT
+            checked_unit.parent.mkdir()
+            checked_unit.write_text(text)
+            checked = subprocess.run([analyzer, 'verify', str(checked_unit)],
+                                     capture_output=True, text=True)
             if checked.returncode != 0:
                 raise ValueError(f'systemd-analyze verify failed: {checked.stderr.strip()}')
         if not smoke:
