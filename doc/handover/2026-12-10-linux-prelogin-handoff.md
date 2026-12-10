@@ -4,8 +4,9 @@
 
 ## 1. 一句话状态
 
-**代码与自动化门禁已完成；MDM（Linux Mint Cinnamon）登录界面真机验收待用户执行。**
-编译/clippy/单测/打包契约全绿不等于登录界面可用——必须装包、认领并在真实 greeter 验证对端键鼠输入。
+**代码、自动化门禁与 LightDM 登录界面真机验收全部完成（2026-12-11，构建 900022）。**
+用户按 §9 执行了完整验收链：认领 → 注销/greeter 对端键鼠（两轮）→ 登录交接 →
+重启冷启动 → worker fd 红线取样 → 免确认释放，全部通过；仅 purge 未执行（按需）。
 
 ## 2. 基线环境与 git 状态
 
@@ -26,7 +27,7 @@
 | P3 | deb 打包（unit/policy/maintainer scripts/verify） | 已完成 | `packaging/linux/{oink-prelogin.service,com.hachiwii.oink.policy,postinst,prerm,postrm}`、`deb.py` |
 | P4 | UI 接线（复用开关、Wayland 提示、卸载 purge 引导） | 已完成 | `SettingsPage.tsx`、`UninstallControl.tsx`、四语 i18n |
 | P5 | 自动化门禁 | 已完成 | 见 §4 |
-| P6 | LightDM 真机验收（装包→认领→greeter 键鼠→登录/注销交接→释放→purge） | **待用户执行** | 见 §8 与 `.release-tools/accept-900022.sh` |
+| P6 | LightDM 真机验收（装包→认领→greeter 键鼠→登录/注销交接→冷启动→释放→purge） | **已完成（2026-12-11）** | 见 §4 真机小节与 §10 记录；purge 未执行（按需） |
 
 ## 4. 已验证证据（自动化）
 
@@ -38,6 +39,15 @@
 - 前端：`tsc --noEmit`、目标 vitest（含 Wayland 提示与授权按钮隐藏用例）、`cargo check -p oink-ui --features custom-protocol`。
 - 依赖与署名：`Cargo.lock` 仅新增内部 path crate `oink-linsvc`，零新增外部 registry 依赖，`third-party-licenses.json` / `THIRD_PARTY_LICENSES.md` / `NOTICE` 无漂移。
 - 行数约束：所有新增/修改 Rust 文件 ≤436 行；`SettingsPage.tsx`（553→557）与 `SettingsPage.test.tsx`（538→552）在 HEAD 已超限，本次仅最小增量（+10/-3、+14）。
+
+### 真机验收（2026-12-11，900022，LightDM）
+
+- greeter 键鼠：注销后监督者 1.5s 轮询内拉起 worker（`display=:0`），对端 TLS/bootstrap 与 `remote:true` 输入事件在日志中可见（两轮注销实测）。
+- 登录交接：登录瞬间 worker `pre-login backend stopping`，用户后端接管；任一时间至多一个 oink-backend 业务实例。
+- 冷启动：开关保持开启时重启，单元随 boot 自启（supervisor PID 低位），greeter 未登录即可由对端控制并完成密码登录。
+- root 会话总线隔离：登录界面期间 `journalctl -u oink-prelogin.service | grep -iE "screen ?saver|dbus|gvfs|at-spi|portal"` 零输出；服务 cgroup 仅 supervisor（与 greeter 期的 worker）。
+- worker fd 红线：`.release-tools/audit-worker-fd.sh` 取样 34 份，零 `/home`/`/Users` 句柄。
+- 释放：关闭开关不弹授权（socket Release），`state.json` → `{"enabled":false,"owner_uid":null}`，`identity/` 删除，单元 `disabled`；supervisor 进程保留至重启（`disable` 不带 `--now`，设计如此），重启后不再拉起。
 
 ## 5. 产品代码现状（关键锚点）
 
@@ -84,6 +94,13 @@
 10. **`wayland_only()` 用户态误报**（`1e530ba`，装机后实测发现）：用户后端以普通用户身份调 `wayland_only()`，LightDM 的 `/var/run/lightdm/root`（0700 root）使其 `discover()` 必然失败，X11 会话被误判 Wayland-only——UI 显示「Wayland 不支持」且不弹授权。修复：新增 `has_x_server()` 只看 Xorg/X 进程存在性（不看 auth），`discover()` 仍只用于 root supervisor。**教训：任何面向 UI 的 /proc 探测都要按调用者权限设计，测试 fixture 的 auth 文件由测试进程自建，模拟不出 root-only auth**。
 11. **注销残留会话永久 closing**（`b0d4bf6`，装机实测发现）：geoclue demo agent / printer applet 等桌面辅助进程注销后以 PPID=1 残留，logind 会话停在 `State=closing` 永不 `Removed`（`last` 可见会话已 logout、`loginctl` 可见 closing），互斥判定误当作人类会话 → greeter 期间 worker 永不启动、journal 只有一行 Started。修复：读取 logind 会话 `State` 属性，`closing` 不计入人类会话（未知状态仍保守阻止）。**排查手法：`last -x` 看登录历史、`loginctl show-session <id> -p Class,Type,State` 看 closing、`journalctl -u systemd-logind` 看 “Waiting for processes to exit” 且无 “Removed session”，cgroup.procs 定位挂住进程**。
 12. **worker 拉起 root 会话总线**（`f23c53e`，装机实测发现）：pre-login worker 的 GTK/GIO 依赖在缺 `DBUS_SESSION_BUS_ADDRESS` 时经 greeter X11 autolaunch 拉起 **root dbus-daemon**，并 D-Bus 激活 `at-spi`、`gvfsd`、`xdg-desktop-portal` 等 root 会话服务（Cinnamon 屏保被以 root 激活并报 `loginctl show-user root`）。修复：worker env 加 `DBUS_SESSION_BUS_ADDRESS=disable:`、`GTK_A11Y=none`、`NO_AT_BRIDGE=1`，e2e 断言三变量；accept 脚本新增「服务 cgroup 只允许 supervisor/worker」审计。**教训：任何在图形会话里运行的进程都要显式切断会话总线，libdbus 的 X11 autolaunch 会自动以当前用户身份拉起服务**。
+13. **释放后 supervisor 进程保留**：release 只 `disable` 不 `stop`（避免 `systemctl` 杀掉自身
+    cgroup），进程与 socket 存活到重启为止；`is-enabled=disabled` 已保证下次 boot 不再拉起。
+    accept 脚本的已释放判读文案已按此修正。**这也是「关闭开关后 pgrep 仍见 `--prelogin-supervise`」
+    属预期而非残留的原因。**
+14. **greeter 的 X server 由 DM 管理、不可假定连续**：LightDM 实测注销后会为 greeter 新起 Xorg
+    （`:0`，pid 变化，`backend started` 日志里的 pid 是 Xorg 而非 worker）；监督者每轮重新
+    `discover()`，不依赖登录前后的 server 连续性。
 
 ## 8. 用户红线与禁止事项
 
@@ -94,9 +111,9 @@
 
 ## 9. 验收标准（DoD，交用户执行）
 
-安装与验收脚本：`.release-tools/install-900022.sh`（装包 + 自动静态审计；已释放态会停掉旧监督者清理 cgroup）、`.release-tools/accept-900022.sh`（认领后状态/fd/互斥与 cgroup 审计）。
+安装与验收脚本：`.release-tools/install-900022.sh`（装包 + 自动静态审计；已释放态会停掉旧监督者清理 cgroup）、`.release-tools/accept-900022.sh`（认领后状态/fd/互斥与 cgroup 审计）、`.release-tools/audit-worker-fd.sh`（注销前启动、跨 greeter 窗口的 worker fd 取样器）。
 
-1. 安装 `900022` 后，`oink-prelogin.service` 处于 **disabled**（未认领不启动）。
+1. 安装 `900022` 后，`oink-prelogin.service` 处于 **disabled**（未认领不启动；此前已认领的升级会保留认领并由 `postinst` 重启监督者，属预期）。
 2. 设置页打开「开机自动启动」→ 弹出一次 polkit 授权 → 允许后 `systemctl is-enabled oink-prelogin.service` = `enabled`，`/var/lib/oink/identity/` 生成且权限 0700/`device.key` 0600。
 3. **登录界面可用**：对端局域网主机连接本机，在本机 MDM greeter 移动鼠标、输入用户名与密码并登录成功（反向死局解除）。
 4. **交接互斥**：登录瞬间 `--prelogin` worker 退出，用户会话 oink 接管；注销回到 greeter 后 worker 复起；`pgrep -fa oink-backend` 任一时刻至多一个实例。
@@ -113,3 +130,4 @@
 | 2026-12-10 | Qoder | 装机实测 + `wayland_only` 修复 | 900019 安装后实测：X11 会话被误报 Wayland（LightDM auth 0700 用户态不可读）；`1e530ba` 修复并升号 900020，`900019` 作废 | `oink_0.4.0-build900020_amd64.deb`（sha256 `98464f22…3e35d`，commit `c6c6150`；已被 900021 取代） |
 | 2026-12-10 | Qoder | 注销交接实测 + closing 会话修复 | 900020 实测：两次注销后 greeter 期间 worker 不启动、journal 无记录；根因 logind 会话卡 `State=closing`（geoclue/printer applet 残留）被误判人类会话；`b0d4bf6` 修复排除 closing，`900019`/`900020` 均作废 | `oink_0.4.0-build900021_amd64.deb`（sha256 `cbe37887…fd972c`，commit `7d94e1e`；已被 900022 取代） |
 | 2026-12-11 | Qoder | greeter 实测 + root 会话总线隔离 | 900021 实测：greeter 键鼠成功、登录交接、release 均通过；发现 worker 经 X11 autolaunch 拉起 root 会话总线并激活 at-spi/gvfs/portal（屏保以 root 激活）；`f23c53e` 禁用 worker 会话总线，accept 增加 cgroup 审计 | `oink_0.4.0-build900022_amd64.deb`（30.4MB，sha256 `3493b9fd80312de7dcd67b56ffc30300933db15f2cbeb4ec0f95d1d4c16dac92`，commit `957722d`，tree `3e6b3e81…97294b`） |
+| 2026-12-11 | 用户执行 / Qoder 收口 | 900022 全量真机验收：greeter×2 → 登录交接 → 冷启动 → worker fd 红线 → 释放 | 全部通过（purge 未执行，按需）；`f23c53e` 修复确认（root 总线噪声零输出、cgroup 干净） | 验收记录与脚本 `accept-900022.sh`/`audit-worker-fd.sh`；本行随文档提交 |

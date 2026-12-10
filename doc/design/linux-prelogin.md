@@ -1,6 +1,6 @@
 # Linux 登录前（pre-login）键鼠共享设计
 
-2026-11-29 评审 · 2026-12-10 实施 · 状态：**已实施**（分支 `feat/linux-prelogin`；MDM 登录界面真机验收待用户按交接脚本执行）
+2026-11-29 评审 · 2026-12-10 实施 · 2026-12-11 真机验收 · 状态：**已实施并验收**（分支 `feat/linux-prelogin`；LightDM 登录界面真机验收全部通过，仅 purge 按需未执行）
 
 ## 1. 背景与目标
 
@@ -21,8 +21,8 @@ Windows 已有完整 pre-login 架构（`crates/oink-winsvc/src/platform/prelogi
 
 - **先例**：`x11vnc -auth /var/run/mdm/…` 以 root 挂显示管理器 X server 实现登录界面远程键鼠是
   成熟做法；X 协议层面对「root 客户端连 DM 的 X server」没有任何特殊限制，普通 X11 客户端即可。
-- **X server 连续性**：MDM（本机 Cinnamon 栈）/LightDM 的 greeter 与用户会话**复用同一 X server**
-  （登录后 greeter 退出、用户会话在同一 display 上继续），登录前后的 X 连接无需跨 server 迁移。
+- **X server 生命周期**：由显示管理器管理，监督者不依赖其连续性——LightDM 实测注销后会为
+  greeter 新起 Xorg（`:0`，pid 变化），1.5s 轮询会重新发现 display/auth 并拉起 worker。
 - **本机栈**：Linux Mint Cinnamon = MDM；`systemd` 系统服务在登录前即运行。
 - **代码锚点已存在**：
   - `oink-autostart` 的两层模型：`MachineLayer` trait（`status/claim/release`）+ 用户层，
@@ -140,13 +140,16 @@ greeter 密码由共享键盘远程手动输入（本任务核心价值）；自
 - `python3 packaging/tests/test_linux_deb.py`（15 项）：布局/权限/`postinst` 禁 enable 红线/
   `dpkg-deb` 实包字段/`systemd-analyze verify`（含坏单元拒绝）。
 
-真机（交用户按 `doc/handover/2026-12-10-linux-prelogin-handoff.md` 脚本执行）：
+真机（2026-12-11 用户按 `doc/handover/2026-12-10-linux-prelogin-handoff.md` 脚本执行，1–4 通过，
+purge 未执行）：
 
-1. MDM 登录界面真机验收：对端 → 本机 greeter 键鼠可用（反向死局解除），greeter 密码远程手动输入。
+1. LightDM 登录界面真机验收：注销与冷启动两种入口下，对端 → 本机 greeter 键鼠均可用
+   （反向死局解除），greeter 密码远程手动输入。
 2. 交接互斥：登录瞬间 worker 退出、用户 oink 接管；注销回 greeter worker 复起；无双实例。
 3. 认领/释放：polkit 弹窗一次；非 owner 用户看到 `other_user`；release 免确认且服务停用。
-4. 红线复查：`/proc/<supervisor|worker pid>/fd` 无 `/home/` 路径。
-5. deb 安装 → 认领 → 关闭开关 → `sudo dpkg --purge oink` 全流程。
+4. 红线复查：`/proc/<supervisor|worker pid>/fd` 无 `/home/` 路径（worker 侧经
+   `.release-tools/audit-worker-fd.sh` 取样 34 份、零命中）。
+5. deb 安装 → 认领 → 关闭开关 → `sudo dpkg --purge oink` 全流程（purge 可选，未执行）。
 
 ## 6. 平台限制与登记缺口
 
