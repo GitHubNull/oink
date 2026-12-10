@@ -1,0 +1,159 @@
+/* ioconfig.css — 接口连线配置画布（io-config 覆盖页）
+   几何常量与 src/ioconfig/geometry.ts 一一对应：卡片外宽 300（box-sizing: border-box 由 oink-ui 全局保证）、
+   内容留白横向 168/纵向 48、网格 24px（--ok-s-6）。连线端点走纯几何：jack 圆心恰好落在卡片左右缘。 */
+
+/* ===== 入口药丸（排列画布顶部居中） ===== */
+/* 居中用独立的 translate 属性：按钮 :active 的 transform 缩放不会顶掉居中（否则会横向跳动吞掉点击） */
+.ioc-entry {
+  position: absolute; top: 10px; left: 50%; translate: -50% 0; z-index: 5;
+  --_bg: var(--ok-raised); --_bg-hover: var(--ok-fill);
+  box-shadow: inset 0 0 0 1px var(--ok-line);
+  color: var(--ok-text-2);
+}
+@media (hover: hover) { .ioc-entry:hover { color: var(--ok-text); } }
+
+/* ===== 覆盖页（对齐 .ob：真实标题栏保持可见，仅内容区被覆盖） ===== */
+.ioc-cover {
+  --ioc-top: 44px;
+  position: absolute; inset: 0; z-index: 4;
+  box-sizing: border-box; padding-top: var(--ioc-top);
+  display: flex; flex-direction: column;
+  background: var(--ok-surface); color: var(--ok-text);
+  overflow: hidden; outline: none;
+  animation: ioc-in var(--ok-dur-4) var(--ok-ease-out) backwards;
+}
+.ioc-cover[data-platform="win"] { --ioc-top: 48px; }
+@keyframes ioc-in { from { opacity: 0; } }
+
+.ioc__bar { flex: none; display: flex; align-items: center; gap: var(--ok-s-1); height: 40px; padding: 0 var(--ok-s-3) 0 var(--ok-s-4); }
+.ioc__title { font: 600 13px/1 var(--ok-font); color: var(--ok-text); }
+.ioc__gridbtn { margin-left: auto; color: var(--ok-text-2); }
+@media (hover: hover) { .ioc__gridbtn:hover { color: var(--ok-text); } }
+.ioc__gridbtn[aria-pressed="true"] { color: var(--ok-accent-text); background: var(--ok-accent-soft); box-shadow: none; }
+.ioc__hint { flex: none; margin: 0; padding: 0 var(--ok-s-4) var(--ok-s-2); text-align: center; font: 450 12px/1.4 var(--ok-font); color: var(--ok-text-3); }
+.ioc__hint[data-tone="bad"] { color: var(--ok-danger-text); }
+
+/* ===== 连线画布（滚动容器；卡片少时居中，多时滚动） ===== */
+.ioc__stage { position: relative; flex: 1; min-height: 0; display: flex; overflow: auto; }
+/* 容器即连线坐标系：JS 按卡片包围盒 + 四周留白写显式尺寸，min 100% 保证网格铺满可视区 */
+.ioc__cards { position: relative; margin: auto; min-width: 100%; min-height: 100%; }
+.ioc__cards[data-grid] {
+  background-image:
+    linear-gradient(to right, var(--ok-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ok-line) 1px, transparent 1px);
+  background-size: var(--ok-s-6) var(--ok-s-6);
+}
+
+/* 对齐参考线（accent 1px，跨度覆盖两卡片） */
+.ioc__guide { position: absolute; z-index: 5; pointer-events: none; background: var(--ok-accent); opacity: .9; }
+.ioc__guide[data-dir="v"] { width: 1px; }
+.ioc__guide[data-dir="h"] { height: 1px; }
+.ioc__guide[hidden] { display: none; }
+
+/* 主机卡片（绝对定位，left/top 由 React 写入；位置仅属本画布，与主界面布局无关） */
+.ioc__card {
+  position: absolute; width: 300px;
+  padding: var(--ok-s-3) var(--ok-s-5) var(--ok-s-4);
+  background: var(--ok-card);
+  border-radius: calc(16px * var(--ok-rk)); corner-shape: var(--ok-corner); --ok-shape: var(--ok-corner);
+  box-shadow: inset 0 0 0 1px var(--ok-line), inset 0 1.5px 0 var(--ok-hi);
+}
+.ioc__card[data-dragging] { z-index: 2; box-shadow: inset 0 0 0 1px var(--ok-line), 0 12px 32px -12px color-mix(in srgb, var(--ok-text) 28%, transparent); }
+/* 标题栏即拖拽把手：负 margin 拉满卡片顶缘，扩大抓取面积 */
+.ioc__card-head {
+  display: flex; align-items: center; gap: var(--ok-s-2);
+  margin: calc(-1 * var(--ok-s-3)) calc(-1 * var(--ok-s-5)) var(--ok-s-2);
+  padding: var(--ok-s-3) var(--ok-s-5) var(--ok-s-2);
+  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.ioc__card[data-dragging] .ioc__card-head { cursor: grabbing; }
+.ioc__card-head .os-logo { width: 16px; height: 16px; flex: none; }
+.ioc__card-name { font: 600 13px/1.2 var(--ok-font); color: var(--ok-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ioc__cols { display: grid; gap: var(--ok-s-3); }
+.ioc__col-head { margin: 0 0 2px; font: 450 11px/1.3 var(--ok-font); color: var(--ok-text-3); }
+.ioc__col[data-dir="out"] .ioc__col-head { text-align: right; }
+
+/* 端口行：顶行「静音钮 + 标签 + 百分比」对齐栅格，滑块独占一行通宽（输入/输出同向，jack 只在卡片边缘换侧） */
+.ioc__port { position: relative; display: flex; flex-direction: column; gap: 2px; padding: var(--ok-s-1) 0; }
+.ioc__port-top { display: flex; align-items: center; gap: var(--ok-s-2); min-height: 24px; }
+.ioc__port-label { flex: 1 1 auto; font: 450 11.5px/1.2 var(--ok-font); color: var(--ok-text-2); white-space: nowrap; }
+.ioc__slider { width: 100%; height: 24px; }
+.ioc__pct { flex: none; font: 450 11px/1 var(--ok-font-mono); color: var(--ok-text-2); font-variant-numeric: tabular-nums; }
+/* 无控件端口（麦克风输入）：音量由发送方控制；静音槽占位保持标签对齐 */
+.ioc__mute-slot { flex: none; width: 24px; }
+.ioc__note { flex: none; font: 450 11px/1.2 var(--ok-font); color: var(--ok-text-3); white-space: nowrap; }
+
+/* 静音钮（行首图标，点击切换 muted）；图形笔画对齐 .dev-ico 规则 */
+.ioc__mute {
+  display: grid; place-items: center; width: 24px; height: 24px; flex: none; padding: 0; border: 0;
+  border-radius: calc(7px * var(--ok-rk)); corner-shape: var(--ok-corner); --ok-shape: var(--ok-corner);
+  background: transparent; color: var(--ok-text-2); cursor: pointer;
+  transition: background-color var(--ok-dur-2) var(--ok-ease-out), color var(--ok-dur-2) var(--ok-ease-out);
+}
+@media (hover: hover) { .ioc__mute:not(:disabled):hover { background: var(--ok-hover); } }
+.ioc__mute:disabled { cursor: default; opacity: .45; }
+.ioc__mute[data-muted] { color: var(--ok-text-3); }
+.ioc__mute svg { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.ioc__mute svg .fill { fill: currentColor; stroke: none; }
+.ioc__mute svg .dim { opacity: .38; }
+.ioc__mute-glyph { position: relative; display: block; width: 16px; height: 16px; }
+.ioc__mute-glyph > svg:first-child { position: absolute; left: 0; top: 0; width: 16px; height: 16px; }
+.ioc__mute .dev-badge { right: -3px; bottom: -3px; width: 9px; height: 9px; stroke-width: 1.3; --dev-bg: var(--ok-card); }
+
+/* 插孔（jack）：卡片左右缘的圆形插座，跨坐在卡片边框上
+   定位用 top:50% + 负 margin（布局坐标），不用 transform——连线端点走纯几何，不受缩放反馈影响 */
+.ioc__jack {
+  position: absolute; top: 50%; margin-top: -8px; z-index: 2;
+  width: 16px; height: 16px; padding: 0; border: 0;
+  border-radius: 50%; corner-shape: round; --ok-shape: round;
+  background: var(--ok-raised); box-shadow: inset 0 0 0 1.5px var(--ok-line-2);
+  cursor: crosshair; touch-action: none;
+  transition: transform var(--ok-spring-bouncy-dur) var(--ok-spring-bouncy),
+    box-shadow var(--ok-dur-2) var(--ok-ease-out), opacity var(--ok-dur-2) var(--ok-ease-out);
+}
+.ioc__jack::after {
+  content: ""; position: absolute; inset: 4px;
+  border-radius: 50%; corner-shape: round; --ok-shape: round;
+  background: var(--ok-line-2);
+  transition: background-color var(--ok-dur-2) var(--ok-ease-out);
+}
+.ioc__port[data-dir="in"] .ioc__jack { left: calc(-1 * var(--ok-s-5) - 8px); }
+.ioc__port[data-dir="out"] .ioc__jack { right: calc(-1 * var(--ok-s-5) - 8px); }
+.ioc__jack[data-on][data-kind="audio"] { box-shadow: inset 0 0 0 2px var(--ok-accent); }
+.ioc__jack[data-on][data-kind="audio"]::after { background: var(--ok-accent); }
+.ioc__jack[data-on][data-kind="mic"] { box-shadow: inset 0 0 0 2px var(--ok-info); }
+.ioc__jack[data-on][data-kind="mic"]::after { background: var(--ok-info); }
+.ioc__jack[data-drop="ok"] { transform: scale(1.35); }
+.ioc__jack[data-drop="ok"][data-kind="audio"] { box-shadow: inset 0 0 0 2px var(--ok-accent), 0 0 0 5px var(--ok-accent-soft); }
+.ioc__jack[data-drop="ok"][data-kind="mic"] { box-shadow: inset 0 0 0 2px var(--ok-info), 0 0 0 5px var(--ok-info-soft); }
+.ioc__jack[data-drop="no"] { opacity: .35; }
+.ioc__jack[data-drop="relay"] { box-shadow: inset 0 0 0 2px var(--ok-danger); }
+
+/* 连线层（SVG 铺满 cards 容器、随内容滚动；仅 hit path 接收指针） */
+.ioc__wires { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.ioc__wire { fill: none; stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
+.ioc__wire[data-kind="audio"] { stroke: var(--ok-accent); }
+.ioc__wire[data-kind="mic"] { stroke: var(--ok-info); }
+.ioc__wire[data-selected] { stroke-width: 3.5; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--ok-text) 35%, transparent)); }
+.ioc__wire--pending { stroke: var(--ok-text-3); stroke-dasharray: 6 5; }
+.ioc__wire-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+
+/* 数据流向动画：同路径叠加虚线，dashoffset 前移 = 源 → 宿；--ok-ms 在减弱动态下归零 */
+.ioc__wire-flow { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 2 10; opacity: .45; pointer-events: none; }
+.ioc__wire-flow[data-kind="audio"] { stroke: var(--ok-accent); }
+.ioc__wire-flow[data-kind="mic"] { stroke: var(--ok-info); }
+.ioc__wire-flow { animation: ioc-wire-flow calc(1s * var(--ok-ms)) linear infinite; }
+@keyframes ioc-wire-flow { to { stroke-dashoffset: -12; } }
+@media (prefers-reduced-motion: reduce) { .ioc__wire-flow { animation: none; } }
+
+/* × 断开钮（选中连线的中点浮出） */
+.ioc__cut {
+  position: absolute; z-index: 4; width: 22px; height: 22px; padding: 0; border: 0;
+  display: grid; place-items: center; transform: translate(-50%, -50%);
+  border-radius: 50%; corner-shape: round; --ok-shape: round;
+  background: var(--ok-raised); box-shadow: inset 0 0 0 1px var(--ok-line-2);
+  color: var(--ok-text-2); cursor: pointer;
+  transition: color var(--ok-dur-2) var(--ok-ease-out), box-shadow var(--ok-dur-2) var(--ok-ease-out);
+}
+@media (hover: hover) { .ioc__cut:hover { color: var(--ok-danger-text); box-shadow: inset 0 0 0 1.5px var(--ok-danger); } }
+.ioc__cut .ok-icon { width: 12px; height: 12px; }

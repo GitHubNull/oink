@@ -28,6 +28,8 @@ import { runOperation } from './arrange/operations';
 import { compactScreens } from './arrange/compaction';
 import { snapshotFromScreens } from './arrange/compactionEdit';
 import { CompactIcon } from './arrange/CompactIcon';
+import { IoConfigCover } from './ioconfig/IoConfigCover';
+import { IoConfigEntry } from './ioconfig/IoConfigEntry';
 import { nextSelection, type SelectMode } from './arrange/selection';
 import { ScreenPreview } from './arrange/screenPreview';
 import { CreateProfileDialog, ProfileList, ProfileTools } from './arrange/LayoutProfiles';
@@ -163,6 +165,9 @@ export function App() {
         setOnboard('on');
     };
     const [blockedOpen, setBlockedOpen] = useState(false);
+    const [ioConfigOpen, setIoConfigOpen] = useState(false);
+    const ioEntryRef = useRef<HTMLButtonElement>(null);
+    const closeIoConfig = () => { setIoConfigOpen(false); requestAnimationFrame(() => ioEntryRef.current?.focus()); };
     const [unblocking, setUnblocking] = useState<string[]>([]);
     const [blockError, setBlockError] = useState<string | null>(null);
     const [leaveId, setLeaveId] = useState<string | null>(null);
@@ -560,7 +565,7 @@ export function App() {
     };
     useEffect(() => {
         const key = (event: KeyboardEvent) => {
-            if (onboarding || event.defaultPrevented || event.isComposing || navMode === 'settings' || pairing.dialog.open || quitAsk || blockedOpen || createOpen || leaveId || address.device || canvas.current?.querySelector('[data-interacting]') || !(event.metaKey || event.ctrlKey) || event.altKey || (event.target instanceof HTMLElement && event.target.closest('input,textarea,[contenteditable=true]'))) return;
+            if (onboarding || ioConfigOpen || event.defaultPrevented || event.isComposing || navMode === 'settings' || pairing.dialog.open || quitAsk || blockedOpen || createOpen || leaveId || address.device || canvas.current?.querySelector('[data-interacting]') || !(event.metaKey || event.ctrlKey) || event.altKey || (event.target instanceof HTMLElement && event.target.closest('input,textarea,[contenteditable=true]'))) return;
             if (event.key.toLowerCase() === 'z') { event.preventDefault(); void travel(event.shiftKey ? 'redo' : 'undo'); }
             else if (event.ctrlKey && event.key.toLowerCase() === 'y') { event.preventDefault(); void travel('redo'); }
         };
@@ -696,8 +701,8 @@ export function App() {
         : view === 'quit' ? <QuitDialog open container={null} onCancel={() => { void shell.close(); }} onQuit={() => { void shell.quit().catch(fail); }}/>
                 : view === 'panel' ? <div className="native-panel" ref={setWinEl}><SideContextMenu {...menu} standalone>{null}</SideContextMenu></div>
                     : <SideContextMenu {...menu}>
-      <DesktopWindow ref={mergeRefs(setWinEl)} platform={platform} covered={packageDrag || onboarding && onboard !== 'leaving'} coverBar={packageDrag ? <span className="package-drop-title">Oink</span> : onboarding && <OnboardingLanguage value={prefs.prefs.language} leaving={onboard === 'leaving'} onChange={v => prefs.set('language', v)}/>}
-        cover={packageDrag ? <PackageDropArea platform={platform}/> : onboarding && <Onboarding key={onboardKey} platform={platform} pairing={pairing} perms={permissions} onGrant={grant} onOpenSettings={openPermissionSettings} preferences={prefs} container={winEl} leaving={onboard === 'leaving'} version={state.boot?.version ?? version} connected={devices.some(d => d.group === 'online')} onSkip={finishOnboarding} onFinish={finishOnboarding}/>}
+      <DesktopWindow ref={mergeRefs(setWinEl)} platform={platform} covered={packageDrag || onboarding && onboard !== 'leaving' || ioConfigOpen} coverBar={packageDrag ? <span className="package-drop-title">Oink</span> : onboarding && <OnboardingLanguage value={prefs.prefs.language} leaving={onboard === 'leaving'} onChange={v => prefs.set('language', v)}/>}
+        cover={packageDrag ? <PackageDropArea platform={platform}/> : onboarding ? <Onboarding key={onboardKey} platform={platform} pairing={pairing} perms={permissions} onGrant={grant} onOpenSettings={openPermissionSettings} preferences={prefs} container={winEl} leaving={onboard === 'leaving'} version={state.boot?.version ?? version} connected={devices.some(d => d.group === 'online')} onSkip={finishOnboarding} onFinish={finishOnboarding}/> : ioConfigOpen && <IoConfigCover devices={devices} platform={platform} onSpeakerMode={(id, mode) => controls.set(id, {kind:'speaker', mode})} onSpeakerVolume={speaker} onMic={microphone} onClose={closeIoConfig}/>}
         state={{ maximized, minimized: false, closed: false }} active={windowActive} title={tr('显示器排列')} onMinimize={() => { void windowAction('minimize'); }} onToggleMaximize={() => { void windowAction('toggleMaximize'); }} onClose={() => { void windowAction('close'); }} onActivate={() => { }} navOpen={!remotePaused && navOpen} onSideBlank={clearSelection} onToggleNav={() => { if (remotePaused) return; if (navOpen) clearSelection(); setNavOpen(!navOpen); if (navMode !== 'devices')
                         setNavMode('devices'); }} pages={{ add: navMode === 'add', settings: navMode === 'settings' }} onSideAction={action => { if (action === 'quit') {
                         if (prefs.prefs.confirmQuit)
@@ -718,6 +723,7 @@ export function App() {
         {remotePaused ? <div className="disp"><div className="disp__canvas"><StartupPanel raw="rdp"/></div></div> : <div className="disp" data-hidden={navMode === 'settings' ? '' : undefined} aria-hidden={navMode === 'settings' || undefined} inert={navMode === 'settings'}>
           <VisuallyHidden id={hint}>{tr('方向键移动位置；Command 或 Ctrl 加方向键缩放；Shift 微调按键、拖动或缩放时按住可关闭吸附；Esc 取消选中')}</VisuallyHidden>
           <div className="disp__canvas" ref={canvas} aria-busy={savingLayout}>
+            {!ioConfigOpen && <IoConfigEntry ref={ioEntryRef} onOpen={() => setIoConfigOpen(true)}/>}
             <div className="canvas-tools" role="toolbar" aria-label={tr('排列操作')}>
               <ProfileTools state={profiles} busy={savingLayout} onLoad={p => { void loadProfile(p); }} onCreate={() => setCreateOpen(true)} onManage={manageProfiles}/>
               <span className="canvas-tools__sep"/>

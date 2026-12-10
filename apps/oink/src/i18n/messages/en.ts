@@ -1078,4 +1078,18 @@ export const en = {
   "正式版": "Stable",
   "测试版": "Beta",
   "频道 更新 测试 beta 正式 稳定": "channel update beta stable release",
+  // ioconfig
+  "接口连线": "Cable wiring",
+  "网格": "Grid",
+  "音频输入": "Audio input",
+  "麦克风输入": "Microphone input",
+  "麦克风输出": "Microphone output",
+  "从输出端口拖线到另一台设备的输入端口 · 拖动卡片标题栏调整位置": "Drag from an output port to another device's input port · Drag a card's title bar to move it",
+  "正在接收{0}的主机不能再转发": "A host receiving {0} can't forward it",
+  "正在转发{0}的主机不能再接收": "A host forwarding {0} can't receive it",
+  "断开连线": "Disconnect",
+  "断开全部连线": "Disconnect all",
+  "拖动调整位置": "Drag to move",
+  "{0} 的音频输入音量": "Audio input volume for {0}",
+  "由发送方控制": "Controlled by the sender",
 } as const satisfies Record<string, Message>;

@@ -9,7 +9,10 @@ import { setLanguage } from './i18n';
 const settingsPreview=import.meta.env.DEV && new URLSearchParams(location.search).get('fixture')==='settings';
 const preview=import.meta.env.DEV && new URLSearchParams(location.search).get('fixture')==='screen-groups';
 const hotkeyPreview=import.meta.env.DEV && new URLSearchParams(location.search).get('fixture')==='profile-hotkeys';
-if(hotkeyPreview) {
+const ioPreview=import.meta.env.DEV && new URLSearchParams(location.search).get('fixture')==='io-config';
+if(ioPreview) {
+ void import('./ioconfig/preview').then(({IoConfigPreview})=>createRoot(document.getElementById('root')!).render(<StrictMode><IoConfigPreview/></StrictMode>));
+} else if(hotkeyPreview) {
  void import('./arrange/ProfileHotkeyPreview').then(({ProfileHotkeyPreview})=>createRoot(document.getElementById('root')!).render(<StrictMode><ProfileHotkeyPreview/></StrictMode>));
 } else if(settingsPreview) {
  void import('./settings/SettingsPreview').then(({SettingsPreview})=>createRoot(document.getElementById('root')!).render(<StrictMode><SettingsPreview/></StrictMode>));
