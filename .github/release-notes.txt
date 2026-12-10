@@ -1,21 +1,19 @@
-Oink 0.3.7 fixes several stability and usability issues. If Oink on Windows can't start or uninstall after updating to 0.3.6, download and run the 0.3.7 installer manually to repair it
+Oink 0.4.0 adds the Interface Wiring canvas for routing system audio and microphones between computers.
 
 New
 
-When Oink on Windows or Mac runs into a startup problem, it now explains the cause and what to do;
+- Interface Wiring canvas (cable icon on the display canvas): drag from a computer's audio output to another computer's audio input to choose where sound plays; drag microphone outputs to microphone inputs to share and fan out a microphone;
+- Multiple computers can feed one audio output (mixing), and one microphone can feed multiple receivers;
+- Select a wire and press Delete (or its × button), or use Disconnect all, to remove routes; dragging an occupied output or a single-wire input re-plugs the route;
+- Volume and mute controls on every port, card repositioning with alignment guides and grid snapping;
 
 Fixes
 
-Fixed "The system cannot find the file specified (os error 2)" and being unable to connect to the backend when opening Oink over Remote Desktop on Windows (#58);
-Fixed Oink on Windows reporting "input service identity verification failed" after an unfinished in-app update, and then being unable to update or uninstall (#41);
-Fixed a leftover update process on Windows staying alive after an in-app update failed midway, which made later installs and uninstalls fail;
-Fixed trackpad gestures forwarded from other devices (switching desktops, Mission Control, etc.) not working on macOS 27;
-Fixed the Oink main window on Mac not supporting system window tiling;
+- Fixed a host holding an unused audio/microphone receiver seat (with no incoming wire) being wrongly blocked from forwarding with "A host receiving audio/microphone can't forward it".
 
-Compatibility: 0.3.7 can connect to 0.3.0 and later.
+Compatibility: 0.4.0 can connect to 0.3.0 and later.
 
 ## Downloads
 
-- **Mac (Apple silicon):** the `.dmg` file — macOS 14.2 or later.
-- **Mac (Intel):** the `.dmg` file marked `x64` — macOS 14.2 or later.
 - **Windows:** the `.msi` file — x64, Windows 10 version 1809 (build 17763) or later, or Windows 11. Windows 10 versions before 22H2 are untested.
+- **Linux:** the `.deb` file — x86_64 (PulseAudio or pipewire-pulse), X11 session.
