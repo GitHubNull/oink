@@ -23,11 +23,16 @@ pub struct SessionRecord {
     pub uid: u32,
     pub user: String,
     pub class: Option<String>,
+    pub state: Option<String>,
 }
 
 pub fn has_human_session(records: &[SessionRecord]) -> bool {
     records.iter().any(|r| {
         !is_dm_user(r.uid, &r.user)
+            // A logged-out session whose leftover process (geoclue agent,
+            // printer applet, …) never exited stays "closing" in logind until
+            // reboot; the human already left the desktop, so it must not block.
+            && r.state.as_deref() != Some("closing")
             && match r.class.as_deref() {
                 Some(class) => class == "user",
                 // utmp has no class column; a human login record is a user session.
@@ -88,17 +93,23 @@ fn logind_sessions() -> Option<Vec<SessionRecord>> {
         };
     let mut records = Vec::with_capacity(listed.len());
     for (session_id, uid, user, _seat) in listed {
-        let class = read_class(connection, &session_id);
-        records.push(SessionRecord { uid, user, class });
+        let class = read_property(connection, &session_id, "Class");
+        let state = read_property(connection, &session_id, "State");
+        records.push(SessionRecord {
+            uid,
+            user,
+            class,
+            state,
+        });
     }
     Some(records)
 }
 
-fn read_class(connection: &dbus::blocking::Connection, session_id: &str) -> Option<String> {
+fn read_property(connection: &dbus::blocking::Connection, session_id: &str, name: &str) -> Option<String> {
     use dbus::blocking::stdintf::org_freedesktop_dbus::Properties;
     let path = format!("/org/freedesktop/login1/session/{session_id}");
     let proxy = connection.with_proxy("org.freedesktop.login1", path, CALL_TIMEOUT);
-    proxy.get::<String>("org.freedesktop.login1.Session", "Class").ok()
+    proxy.get::<String>("org.freedesktop.login1.Session", name).ok()
 }
 
 /// glibc `getutxent` walks `/var/run/utmp`; serialize the global cursor.
@@ -131,6 +142,7 @@ fn utmp_sessions() -> Option<Vec<SessionRecord>> {
                 uid: 1000,
                 user,
                 class: None,
+                state: None,
             });
         }
         libc::endutxent();
@@ -153,26 +165,50 @@ mod tests {
 
     #[test]
     fn greeter_and_system_accounts_do_not_block_prelogin_but_humans_do() {
+        let human = |class: &str, state: &str| SessionRecord {
+            uid: 1000,
+            user: "wgh".into(),
+            class: Some(class.into()),
+            state: Some(state.into()),
+        };
         let greeter = |name: &str| SessionRecord {
             uid: 113,
             user: name.into(),
             class: Some("user".into()),
+            state: Some("online".into()),
         };
         let gdm_greeter = SessionRecord {
             uid: 126,
             user: "gdm".into(),
             class: Some("greeter".into()),
-        };
-        let human = SessionRecord {
-            uid: 1000,
-            user: "wgh".into(),
-            class: Some("user".into()),
+            state: Some("online".into()),
         };
         for name in DM_USERS {
             assert!(!has_human_session(&[greeter(name), gdm_greeter.clone()]), "{name}");
         }
-        assert!(has_human_session(&[greeter("gdm"), human.clone()]));
-        assert!(has_human_session(&[human]));
+        assert!(has_human_session(&[greeter("gdm"), human("user", "active")]));
+        assert!(has_human_session(&[human("user", "online")]));
+        assert!(!has_human_session(&[human("user", "closing")]));
+    }
+
+    #[test]
+    fn a_closing_user_session_left_by_a_lingering_process_does_not_block_prelogin() {
+        let base = SessionRecord {
+            uid: 1000,
+            user: "wgh".into(),
+            class: Some("user".into()),
+            state: Some("closing".into()),
+        };
+        assert!(!has_human_session(std::slice::from_ref(&base)));
+        // Unknown state (utmp fallback) keeps the conservative behaviour.
+        assert!(has_human_session(&[SessionRecord {
+            state: None,
+            ..base.clone()
+        }]));
+        assert!(has_human_session(&[SessionRecord {
+            state: Some("active".into()),
+            ..base
+        }]));
     }
 
     #[test]
