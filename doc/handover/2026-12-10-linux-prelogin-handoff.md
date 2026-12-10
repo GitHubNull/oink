@@ -101,4 +101,5 @@
 
 | 日期 | 代理 | 范围 | 结果 | 产物 |
 |---|---|---|---|---|
-| 2026-12-10 | Qoder | P1–P5 实现 + 退出导出修复 + 自动化门禁 + 文档同步 | `7bf0d28` 功能、`ecbf69e` 文档、`6b4d823` 退出导出修复（均未推送）；待用户 MDM 真机验收 | `crates/oink-linsvc/`、`oink-agent/src/prelogin/`、`packaging/linux/`、`oink_0.4.0-build900019_amd64.deb`、`.release-tools/{install,accept}-900019.sh` |
+| 2026-12-10 | Qoder | P1–P5 实现 + 退出导出修复 + 自动化门禁 + 文档同步 | `7bf0d28` 功能、`ecbf69e` 文档、`6b4d823` 退出导出修复、`e94174c`+`3f13e3f` 审查修复（均未推送）；待用户 MDM 真机验收 | `crates/oink-linsvc/`、`oink-agent/src/prelogin/`、`packaging/linux/`、`.release-tools/{install,accept}-900019.sh` |
+| 2026-12-10 | Qoder | 代码审查 + 重打 | 审查发现 status 权限链（🔴）与 Wayland claim（🟡）并已修复重打；`900018`（含两处 bug 的旧代码包）已作废删除 | `oink_0.4.0-build900019_amd64.deb`（30.5MB，sha256 `4e09520dea701d847ded8edd346c253d61031023f7ff951eb1e141e5201c9659`，commit `3f13e3f`，tree `4116cb26…8c7a97`） |
