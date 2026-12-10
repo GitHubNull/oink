@@ -1,7 +1,8 @@
 //! Linux uninstall cleanup. The package manager owns every installed file, so
 //! the app removes only what lives in the user's home and never escalates:
 //! autostart entry, file-manager integration, backend, then user data. The
-//! dialog hands the `dpkg` command to the user for the installed files.
+//! dialog hands the `dpkg` command to the user for the installed files and
+//! points at `--purge` to remove any claimed pre-login identity in `/var/lib/oink`.
 use crate::uninstall::{Failure, Step};
 use std::path::{Path, PathBuf};
 

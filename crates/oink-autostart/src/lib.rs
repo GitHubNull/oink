@@ -97,6 +97,9 @@ pub enum PreloginProblem {
 pub struct PreloginStatus {
     pub state: PreloginState,
     pub problem: Option<PreloginProblem>,
+    /// Linux display manager runs a Wayland greeter without an Xorg server.
+    #[serde(default)]
+    pub wayland_only: bool,
 }
 
 /// Machine-level operations supplied by the platform host.
@@ -107,6 +110,10 @@ pub trait MachineLayer {
     fn claim(&self) -> Result<PreloginState, PreloginProblem>;
     /// Disable when this user owns it; another user's identity is left alone.
     fn release(&self) -> Result<PreloginState, PreloginProblem>;
+    /// Whether the machine has a Wayland-only display manager.
+    fn wayland_only(&self) -> bool {
+        false
+    }
 }
 
 /// No machine-level part (macOS, tests, development builds).
@@ -126,10 +133,15 @@ impl MachineLayer for NoMachineLayer {
 
 fn prelogin_status(result: Result<PreloginState, PreloginProblem>, fallback: PreloginState) -> PreloginStatus {
     match result {
-        Ok(state) => PreloginStatus { state, problem: None },
+        Ok(state) => PreloginStatus {
+            state,
+            problem: None,
+            wayland_only: false,
+        },
         Err(problem) => PreloginStatus {
             state: fallback,
             problem: Some(problem),
+            wayland_only: false,
         },
     }
 }
@@ -209,6 +221,7 @@ fn set_user_enabled(enabled: bool) -> Result<LaunchAtLoginStatus, String> {
 pub fn status(machine: &dyn MachineLayer) -> LaunchAtLoginStatus {
     let mut status = user_status();
     status.prelogin = prelogin_status(machine.status(), PreloginState::Off);
+    status.prelogin.wayland_only = machine.wayland_only();
     status
 }
 
@@ -238,13 +251,19 @@ fn apply_layers(
     mutate: impl FnOnce(bool) -> Result<LaunchAtLoginStatus, String>,
     machine: &dyn MachineLayer,
 ) -> Result<LaunchAtLoginStatus, String> {
+    let wayland_only = machine.wayland_only();
     if enabled {
         let mut status = apply_enabled(true, current, mutate)?;
         status.prelogin = match machine.status() {
             Ok(state @ (PreloginState::Enabled | PreloginState::Unsupported)) => prelogin_status(Ok(state), state),
+            // A Wayland-only greeter cannot run the worker: skip the claim
+            // prompt entirely and leave the machine layer untouched.
+            Ok(state) if wayland_only => prelogin_status(Ok(state), state),
             Ok(state) => prelogin_status(machine.claim(), state),
+            Err(problem) if wayland_only => prelogin_status(Err(problem), PreloginState::Off),
             Err(_) => prelogin_status(machine.claim(), PreloginState::Off),
         };
+        status.prelogin.wayland_only = wayland_only;
         Ok(status)
     } else {
         let machine_after = match machine.status() {
@@ -253,6 +272,7 @@ fn apply_layers(
         };
         let mut status = apply_enabled(false, current, mutate)?;
         status.prelogin = machine_after;
+        status.prelogin.wayland_only = wayland_only;
         Ok(status)
     }
 }

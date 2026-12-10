@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location('linux_deb', ROOT / 'packaging/linux/deb.py')
@@ -96,6 +97,104 @@ class Staging(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaisesRegex(ValueError, 'missing release binary'):
                 D.stage(Path(temp) / 'tree', Path(temp), '0.3.7', 900004, 'amd64', TREE)
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX mode semantics')
+    def test_stage_installs_systemd_unit_and_polkit_action(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tree = root / 'tree'
+            D.stage(tree, self.fixture_binaries(root), '0.3.7', 900004, 'amd64', TREE)
+            unit = tree / 'usr/lib/systemd/system/oink-prelogin.service'
+            policy = tree / 'usr/share/polkit-1/actions/com.hachiwii.oink.policy'
+            self.assertEqual(unit.stat().st_mode & 0o777, 0o644)
+            self.assertEqual(policy.stat().st_mode & 0o777, 0o644)
+            unit_text = unit.read_text()
+            self.assertIn('ExecStart=/opt/oink/oink-backend --prelogin-supervise', unit_text)
+            self.assertIn('WantedBy=graphical.target', unit_text)
+            action = ET.parse(policy).getroot().find("action[@id='com.hachiwii.oink.prelogin-claim']")
+            self.assertIsNotNone(action)
+            annotations = {a.attrib['key']: a.text for a in action.findall('annotate')}
+            self.assertEqual(annotations['org.freedesktop.policykit.exec.path'], '/opt/oink/oink-agent')
+            self.assertEqual(annotations['org.freedesktop.policykit.exec.argv1'], 'prelogin-claim')
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX mode semantics')
+    def test_maintainer_scripts_are_executable_and_syntax_valid(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tree = root / 'tree'
+            D.stage(tree, self.fixture_binaries(root), '0.3.7', 900004, 'amd64', TREE)
+            debian = tree / 'DEBIAN'
+            for name in ('postinst', 'prerm', 'postrm'):
+                script = debian / name
+                self.assertTrue(script.is_file(), name)
+                self.assertEqual(script.stat().st_mode & 0o777, 0o755, name)
+                subprocess.run(['sh', '-n', str(script)], check=True)
+
+    def test_maintainer_scripts_keep_claim_opt_in_and_purge_machine_state(self):
+        postinst = (D.LINUX / 'postinst').read_text()
+        prerm = (D.LINUX / 'prerm').read_text()
+        postrm = (D.LINUX / 'postrm').read_text()
+        self.assertIn('daemon-reload', postinst)
+        commands = '\n'.join(line.split('#', 1)[0] for line in postinst.splitlines())
+        self.assertNotIn('enable', commands)
+        self.assertIn('disable --now oink-prelogin.service', prerm)
+        self.assertIn('purge)', postrm)
+        self.assertIn('rm -rf /var/lib/oink /run/oink', postrm)
+
+    def test_control_recommends_policykit(self):
+        text = D.control_text('0.3.7', 900004, 'amd64', TREE, ['libxtst6'])
+        self.assertIn('Recommends: policykit-1', text.splitlines())
+
+    @unittest.skipUnless(shutil.which('dpkg-deb') and os.name != 'nt', 'dpkg-deb unavailable')
+    def test_verify_checks_unit_with_systemd_analyze_and_skips_when_absent(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / 'out/oink.deb'
+            with patch.object(D, 'needed_sonames', return_value=['libc.so.6']):
+                D.build_deb(self.fixture_binaries(root), output, '0.3.7', 900004, TREE,
+                            floor_path=self.floor(root), smoke=False)
+            with patch.object(D.shutil, 'which', return_value=None):
+                D.verify(output, '0.3.7', 900004, 'amd64', TREE, smoke=False)
+            analyzer = root / 'fake-systemd-analyze'
+            analyzer.write_text('#!/bin/sh\necho "bad unit" >&2\nexit 1\n')
+            analyzer.chmod(0o755)
+            with patch.object(D.shutil, 'which', return_value=str(analyzer)):
+                with self.assertRaisesRegex(ValueError, 'bad unit'):
+                    D.verify(output, '0.3.7', 900004, 'amd64', TREE, smoke=False)
+
+    @unittest.skipUnless(shutil.which('dpkg-deb') and shutil.which('systemd-analyze')
+                         and os.name != 'nt', 'dpkg-deb or systemd-analyze unavailable')
+    def test_verify_rejects_a_broken_unit_with_real_systemd_analyze(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / 'out/oink.deb'
+            broken = root / 'broken.service'
+            broken.write_text('[Unit]\nDescription=broken\nBogusDirective=yes\n')
+            linux = D.LINUX
+            for name in (*D.MAINTAINER_SCRIPTS, 'oink.desktop', D.POLKIT_POLICY, 'control.template'):
+                shutil.copy2(linux / name, root / name)
+            broken.rename(root / D.SYSTEMD_UNIT)
+            with patch.object(D, 'needed_sonames', return_value=['libc.so.6']), \
+                    patch.object(D, 'LINUX', root):
+                with self.assertRaisesRegex(ValueError, 'systemd-analyze verify failed'):
+                    D.build_deb(self.fixture_binaries(root), output, '0.3.7', 900004, TREE,
+                                floor_path=self.floor(root), smoke=False)
+
+    @unittest.skipUnless(shutil.which('dpkg-deb') and os.name != 'nt', 'dpkg-deb unavailable')
+    def test_build_package_carries_prelogin_unit_policy_and_scripts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / 'out/oink.deb'
+            with patch.object(D, 'needed_sonames', return_value=['libc.so.6']):
+                D.build_deb(self.fixture_binaries(root), output, '0.3.7', 900004, TREE,
+                            floor_path=self.floor(root), smoke=False)
+            listing = subprocess.check_output(['dpkg-deb', '--contents', str(output)], text=True)
+            self.assertIn('./usr/lib/systemd/system/oink-prelogin.service', listing)
+            self.assertIn('./usr/share/polkit-1/actions/com.hachiwii.oink.policy', listing)
+            control = root / 'control'
+            subprocess.run(['dpkg-deb', '-e', str(output), str(control)], check=True)
+            for name in ('postinst', 'prerm', 'postrm'):
+                self.assertEqual((control / name).stat().st_mode & 0o777, 0o755, name)
 
     @unittest.skipUnless(shutil.which('dpkg-deb'), 'dpkg-deb unavailable')
     def test_build_produces_a_package_with_contract_fields(self):

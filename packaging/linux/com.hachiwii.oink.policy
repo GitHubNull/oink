@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<policyconfig>
+  <vendor>Oink</vendor>
+  <vendor_url>https://github.com/oinkvm/oink</vendor_url>
+
+  <action id="com.hachiwii.oink.prelogin-claim">
+    <description>Enable Oink keyboard and mouse sharing before login</description>
+    <description xml:lang="zh_CN">启用登录前 Oink 键盘鼠标共享</description>
+    <message>Administrator approval is required to share this user's Oink identity before login.</message>
+    <message xml:lang="zh_CN">需要管理员授权，才能在登录前使用此用户的 Oink 设备身份。</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/opt/oink/oink-agent</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">prelogin-claim</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+</policyconfig>

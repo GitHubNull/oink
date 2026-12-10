@@ -24,7 +24,7 @@
 
 ## 索引
 
-当前续作入口：[Linux X11 差距收口与安装态验收（第十四轮）](2026-11-29-linux-x11-gap-closure-handoff.md)。阶段 1–8 与差距收口 W1–W8 已收口并推送至 `GitHubNull/oink`；0.3.8 已发布（v0.3.8，tag `e253290`，deb 900017 / MSI 308003）；900009 安装态复测通过（含 900008 快速切输出 SIGABRT 修复）。此前各轮保持历史快照。
+当前续作入口：[Linux 登录前（pre-login）键鼠共享实施交接](2026-12-10-linux-prelogin-handoff.md)（分支 `feat/linux-prelogin`，代码与自动化门禁完成，MDM 真机验收待用户执行）。此前阶段 1–8 与差距收口 W1–W8 记录见 [第十四轮交接](2026-11-29-linux-x11-gap-closure-handoff.md)（0.3.8 已发布）。
 
 | 日期 | 范围 | 文档 | 状态 |
 |---|---|---|---|
@@ -41,7 +41,8 @@
 | 2026-11-23 | Linux X11 阶段 7 交接（第十一轮） | [2026-11-23-linux-x11-phase7-handoff.md](2026-11-23-linux-x11-phase7-handoff.md) | 历史快照：阶段 6 已完成；真实会话验收随后完成 |
 | 2026-11-28 | Linux X11 阶段 7 续作（第十二轮） | [2026-11-28-linux-x11-phase7-continuation.md](2026-11-28-linux-x11-phase7-continuation.md) | 历史快照：验收收尾、门禁全绿、已推送（6827051） |
 | 2026-11-28 | Linux X11 阶段 8 交接（第十三轮） | [2026-11-28-linux-x11-phase8-handoff.md](2026-11-28-linux-x11-phase8-handoff.md) | 历史快照：阶段 8 构建/菜单/autostart 后续完成 |
-| 2026-11-29 | Linux X11 差距收口（第十四轮） | [2026-11-29-linux-x11-gap-closure-handoff.md](2026-11-29-linux-x11-gap-closure-handoff.md) | 当前续作入口：W1–W8 全收口、T12-a 跟随修复、900008→900009 复测通过；0.3.8 已发布（v0.3.8 / e253290） |
+| 2026-11-29 | Linux X11 差距收口（第十四轮） | [2026-11-29-linux-x11-gap-closure-handoff.md](2026-11-29-linux-x11-gap-closure-handoff.md) | 历史快照：W1–W8 全收口、T12-a 跟随修复、900008→900009 复测通过；0.3.8 已发布（v0.3.8 / e253290） |
+| 2026-12-10 | Linux 登录前键鼠共享 | [2026-12-10-linux-prelogin-handoff.md](2026-12-10-linux-prelogin-handoff.md) | 当前续作入口：`feat/linux-prelogin` 代码与自动化门禁完成；MDM 真机验收待用户执行 |
 
 ## 长期计划
 

@@ -12,6 +12,14 @@ fn run() -> std::process::ExitCode {
     if std::env::args().any(|arg| arg == "--launch-smoke") {
         return std::process::ExitCode::from(oink_agent::backend::run_launch_smoke());
     }
+    #[cfg(target_os = "linux")]
+    if std::env::args().any(|arg| arg == "--prelogin-supervise") {
+        return std::process::ExitCode::from(oink_linsvc::run());
+    }
+    #[cfg(target_os = "linux")]
+    if std::env::args().any(|arg| arg == "--prelogin") {
+        return std::process::ExitCode::from(oink_agent::prelogin::run());
+    }
     let launch = if std::env::args().any(|arg| arg == oink_agent::backend::REOPEN_FLAG) {
         oink_agent::backend::Launch::Reopen
     } else if cfg!(target_os = "macos") && std::env::args().any(|arg| arg == "--ui-start-backend") {

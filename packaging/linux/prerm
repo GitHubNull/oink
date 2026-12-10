@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove|deconfigure)
+        if [ -d /run/systemd/system ]; then
+            systemctl disable --now oink-prelogin.service >/dev/null 2>&1 || true
+        fi
+        ;;
+    upgrade)
+        if [ -d /run/systemd/system ]; then
+            systemctl stop oink-prelogin.service >/dev/null 2>&1 || true
+        fi
+        ;;
+esac
+
+exit 0

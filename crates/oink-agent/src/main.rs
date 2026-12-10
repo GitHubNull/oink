@@ -72,9 +72,9 @@ enum Cmd {
     /// Set machine update policy from this already-elevated installed CLI.
     #[cfg(windows)]
     UpdatePolicy(update_admin::Args),
-    /// Internal continuation; UAC authorizes only claiming the pre-login identity
-    /// for this session's user.
-    #[cfg(windows)]
+    /// Internal continuation; UAC or polkit authorizes only claiming the
+    /// pre-login identity for this session's user.
+    #[cfg(any(windows, target_os = "linux"))]
     #[command(hide = true)]
     PreloginClaim,
     /// 按方法名和 JSON 参数调用任意后台接口。
@@ -355,6 +355,11 @@ fn execute() -> anyhow::Result<ExitCode> {
         oink_winsvc::prelogin::claim()?;
         return Ok(ExitCode::SUCCESS);
     }
+    #[cfg(target_os = "linux")]
+    if let Cmd::PreloginClaim = &cli.cmd {
+        oink_linsvc::run_claim(&oink_linsvc::Layout::system()).map_err(|e| anyhow::anyhow!(e))?;
+        return Ok(ExitCode::SUCCESS);
+    }
     if let Some(home) = &cli.home {
         // SAFETY: 单线程启动阶段，尚未创建其他线程。
         unsafe { std::env::set_var("OINK_HOME", home) };
@@ -417,7 +422,7 @@ fn run(cli: Cli) -> anyhow::Result<ExitCode> {
         }
         #[cfg(windows)]
         Cmd::CompleteMicrophoneInstallation { .. } => unreachable!("handled before CLI state initialization"),
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         Cmd::PreloginClaim => unreachable!("handled before CLI state initialization"),
         #[cfg(windows)]
         Cmd::ApproveLocalUpdate { path, sha256 } => {

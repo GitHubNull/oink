@@ -136,10 +136,39 @@ fn turning_on_claims_the_machine_identity_unless_already_owned() {
             status.prelogin,
             PreloginStatus {
                 state: expected,
-                problem: None
+                problem: None,
+                wayland_only: false
             }
         );
     }
+}
+
+#[test]
+fn wayland_only_flag_flows_through_enable_and_disable() {
+    struct WaylandMachine;
+    impl MachineLayer for WaylandMachine {
+        fn status(&self) -> Result<PreloginState, PreloginProblem> {
+            Ok(PreloginState::Off)
+        }
+        fn claim(&self) -> Result<PreloginState, PreloginProblem> {
+            panic!("a Wayland-only display manager must never trigger a claim");
+        }
+        fn release(&self) -> Result<PreloginState, PreloginProblem> {
+            Ok(PreloginState::Off)
+        }
+        fn wayland_only(&self) -> bool {
+            true
+        }
+    }
+    let machine = WaylandMachine;
+    let on = apply_layers(true, user(LaunchAtLoginState::Disabled), mutate, &machine).unwrap();
+    assert!(on.prelogin.wayland_only);
+    assert_eq!(on.prelogin.state, PreloginState::Off);
+    let off = apply_layers(false, user(LaunchAtLoginState::Enabled), mutate, &machine).unwrap();
+    assert!(off.prelogin.wayland_only);
+    let legacy: LaunchAtLoginStatus =
+        serde_json::from_str(r#"{"state":"enabled","problem":null,"configured":true}"#).unwrap();
+    assert!(!legacy.prelogin.wayland_only);
 }
 
 #[test]
@@ -152,7 +181,8 @@ fn a_declined_machine_claim_keeps_the_user_entry_and_reports_the_partial_state()
             status.prelogin,
             PreloginStatus {
                 state: before,
-                problem: Some(PreloginProblem::ElevationDeclined)
+                problem: Some(PreloginProblem::ElevationDeclined),
+                wayland_only: false
             }
         );
     }
@@ -212,7 +242,7 @@ fn status_json_shape() {
             "state": "requires_approval",
             "problem": "approval_required",
             "configured": false,
-            "prelogin": {"state": "unsupported", "problem": null}
+            "prelogin": {"state": "unsupported", "problem": null, "wayland_only": false}
         })
     );
     let older: LaunchAtLoginStatus =
