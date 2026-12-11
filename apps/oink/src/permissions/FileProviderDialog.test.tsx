@@ -97,7 +97,7 @@ describe('File Provider explainer', () => {
     fireEvent.click(await settingsButton(container));
     await answer('OK', calls);
     expect(enable).toHaveBeenCalledTimes(calls + 1);
-  }, 15000);
+  });
 
   it.each([['OK', 1], ['Cancel', 0]] as const)('asks once before onboarding opens Finder; %s', async (choice, calls) => {
     agent.adopt('overview', { this_device: { id: 'self', fingerprint: '0000' }, alerts: [], onboarding_done: false,

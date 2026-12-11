@@ -46,5 +46,7 @@ export default defineConfig({
   },
   envPrefix: ["VITE_", "TAURI_ENV_"],
   build: { target: "es2022", outDir: "dist", emptyOutDir: true, sourcemap: symbols ? "hidden" : false },
-  test: { include: ["src/**/*.test.{ts,tsx}"], exclude: ["**/*.slow.test.*"], environment: "node", maxWorkers: 4 },
+  test: { include: ["src/**/*.test.{ts,tsx}"], exclude: ["**/*.slow.test.*"], environment: "node", maxWorkers: 4,
+    // Dialog-heavy tests take ~5s on the slower Intel macOS CI runner.
+    testTimeout: 15000 },
 });
