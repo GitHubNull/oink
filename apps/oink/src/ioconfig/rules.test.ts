@@ -27,6 +27,12 @@ describe('canStartOut (R8: a receiver cannot forward)', () => {
     expect(micOnly.wires).toEqual([]);
     expect(canStartOut(micOnly, 'mr', 'mic')).toBe(true);
   });
+
+  it('blocks out-drags on offline ghost cards', () => {
+    const g = buildIoGraph([sourceDevice('gone', { group: 'offline' }), device({ id: 'idle' })]);
+    expect(canStartOut(g, 'gone', 'audio')).toBe(false);
+    expect(canStartOut(g, 'idle', 'audio')).toBe(true);
+  });
 });
 
 describe('pullableWire (F3: one wire pulls, several do not respond)', () => {
@@ -82,6 +88,21 @@ describe('verdictFor', () => {
     expect(verdictFor(g, micDrag('noperm'), 'mr')).toBe('no'); // sharing needs mic permission
     expect(verdictFor(g, micDrag('mic'), 'mic')).toBe('no');
   });
+
+  it('rejects offline ghost targets outright instead of a relay verdict', () => {
+    const g = buildIoGraph([
+      sourceDevice('a'),
+      exitDevice('old', { group: 'offline' }),
+      device({ id: 'idle' }),
+    ]);
+    // 幽灵卡的座位仍然点亮，但它不是有效投放目标：判 no 而不是 relay，
+    // 因为 relay 提示（正在转发…不能再接收）对一张灰掉的卡没有指导意义。
+    const ghost = g.cards.find(c => c.id === 'old')!;
+    expect(ghost.offline).toBe(true);
+    expect(ghost.audioExit).toBe(true);
+    expect(verdictFor(g, audioDrag('a'), 'old')).toBe('no');
+    expect(verdictFor(g, audioDrag('idle'), 'old')).toBe('no');
+  });
 });
 
 describe('planDrop', () => {
@@ -118,12 +139,46 @@ describe('planDrop', () => {
     expect(planDrop(g, audioDrag('idle'), 'src')).toEqual([]);
     expect(planDrop(g, micDrag('mic'), 'mic')).toEqual([]);
   });
+
+  it('pulling a mic wire out of a ghost receiver never commands the ghost', () => {
+    const ghostGraph = buildIoGraph([
+      micSourceDevice('mic'),
+      micReceiverDevice('old', { group: 'offline' }),
+      device({ id: 'midle', microphone: { mode: 'idle', permissionGranted: true, virtualReady: true, volume: 0, muted: false, canSetVolume: false } }),
+    ]);
+    expect(ghostGraph.wires).toEqual([
+      { id: 'mic:mic->old', kind: 'mic', source: 'mic', sink: 'old', offline: true },
+    ]);
+    expect(planDrop(ghostGraph, micDrag('mic', 'old'), 'midle')).toEqual([
+      { type: 'mic-mode', device: 'midle', mode: 'receiver' },
+    ]);
+  });
 });
 
 describe('planCut / planDisconnectAll', () => {
   it('stops the forwarding/receiving side and keeps the seats', () => {
-    expect(planCut({ id: 'audio:a->spk', kind: 'audio', source: 'a', sink: 'spk' })).toEqual([{ type: 'speaker-mode', device: 'a', mode: 'unused' }]);
-    expect(planCut({ id: 'mic:m->r', kind: 'mic', source: 'm', sink: 'r' })).toEqual([{ type: 'mic-mode', device: 'r', mode: 'local' }]);
+    const g = buildIoGraph([exitDevice('spk'), sourceDevice('a'), micSourceDevice('m'), micReceiverDevice('r')]);
+    expect(planCut(g, { id: 'audio:a->spk', kind: 'audio', source: 'a', sink: 'spk' })).toEqual([{ type: 'speaker-mode', device: 'a', mode: 'unused' }]);
+    expect(planCut(g, { id: 'mic:m->r', kind: 'mic', source: 'm', sink: 'r' })).toEqual([{ type: 'mic-mode', device: 'r', mode: 'local' }]);
+  });
+
+  it('cuts ghost-targeted wires through the live end and yields nothing when only the ghost can act', () => {
+    const g = buildIoGraph([
+      sourceDevice('a'),
+      exitDevice('old', { group: 'offline' }),
+      sourceDevice('gone', { group: 'offline', microphone: { mode: 'source', permissionGranted: true, virtualReady: true, volume: 80, muted: false, canSetVolume: true } }),
+      micReceiverDevice('r'),
+    ]);
+    expect(g.wires.map(w => w.id)).toEqual(['audio:a->old', 'audio:gone->old', 'mic:gone->r']);
+    // 源在线：剪断命令发给源；源离线：无人能执行。
+    expect(planCut(g, g.wires.find(w => w.id === 'audio:a->old')!)).toEqual([{ type: 'speaker-mode', device: 'a', mode: 'unused' }]);
+    expect(planCut(g, g.wires.find(w => w.id === 'audio:gone->old')!)).toEqual([]);
+    // mic 线的解除命令发给接收端：接收端在线即可剪，接收端离线则空。
+    expect(planCut(g, g.wires.find(w => w.id === 'mic:gone->r')!)).toEqual([{ type: 'mic-mode', device: 'r', mode: 'local' }]);
+    expect(planDisconnectAll(g)).toEqual([
+      { type: 'speaker-mode', device: 'a', mode: 'unused' },
+      { type: 'mic-mode', device: 'r', mode: 'local' },
+    ]);
   });
 
   it('disconnects every wire without touching exit or mic-source seats', () => {

@@ -28,8 +28,8 @@ export function IoWires({ wires, centerOf, pending, selectedId, onSelect }: {
         return (
           <g key={w.id}>
             <path className="ioc__wire-hit" d={d} onClick={() => onSelect(w.id)}/>
-            <path className="ioc__wire" data-kind={w.kind} data-selected={w.id === selectedId || undefined} d={d} markerEnd={`url(#ioc-arrow-${w.kind})`}/>
-            <path className="ioc__wire-flow" data-kind={w.kind} d={d}/>
+            <path className="ioc__wire" data-kind={w.kind} data-offline={w.offline || undefined} data-selected={w.id === selectedId || undefined} d={d} markerEnd={`url(#ioc-arrow-${w.kind})`}/>
+            <path className="ioc__wire-flow" data-kind={w.kind} data-offline={w.offline || undefined} d={d}/>
           </g>
         );
       })}

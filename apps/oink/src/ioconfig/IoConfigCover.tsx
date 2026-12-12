@@ -153,8 +153,13 @@ export function IoConfigCover({ devices, platform, onSpeakerMode, onSpeakerVolum
   })() : null;
   const cutSelected = () => {
     if (!selectedWire) return;
+    const cmds = planCut(graph, selectedWire);
+    if (cmds.length === 0) {
+      flashHint(tr('对端设备离线，等它上线后才能解除这条连线'));
+      return;
+    }
     setSelectedId(null);
-    run(planCut(selectedWire));
+    run(cmds);
   };
 
   const onKeyDown = (e: KeyboardEvent) => {

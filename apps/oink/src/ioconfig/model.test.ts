@@ -71,4 +71,39 @@ describe('buildIoGraph', () => {
     expect(g.cards[1]).toMatchObject({ hasMic: true, micVirtualReady: false, micPermission: true });
     expect(g.cards[2].hasMic).toBe(false);
   });
+
+  it('keeps a seated offline member as a ghost card and flags the dangling wire', () => {
+    const g = buildIoGraph([
+      sourceDevice('a'),
+      exitDevice('old', { group: 'offline' }),
+      device({ id: 'offidle', group: 'offline' }),
+    ]);
+    // 无座位的离线成员仍被过滤；持有 exit 座位的离线成员以幽灵卡留下。
+    expect(g.cards.map(c => c.id)).toEqual(['a', 'old']);
+    expect(g.cards[1]).toMatchObject({ id: 'old', offline: true });
+    expect(g.cards[1].audioIn.control?.canEdit).toBe(false);
+    expect(g.wires).toEqual([
+      { id: 'audio:a->old', kind: 'audio', source: 'a', sink: 'old', offline: true },
+    ]);
+  });
+
+  it('prefers a live exit claim over a stale offline one', () => {
+    const g = buildIoGraph([
+      exitDevice('spk'),
+      sourceDevice('a'),
+      exitDevice('old', { group: 'offline' }),
+    ]);
+    expect(g.wires).toEqual([{ id: 'audio:a->spk', kind: 'audio', source: 'a', sink: 'spk' }]);
+  });
+
+  it('renders an offline source forwarding to a live exit as a ghost wire', () => {
+    const g = buildIoGraph([
+      exitDevice('spk'),
+      sourceDevice('gone', { group: 'offline' }),
+    ]);
+    expect(g.cards.map(c => c.id)).toEqual(['spk', 'gone']);
+    expect(g.wires).toEqual([
+      { id: 'audio:gone->spk', kind: 'audio', source: 'gone', sink: 'spk', offline: true },
+    ]);
+  });
 });

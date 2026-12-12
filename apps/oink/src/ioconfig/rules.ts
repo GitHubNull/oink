@@ -1,6 +1,6 @@
 import type { IoCardView, IoCommand, IoDrag, IoGraph, IoKind, IoVerdict, IoWire } from './types';
 
-const cardOf = (g: IoGraph, id: string): IoCardView | undefined => g.cards.find(c => c.id === id);
+export const cardOf = (g: IoGraph, id: string): IoCardView | undefined => g.cards.find(c => c.id === id);
 
 /**
  * R8: a host actually receiving a channel (≥1 incoming wire) cannot forward
@@ -10,7 +10,7 @@ const cardOf = (g: IoGraph, id: string): IoCardView | undefined => g.cards.find(
  */
 export function canStartOut(g: IoGraph, device: string, kind: IoKind): boolean {
   const c = cardOf(g, device);
-  if (!c) return false;
+  if (!c || c.offline) return false;
   return !g.wires.some(w => w.kind === kind && w.sink === device);
 }
 
@@ -33,7 +33,7 @@ export function hiddenWhileDragging(g: IoGraph, drag: IoDrag): string[] {
 /** Drop verdict for an input jack (R1–R4, R8); self and wrong-kind jacks are filtered by the caller before this runs. */
 export function verdictFor(g: IoGraph, drag: IoDrag, target: string): IoVerdict {
   const c = cardOf(g, target);
-  if (!c || target === drag.source) return 'no';
+  if (!c || c.offline || target === drag.source) return 'no';
   if (drag.kind === 'audio') {
     if (c.audioSource) return 'relay';
     return c.audioExit || c.canMakeExit ? 'ok' : 'no';
@@ -65,18 +65,22 @@ export function planDrop(g: IoGraph, drag: IoDrag, target: string): IoCommand[] 
   const cmds: IoCommand[] = [];
   if (!s.micSource) cmds.push({ type: 'mic-mode', device: drag.source, mode: 'source' });
   if (!t.micReceiver) cmds.push({ type: 'mic-mode', device: target, mode: 'receiver' });
-  if (drag.pulledSink && drag.pulledSink !== target) cmds.push({ type: 'mic-mode', device: drag.pulledSink, mode: 'local' });
+  // 离线端收不到命令：座位留给回归决议覆盖，不向它发 local。
+  if (drag.pulledSink && drag.pulledSink !== target && !cardOf(g, drag.pulledSink)?.offline) {
+    cmds.push({ type: 'mic-mode', device: drag.pulledSink, mode: 'local' });
+  }
   return cmds;
 }
 
 /** Cutting a wire ends the forwarding/receiving side; the exit and mic-source seats stay (no hidden auto-clear). */
-export function planCut(wire: IoWire): IoCommand[] {
-  return wire.kind === 'audio'
-    ? [{ type: 'speaker-mode', device: wire.source, mode: 'unused' }]
-    : [{ type: 'mic-mode', device: wire.sink, mode: 'local' }];
+export function planCut(g: IoGraph, wire: IoWire): IoCommand[] {
+  if (wire.kind === 'audio') {
+    return cardOf(g, wire.source)?.offline ? [] : [{ type: 'speaker-mode', device: wire.source, mode: 'unused' }];
+  }
+  return cardOf(g, wire.sink)?.offline ? [] : [{ type: 'mic-mode', device: wire.sink, mode: 'local' }];
 }
 
 /** One command per wire; audio sources and mic receivers each hold exactly one wire, so no dedupe is needed. */
 export function planDisconnectAll(g: IoGraph): IoCommand[] {
-  return g.wires.flatMap(planCut);
+  return g.wires.flatMap((w) => planCut(g, w));
 }

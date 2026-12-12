@@ -69,6 +69,10 @@
 .ioc__card[data-dragging] .ioc__card-head { cursor: grabbing; }
 .ioc__card-head .os-logo { width: 16px; height: 16px; flex: none; }
 .ioc__card-name { font: 600 13px/1.2 var(--ok-font); color: var(--ok-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 幽灵卡：离线但持有座位，留在画布上解释悬空连线；不可拖动、不可编辑 */
+.ioc__card[data-offline] { opacity: .5; }
+.ioc__card[data-offline] .ioc__card-head { cursor: default; }
+.ioc__card-off { margin-left: auto; flex: none; font: 450 11px/1.2 var(--ok-font); color: var(--ok-text-3); }
 .ioc__cols { display: grid; gap: var(--ok-s-3); }
 .ioc__col-head { margin: 0 0 2px; font: 450 11px/1.3 var(--ok-font); color: var(--ok-text-3); }
 .ioc__col[data-dir="out"] .ioc__col-head { text-align: right; }
@@ -136,6 +140,9 @@
 .ioc__wire[data-kind="mic"] { stroke: var(--ok-info); }
 .ioc__wire[data-selected] { stroke-width: 3.5; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--ok-text) 35%, transparent)); }
 .ioc__wire--pending { stroke: var(--ok-text-3); stroke-dasharray: 6 5; }
+/* 悬空连线：任一端离线时虚线弱化，流动动画停掉 */
+.ioc__wire[data-offline] { stroke-dasharray: 6 5; opacity: .65; }
+.ioc__wire-flow[data-offline] { display: none; }
 .ioc__wire-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
 
 /* 数据流向动画：同路径叠加虚线，dashoffset 前移 = 源 → 宿；--ok-ms 在减弱动态下归零 */

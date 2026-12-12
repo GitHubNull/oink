@@ -30,6 +30,8 @@ export interface IoCardView {
   name: string;
   os: DeviceOS;
   self: boolean;
+  /** 离线组成员：仅因持有座位而留在画布上，让悬空连线显形；不可交互。 */
+  offline?: boolean;
   audioExit: boolean;
   audioSource: boolean;
   canMakeExit: boolean;
@@ -49,6 +51,8 @@ export interface IoWire {
   kind: IoKind;
   source: string;
   sink: string;
+  /** 任一端是离线卡：虚线渲染，解除命令只能发给在线端。 */
+  offline?: boolean;
 }
 
 export interface IoGraph {

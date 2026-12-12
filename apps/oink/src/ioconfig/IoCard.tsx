@@ -17,11 +17,12 @@ export function IoCard({ card, x, y, dragging, dropMarkFor, onJackDown, onVolume
   cardRef: (el: HTMLElement | null) => void;
 }) {
   return (
-    <section ref={cardRef} className="ioc__card" data-device-id={card.id} data-dragging={dragging || undefined}
+    <section ref={cardRef} className="ioc__card" data-device-id={card.id} data-dragging={dragging || undefined} data-offline={card.offline || undefined}
       style={{ left: x + PAD_X, top: y + PAD_Y }} aria-label={card.name}>
-      <header className="ioc__card-head" title={tr('拖动调整位置')} onPointerDown={(e) => onHeadDown(e, card.id)}>
+      <header className="ioc__card-head" title={card.offline ? tr('设备离线') : tr('拖动调整位置')} onPointerDown={card.offline ? undefined : (e) => onHeadDown(e, card.id)}>
         <OsLogo os={card.os}/>
         <span className="ioc__card-name">{card.name}</span>
+        {card.offline && <span className="ioc__card-off">{tr('离线')}</span>}
       </header>
       <div className="ioc__cols">
         <div className="ioc__col" data-dir="in">

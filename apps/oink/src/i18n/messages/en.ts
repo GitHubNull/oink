@@ -1090,6 +1090,7 @@ export const en = {
   "正在接收{0}的主机不能再转发": "A host receiving {0} can't forward it",
   "正在转发{0}的主机不能再接收": "A host forwarding {0} can't receive it",
   "断开连线": "Disconnect",
+  "对端设备离线，等它上线后才能解除这条连线": "The other device is offline; this wire can only be disconnected once it is back online",
   "断开全部连线": "Disconnect all",
   "拖动调整位置": "Drag to move",
   "{0} 的音频输入音量": "Audio input volume for {0}",

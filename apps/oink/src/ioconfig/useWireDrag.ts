@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { HIT_R, nearest, type Pt } from './geometry';
-import { canStartOut, planDrop, pullableWire, verdictFor } from './rules';
+import { canStartOut, cardOf, planDrop, pullableWire, verdictFor } from './rules';
 import type { IoCommand, IoDrag, IoGraph, IoKind } from './types';
 
 export interface PendingState {
@@ -37,6 +37,8 @@ export function useWireDrag(opts: {
     const g = live.current.graph;
     let drag: IoDrag;
     if (dir === 'out') {
+      // 幽灵卡（离线）不可发起转发；它的输入端拉线仍可用于清理悬空连线。
+      if (cardOf(g, device)?.offline) return;
       if (!canStartOut(g, device, kind)) { live.current.blocked(device, kind); return; }
       drag = { kind, source: device, pulledSink: null };
     } else {

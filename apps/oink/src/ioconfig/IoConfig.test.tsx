@@ -160,6 +160,55 @@ describe('IoConfigCover', () => {
     expect(onMic).toHaveBeenCalledWith('mrc', 'local');
   });
 
+  it('renders an offline seat holder as a ghost card whose dashed wire explains the state', () => {
+    const list = [sourceDevice('src'), exitDevice('old', { group: 'offline', name: 'Old' }), device({ id: 'idle' })];
+    const { container } = setup(list);
+    const ghost = card(container, 'old');
+    expect(ghost.getAttribute('data-offline')).toBe('true');
+    expect(ghost.textContent).toContain('离线');
+    // 悬空连线以虚线渲染：转发状态不再隐形。
+    expect(container.querySelector('.ioc__wire[data-offline]')).toBeTruthy();
+    // 幽灵卡不可发起转发拖拽。
+    fireEvent.pointerDown(jack(container, 'old', 'audio', 'out'), { button: 0 });
+    expect(container.querySelector('.ioc__wire--pending')).toBeNull();
+    // 幽灵卡也不是有效投放目标。
+    fireEvent.pointerDown(jack(container, 'src', 'audio', 'out'), { button: 0, clientX: 300, clientY: 48 });
+    expect(jack(container, 'old', 'audio', 'in').getAttribute('data-drop')).toBe('no');
+    expect(container.querySelector('.ioc__wire--pending')).toBeTruthy();
+  });
+
+  it('cutting a ghost-targeted wire silences the live source', () => {
+    const list = [sourceDevice('src'), exitDevice('old', { group: 'offline' })];
+    const { container, onSpeakerMode } = setup(list);
+    fireEvent.click(container.querySelector('.ioc__wire-hit')!);
+    fireEvent.click(container.querySelector<HTMLButtonElement>('.ioc__cut')!);
+    expect(onSpeakerMode).toHaveBeenCalledWith('src', 'unused');
+  });
+
+  it('refuses to cut a wire whose only acting end is offline', () => {
+    const list = [exitDevice('spk'), sourceDevice('gone', { group: 'offline' })];
+    const { container, onSpeakerMode } = setup(list);
+    fireEvent.click(container.querySelector('.ioc__wire-hit')!);
+    fireEvent.click(container.querySelector<HTMLButtonElement>('.ioc__cut')!);
+    expect(onSpeakerMode).not.toHaveBeenCalled();
+    expect(container.querySelector('.ioc__hint')?.textContent).toBe('对端设备离线，等它上线后才能解除这条连线');
+  });
+
+  it('pulling a dangling ghost wire re-anchors it on a live host without commanding the ghost', () => {
+    const list = [
+      micSourceDevice('msrc'),
+      micReceiverDevice('old', { group: 'offline' }),
+      device({ id: 'midle', microphone: { mode: 'idle', permissionGranted: true, virtualReady: true, volume: 0, muted: false, canSetVolume: true } }),
+    ];
+    const { container, onMic } = setup(list);
+    fireEvent.pointerDown(jack(container, 'old', 'mic', 'in'), { button: 0, clientX: 528, clientY: 48 });
+    expect(container.querySelector('.ioc__wire--pending')).toBeTruthy();
+    // live cards come first, so midle is the second card at x=360: its mic-in centre is 360+168=528.
+    fireEvent.pointerUp(window, { clientX: 528, clientY: 48 });
+    expect(onMic).toHaveBeenCalledWith('midle', 'receive');
+    expect(onMic).not.toHaveBeenCalledWith('old', 'local');
+  });
+
   it('grid toggle flips the background and the pressed state', () => {
     const { container } = setup();
     const button = container.querySelector('.ioc__gridbtn')!;
