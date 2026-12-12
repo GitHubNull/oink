@@ -46,7 +46,7 @@
     <SummaryInformation Description="$(var.ProductName) $(var.DisplayVersion)" />
     <!-- Install under the maintenance lock, then remove the old product inside
          the same rollback transaction. Component GUIDs/paths must remain stable. -->
-    <MajorUpgrade DowngradeErrorMessage="A newer build is already installed." Schedule="afterInstallExecute" />
+    <MajorUpgrade DowngradeErrorMessage="A newer build is already installed. Uninstall Oink in Settings, then run Setup again." Schedule="afterInstallExecute" />
     <MediaTemplate EmbedCab="yes" />
     <!-- MSI reports VersionNT=603 even on Windows 10/11. Use the OS build
          registry value as well, instead of an impossible VersionNT=1000 gate. -->
@@ -222,11 +222,10 @@
          No Restart Manager force-close or process kill. -->
     <CustomAction Id="PrepareUserSessions" BinaryRef="InstallerCA" DllEntry="PrepareUserSessions" Execute="immediate" Return="check" />
     <!-- OinkInput registers only its own CLSID on startup. Uninstall asks the
-         protected SYSTEM service image to remove it and the auto unlock vault
-         before any payload is removed. The DLL action runs the image and copies
-         its exit code and stderr (the failing step) into the MSI log; an EXE
-         action logged only "error code 1" (issue #46). Fatal: a failed removal
-         rolls back instead of leaving the provider or the vault behind.
+         trusted MSI-owned DLL to remove it and the auto unlock vault before any
+         payload is removed; the DLL logs its failing step/object/Windows error
+         (an EXE action logged only "error code 1", issue #46). Fatal: a failed
+         removal rolls back instead of leaving the provider or vault behind.
          Upgrade keeps registration pointing at the stable MSI-owned DLL path. -->
     <CustomAction Id="UnregisterCredentialProvider" BinaryRef="InstallerCA" DllEntry="UnregisterCredentialProvider"
                   Execute="deferred" Impersonate="no" Return="check" />
