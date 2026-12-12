@@ -2633,3 +2633,204 @@ async fn api_link_address_is_the_selected_connection_not_an_advertised_endpoint_
 
 #[path = "link_scenarios/dnd.rs"]
 mod dnd;
+
+// ───────────── 修饰键墓碑：链路重连、部分暂停、紧急暂停后都不得复活 ─────────────
+
+const LALT: u32 = 0xe2;
+
+/// 源端在抓取间隙里丢掉物理抬起：重连后再过界，墓碑不得变成新的远端按下。
+#[test]
+fn modifier_up_lost_in_capture_gap_heals_after_reconnect() {
+    common::watchdog::run(
+        module_path!(),
+        "modifier_up_lost_in_capture_gap_heals_after_reconnect",
+        Some(4),
+        modifier_up_lost_in_capture_gap_heals_after_reconnect_scenario(),
+    );
+}
+
+async fn modifier_up_lost_in_capture_gap_heals_after_reconnect_scenario() {
+    let root = tempfile::tempdir().unwrap();
+    let a = start(root.path(), "alpha").await;
+    let b = start(root.path(), "beta").await;
+    common::pair(&a.node, &b.node).await;
+    row(&[&a, &b]).await;
+    cross(&a, &b, 1.0).await;
+    key(&a.input, LALT, true);
+    wait_for("Alt held on B", 5.0, || keys(&b.input).last() == Some(&(LALT, true))).await;
+    let link = a.node.links().unwrap().links().by_peer(b.node.id()).unwrap().link;
+    a.node
+        .links()
+        .unwrap()
+        .disconnect(link, Disconnect::ControlStreamFailed);
+    wait_for("B releases Alt on link loss", 5.0, || {
+        keys(&b.input).last() == Some(&(LALT, false))
+    })
+    .await;
+    wait_for("focus and native pointer return", 5.0, || {
+        local_pointer_ready(&a) && local_pointer_ready(&b)
+    })
+    .await;
+    // 物理抬起落在抓取间隙里：源端条目只剩 Dropped 墓碑。
+    key(&a.input, LALT, false);
+    wait_for("new link and attached input pair", 15.0, || {
+        a.node
+            .links()
+            .unwrap()
+            .links()
+            .by_peer(b.node.id())
+            .is_some_and(|l| l.link != link)
+            && common::input_id(&a.node, b.node.id()).is_some()
+            && common::input_id(&b.node, a.node.id()).is_some()
+    })
+    .await;
+    common::active(&[&a.node, &b.node]).await;
+    let before = keys(&b.input).len();
+    cross(&a, &b, 1.0).await;
+    assert!(
+        keys(&b.input)[before..].iter().all(|k| k.0 != LALT),
+        "resurrected Alt after reconnect: {:?}",
+        keys(&b.input)[before..].to_vec()
+    );
+    type_and_check(&a, &b, 10, "after reconnect").await;
+    shutdown(vec![a, b]).await;
+}
+
+/// 所有者暂停走的是 detach → set_input_suspended → set_paused：转发出去的修饰键必须
+/// 在对端抬起，本机不得留下任何注入的修饰键，恢复后再过界也不得复活。
+/// （"部分暂停先注入本机再释放"那一跳由 router 的
+/// `partial_pause_releases_the_modifier_it_just_injected_locally` 单独钉住。）
+#[test]
+fn owner_pause_does_not_leave_a_held_modifier() {
+    common::watchdog::run(
+        module_path!(),
+        "owner_pause_does_not_leave_a_held_modifier",
+        Some(4),
+        owner_pause_does_not_leave_a_held_modifier_scenario(),
+    );
+}
+
+async fn owner_pause_does_not_leave_a_held_modifier_scenario() {
+    let root = tempfile::tempdir().unwrap();
+    let a = start(root.path(), "alpha").await;
+    let b = start(root.path(), "beta").await;
+    common::pair(&a.node, &b.node).await;
+    row(&[&a, &b]).await;
+    cross(&a, &b, 1.0).await;
+    key(&a.input, LALT, true);
+    wait_for("Alt held on B", 5.0, || keys(&b.input).last() == Some(&(LALT, true))).await;
+    api(&a.node, |n| {
+        n.set_local_paused("00000000-0000-4000-8000-0000000000a1".into(), true)
+    })
+    .await
+    .unwrap();
+    wait_for("B releases Alt on pause", 5.0, || {
+        keys(&b.input).last() == Some(&(LALT, false))
+    })
+    .await;
+    wait_for("pause teardown completed", 5.0, || {
+        !a.node.pause_status().settling && !b.node.pause_status().settling
+    })
+    .await;
+    assert!(
+        !keys(&a.input).iter().any(|k| k.0 == LALT),
+        "A must not inject a modifier while pausing: {:?}",
+        keys(&a.input)
+    );
+    key(&a.input, LALT, false);
+    api(&a.node, |n| {
+        n.set_local_paused("00000000-0000-4000-8000-0000000000a2".into(), false)
+    })
+    .await
+    .unwrap();
+    common::active(&[&a.node, &b.node]).await;
+    let before = keys(&b.input).len();
+    cross(&a, &b, 1.0).await;
+    assert!(
+        keys(&b.input)[before..].iter().all(|k| k.0 != LALT),
+        "resurrected Alt after resume: {:?}",
+        keys(&b.input)[before..].to_vec()
+    );
+    type_and_check(&a, &b, 10, "after resume").await;
+    shutdown(vec![a, b]).await;
+}
+
+/// 紧急暂停自己也留墓碑：逐设备恢复后再过界，不得把 Alt 复活。
+#[test]
+fn emergency_resume_does_not_resurrect_modifier() {
+    common::watchdog::run(
+        module_path!(),
+        "emergency_resume_does_not_resurrect_modifier",
+        Some(4),
+        emergency_resume_does_not_resurrect_modifier_scenario(),
+    );
+}
+
+async fn emergency_resume_does_not_resurrect_modifier_scenario() {
+    let root = tempfile::tempdir().unwrap();
+    let a = start(root.path(), "alpha").await;
+    let b = start(root.path(), "beta").await;
+    common::pair(&a.node, &b.node).await;
+    row(&[&a, &b]).await;
+    cross(&a, &b, 1.0).await;
+    key(&a.input, LALT, true);
+    wait_for("Alt held on B", 5.0, || keys(&b.input).contains(&(LALT, true))).await;
+    key(&a.input, KeyCode::ESCAPE.usage() as u32, true);
+    wait_for("group paused by the emergency hold", 7.0, || {
+        !a.node.overview().unwrap().sharing_enabled && !b.node.overview().unwrap().sharing_enabled
+    })
+    .await;
+    key(&a.input, KeyCode::ESCAPE.usage() as u32, false);
+    key(&a.input, LALT, false);
+    wait_for("emergency teardown settled", 5.0, || {
+        !a.node.pause_status().settling && !b.node.pause_status().settling
+    })
+    .await;
+    wait_for("B released Alt on the emergency stop", 5.0, || {
+        keys(&b.input).contains(&(LALT, false))
+    })
+    .await;
+    // 恢复是逐设备的：先恢复紧急暂停的接收方，再恢复触发方。
+    resume_local(&b.node, "00000000-0000-4000-8000-0000000000b1").await;
+    resume_local(&a.node, "00000000-0000-4000-8000-0000000000b2").await;
+    common::active(&[&a.node, &b.node]).await;
+    let before = keys(&b.input).len();
+    cross(&a, &b, 1.0).await;
+    assert!(
+        keys(&b.input)[before..].iter().all(|k| k.0 != LALT),
+        "resurrected Alt after the emergency resume: {:?}",
+        keys(&b.input)[before..].to_vec()
+    );
+    type_and_check(&a, &b, 10, "after the emergency resume").await;
+    shutdown(vec![a, b]).await;
+}
+
+/// 逐设备恢复必须真正 Applied：Accepted 只是受理，注入围栏可能随后失败。
+async fn resume_local(node: &Node, request_id: &'static str) {
+    let (send, mut receive) = tokio::sync::mpsc::unbounded_channel();
+    let subscription = node.subscribe(Arc::new(move |event| {
+        if let oink_agent::api::ApiEvent::DeviceControlCompleted(completed) = event
+            && completed.request_id == request_id
+        {
+            let _ = send.send(completed.clone());
+        }
+    }));
+    let reply = api(node, move |n| n.set_local_paused(request_id.into(), false))
+        .await
+        .unwrap();
+    let completed = match reply {
+        oink_agent::device_cards::DeviceControlReply::Completed(completed) => completed,
+        oink_agent::device_cards::DeviceControlReply::Accepted(_) => {
+            tokio::time::timeout(Duration::from_secs(5), receive.recv())
+                .await
+                .unwrap_or_else(|_| panic!("resume {request_id} never completed"))
+                .unwrap()
+        }
+    };
+    node.unsubscribe(subscription);
+    assert_eq!(
+        completed.result,
+        oink_agent::device_cards::DeviceControlResult::Applied,
+        "{completed:?}"
+    );
+}

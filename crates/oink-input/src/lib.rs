@@ -145,10 +145,14 @@ pub struct SessionLockObservation {
 /// - 切到 `Remote` 时先隐藏再停靠 / 冻结：光标不能在别处露出来。
 /// - 所有方法可以从任意线程调用。
 pub trait InputBackend: Send + Sync {
-    /// At a modifier-retarget boundary, retire only physical modifiers whose
-    /// first DOWN passed locally and whose observable OS state is now UP.
-    /// HID E0..E7 bit masks. Off the capture owner, inside a keyboard callback,
-    /// or when the platform cannot attest the state, return zero. No polling.
+    /// At a modifier-retarget or state-sync boundary, retire only physical
+    /// modifiers whose first DOWN was observed locally and whose authoritative
+    /// OS state is now UP. HID E0..E7 bit masks. Inside a keyboard callback, or
+    /// when the platform cannot attest the state, return zero. No polling.
+    ///
+    /// The authority differs by platform: Windows LL hooks swallow forwarded
+    /// keys, so async state only attests locally passed ones; X11 raw
+    /// observation never swallows, so its keymap attests Local and Remote alike.
     fn reconcile_passed_modifiers(&self, _candidates: u8) -> u8 {
         0
     }

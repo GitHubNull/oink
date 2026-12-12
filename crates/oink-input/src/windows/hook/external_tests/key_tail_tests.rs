@@ -609,6 +609,17 @@ fn boundary_reconcile_excludes_swallow_external_and_downstream_rejection() {
 }
 
 #[test]
+fn injected_remote_modifier_is_not_released_by_async_poll() {
+    let _f = Fixture::new();
+    with_state(|s| s.handler = Arc::new(|_| Disposition::Pass));
+    // 对端转发来的 Alt 由本进程注入，确实进 async 状态、永远读作 DOWN：采样无法区分
+    // 「对端用户真按着」与「对端丢了 UP」。目标端只能靠源端权威，不能靠本地 poll。
+    deliver(0xa4, 0x38, false, true, true);
+    assert_eq!(modifier_reconcile::with_sample_for_test(4, Some(0)), 0);
+    assert!(!physical_keys().contains(&KeyCode::LEFT_ALT));
+}
+
+#[test]
 fn native_boundary_probe_prevents_lost_win_up_from_becoming_remote_control() {
     let _f = Fixture::new();
     let mut r = Router::new(

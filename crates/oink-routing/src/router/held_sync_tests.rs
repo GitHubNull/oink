@@ -6,6 +6,7 @@ const TARGET: DeviceId = DeviceId([2; 32]);
 const THIRD: DeviceId = DeviceId([3; 32]);
 const TAB: KeyCode = KeyCode::keyboard(0x2b);
 const LETTER: KeyCode = KeyCode::keyboard(4);
+const ALT: KeyCode = KeyCode::LEFT_ALT;
 
 fn nodes(ids: &[DeviceId]) -> Vec<Router> {
     ids.iter()
@@ -260,4 +261,119 @@ fn reflected_button_survives_empty_direct_state_and_repairs_a_lost_forwarded_up(
         heartbeat(&mut nodes, 4_000_000),
         [(THIRD, InjectEvent::Button { button, pressed: false })]
     );
+}
+
+/// 墓碑（只剩 Dropped 的源端条目）不声称任何目标还按着这个键：过界不得把它复活成
+/// 新的远端按下或本机注入，否则对端从此永久按住 Alt。
+fn resurrects_alt(outputs: &[Output]) -> bool {
+    outputs.iter().any(|output| match output {
+        Output::Inject(InjectEvent::Key { code, pressed: true }) => *code == ALT,
+        Output::Send {
+            msg: Message::Input(InputMsg::Key { code, pressed: true }),
+            ..
+        } => *code == ALT,
+        _ => false,
+    })
+}
+
+#[test]
+fn tombstone_is_not_resurrected_on_retarget() {
+    let mut nodes = nodes(&[SOURCE, TARGET]);
+    focus(&mut nodes[0], TARGET);
+    focus(&mut nodes[1], TARGET);
+    key(&mut nodes[0], ALT, true, 10);
+    assert_eq!(flush(&mut nodes, 10), [injected_key(TARGET, ALT, true)]);
+    nodes[0].peer_lost(TARGET);
+    nodes[1].peer_lost(SOURCE);
+    assert_eq!(nodes[0].keys[&ALT], [Target::Dropped]);
+    nodes[0].drain_outputs();
+    nodes[1].drain_outputs();
+    // 回到本机：不补本机注入。
+    focus(&mut nodes[0], SOURCE);
+    nodes[0].retarget_modifiers();
+    assert!(!resurrects_alt(&nodes[0].drain_outputs()));
+    // 再跨回去：也不补远端按下。
+    focus(&mut nodes[0], TARGET);
+    nodes[0].retarget_modifiers();
+    assert!(!resurrects_alt(&nodes[0].drain_outputs()));
+    assert_eq!(nodes[0].keys[&ALT], [Target::Dropped]);
+}
+
+#[test]
+fn emergency_tombstone_is_not_resurrected() {
+    let mut nodes = nodes(&[SOURCE, TARGET]);
+    focus(&mut nodes[0], TARGET);
+    focus(&mut nodes[1], TARGET);
+    key(&mut nodes[0], ALT, true, 10);
+    assert_eq!(flush(&mut nodes, 10), [injected_key(TARGET, ALT, true)]);
+    nodes[0].trigger_emergency();
+    assert_eq!(nodes[0].keys[&ALT], [Target::Dropped]);
+    // 紧急暂停自己就收回了焦点：那次 retarget 不得复活墓碑，远端只收到抬起。
+    assert_eq!(flush(&mut nodes, 20), [injected_key(TARGET, ALT, false)]);
+    nodes[0].set_paused(false);
+    nodes[0].drain_outputs();
+    focus(&mut nodes[0], TARGET);
+    nodes[0].retarget_modifiers();
+    assert!(!resurrects_alt(&nodes[0].drain_outputs()));
+}
+
+#[test]
+fn local_injected_tombstone_not_resurrected_when_holder_is_me() {
+    let mut nodes = nodes(&[SOURCE, TARGET]);
+    focus(&mut nodes[0], SOURCE);
+    nodes[0].keys.insert(ALT, vec![Target::Dropped]);
+    nodes[0].retarget_modifiers();
+    let out = nodes[0].drain_outputs();
+    assert!(!resurrects_alt(&out));
+    // 没有新的本机按下，也就没有新的菜单遮罩。
+    assert!(!out.iter().any(|o| matches!(o, Output::Inject(_))));
+    assert!(!nodes[0].held.get(&SOURCE).is_some_and(|h| h.keys.contains_key(&ALT)));
+    assert_eq!(nodes[0].keys[&ALT], [Target::Dropped]);
+}
+
+/// 部分暂停先收回焦点，那次 retarget 可能刚把修饰键注入本机；释放扫描必须含本机，
+/// 否则暂停后本机永久按住 Alt（与 set_input_suspended 的语义对齐）。
+#[test]
+fn partial_pause_releases_the_modifier_it_just_injected_locally() {
+    let mut nodes = nodes(&[SOURCE, TARGET]);
+    focus(&mut nodes[0], TARGET);
+    focus(&mut nodes[1], TARGET);
+    key(&mut nodes[0], ALT, true, 10);
+    assert_eq!(flush(&mut nodes, 10), [injected_key(TARGET, ALT, true)]);
+    nodes[0].drain_outputs();
+    nodes[0].set_paused(true);
+    let out = nodes[0].drain_outputs();
+    let alt: Vec<bool> = out
+        .iter()
+        .filter_map(|o| match o {
+            Output::Inject(InjectEvent::Key { code, pressed }) if *code == ALT => Some(*pressed),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(alt, [true, false], "本机注入的 Alt 必须配对抬起: {out:?}");
+    assert!(!nodes[0].held.get(&SOURCE).is_some_and(|h| h.keys.contains_key(&ALT)));
+    // 恢复后再过界也不得补按：本机注入条目已在台账里。
+    nodes[0].set_paused(false);
+    nodes[0].drain_outputs();
+    focus(&mut nodes[0], SOURCE);
+    nodes[0].retarget_modifiers();
+    assert!(!resurrects_alt(&nodes[0].drain_outputs()));
+}
+
+#[test]
+fn heartbeat_omits_tombstone_and_target_releases() {
+    let mut nodes = nodes(&[SOURCE, TARGET]);
+    focus(&mut nodes[0], TARGET);
+    focus(&mut nodes[1], TARGET);
+    key(&mut nodes[0], ALT, true, 10);
+    assert_eq!(flush(&mut nodes, 10), [injected_key(TARGET, ALT, true)]);
+    nodes[0].peer_lost(TARGET);
+    nodes[0].drain_outputs();
+    for message in nodes[0].heartbeat_messages(TARGET) {
+        if let Message::Input(InputMsg::HeldSync { keys, .. }) = message {
+            assert!(!keys.contains(&ALT));
+        }
+    }
+    // 收端只释放源端不再声称的键：快照里没有 Alt，它就抬掉。
+    assert_eq!(heartbeat(&mut nodes, 20), [injected_key(TARGET, ALT, false)]);
 }

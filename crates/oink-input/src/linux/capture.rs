@@ -16,6 +16,7 @@ use oink_foundation::Point;
 use oink_foundation::input::CaptureMode;
 use x11_dl::xlib::{Display, Xlib};
 
+use super::modifier_reconcile::SharedGate;
 use super::{X11Input, devices, event};
 use crate::InputBackend;
 use crate::InputError;
@@ -86,6 +87,7 @@ fn start(input: &X11Input, owner: Box<dyn CaptureLoop>) -> Result<(), InputError
         stopped: Arc::clone(&stopped),
         safety: Arc::clone(&input.safety),
         locked: Arc::clone(&input.locked),
+        modifier_gate: Arc::clone(&input.modifier_gate),
         commands: commands_rx,
     };
     let (ready_tx, ready_rx) = mpsc::channel();
@@ -191,6 +193,7 @@ struct LoopState {
     commands: mpsc::Receiver<Command>,
     modes: modes::Modes,
     active: bool,
+    modifier_gate: SharedGate,
     next_sync: Instant,
 }
 
@@ -201,6 +204,10 @@ impl Drop for LoopState {
         }
         // 先撤抓取与遮罩，再关连接；Modes 没有 Drop，不会再触碰已关闭的 dpy。
         self.modes.shutdown();
+        // 本线程不再路由本机键：探针必须立刻失去作证资格，而不是等下一次 stop()。
+        if let Ok(mut gate) = self.modifier_gate.lock() {
+            *gate = super::modifier_reconcile::GrabGate::default();
+        }
         // SAFETY: 两个连接都由截获线程独占，join 前不会再有人使用。
         unsafe {
             (self.xlib.XCloseDisplay)(self.raw_dpy);
@@ -214,6 +221,7 @@ struct Startup {
     stopped: Arc<AtomicBool>,
     safety: Arc<SessionGate>,
     locked: Arc<AtomicI8>,
+    modifier_gate: SharedGate,
     commands: mpsc::Receiver<Command>,
 }
 
@@ -277,6 +285,7 @@ fn build_state(
         stopped,
         safety,
         locked,
+        modifier_gate,
         commands,
     } = startup;
     devices::negotiate(&xi, dpy)?;
@@ -312,6 +321,7 @@ fn build_state(
         commands,
         modes,
         active: false,
+        modifier_gate,
         next_sync: Instant::now(),
     })
 }
@@ -402,6 +412,16 @@ impl LoopState {
         self.modes.apply(&context, &mut self.translator, now);
         // 主动抓取尚未成功时不路由本机事件，避免本地与远端同时收到同一输入。
         self.active = allowed && (!desired_remote || self.modes.remote());
+        // 抓取事实只有本线程知道：发布给路由线程的修饰键探针。撤销抓取的方向上快照
+        // 偏保守（多报抓取）只会让探针少作证；增加抓取的 engage 就发生在上面。
+        let (all, modifiers) = self.modes.modifier_gate();
+        if let Ok(mut gate) = self.modifier_gate.lock() {
+            *gate = super::modifier_reconcile::GrabGate {
+                routing: self.active,
+                all,
+                modifiers,
+            };
+        }
         self.next_sync = now + GATE_INTERVAL;
     }
 

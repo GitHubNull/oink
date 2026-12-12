@@ -623,6 +623,7 @@ pub struct Router {
     peers: BTreeMap<DeviceId, Peer>,
     sync_seq: u64,
     next_sync: Option<Micros>,
+    next_modifier_reconcile: Option<Micros>,
 
     out: Vec<Output>,
     diagnostics: Option<Arc<dyn RoutingDiagnostics>>,
@@ -750,6 +751,7 @@ impl Router {
             peers: BTreeMap::new(),
             sync_seq: 0,
             next_sync: None,
+            next_modifier_reconcile: None,
             out: Vec::new(),
             diagnostics: None,
         };
@@ -1130,8 +1132,9 @@ impl Router {
                 let epoch = self.epoch;
                 self.become_holder(epoch, at);
             }
-            // 为其他设备按着的键和按钮全部抬起。
-            let origins: Vec<DeviceId> = self.held.keys().copied().filter(|d| *d != self.me()).collect();
+            // 为其他设备按着的键和按钮全部抬起。上面的 become_holder 可能刚把修饰键
+            // 注入到本机，所以 me 也在释放范围内（与 set_input_suspended 一致）。
+            let origins: Vec<DeviceId> = self.held.keys().copied().collect();
             for o in origins {
                 self.release_origin(o);
             }
@@ -1874,6 +1877,13 @@ impl Router {
         }
         if self.fully_paused {
             return;
+        }
+        // 丢了物理抬起的修饰键不必等下一次过界：心跳节奏上先退休，随后发布的 HeldSync
+        // 才不会继续声称它仍按着，对端 held_sync 随即释放。sync_deadline 只服务 game
+        // mode 的相对总量修复，普通心跳没有 router 发送截止期，所以这里自带节奏。
+        if self.next_modifier_reconcile.is_none_or(|t| now >= t) {
+            self.next_modifier_reconcile = Some(now + self.interval_us());
+            self.reconcile_passed_modifiers();
         }
         if self.sync_deadline().is_some_and(|t| now >= t) {
             self.sync_seq += self.sync_step() - 1;
@@ -4067,11 +4077,19 @@ impl Router {
         code.is_modifier() || (code == KeyCode::APPLE_FN && self.fn_sync_held)
     }
     fn reconcile_passed_modifiers(&mut self) {
-        if self.cfg.os != Os::Windows || !self.capture_available {
+        // 能力由探针自己声明：没有探针的平台（trait 默认返回 0）不作证，也就不会释放。
+        if !self.capture_available || self.modifier_release_probe.is_none() {
             return;
         }
         let candidates = self.keys.iter().fold(0u8, |mask, (code, targets)| {
-            if code.is_modifier() && self.physical_keys.contains(code) && targets.contains(&Target::Local) {
+            // 权威范围由平台决定：Windows 的 LL 钩子吞掉转发键，async 状态只对本机放行的
+            // 物理键可信；X11 raw 观察不吞键，keymap 对转发目标同样可信。
+            let attestable = if self.cfg.os == Os::Windows {
+                targets.contains(&Target::Local)
+            } else {
+                targets.iter().any(|t| *t != Target::Dropped)
+            };
+            if code.is_modifier() && self.physical_keys.contains(code) && attestable {
                 mask | (1 << (code.usage() - 0xe0))
             } else {
                 mask
@@ -4151,6 +4169,11 @@ impl Router {
                 }
             }
             let ts = self.keys.get(&code).cloned().unwrap_or_default();
+            // 只剩 Dropped 的条目是 peer_lost / apply_emergency 留下的墓碑：它不声称任何目标
+            // 还按着这个键。在此补按会把死键复活成新的远端 DOWN 或本机注入，对端从此永久按住。
+            if !ts.is_empty() && ts.iter().all(|t| *t == Target::Dropped) {
+                continue;
+            }
             let (device, os) = if holder == me {
                 (me, self.cfg.os)
             } else {

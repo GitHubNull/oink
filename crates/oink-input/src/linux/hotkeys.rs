@@ -126,6 +126,22 @@ impl Grabs {
             .any(|binding| binding.keycode == 0 || binding.keycode == keycode)
     }
 
+    /// 供路由线程的修饰键探针读取：整键盘接管，以及被吞掉的修饰键位（HID E0..E7）。
+    pub(super) fn modifier_gate(&self) -> (bool, u8) {
+        let mut all = false;
+        let mut mask = 0u8;
+        for binding in &self.registered {
+            if binding.keycode == 0 {
+                all = true;
+            } else if let Some(code) = keymap::hid_usage(binding.keycode as u32)
+                && code.is_modifier()
+            {
+                mask |= 1 << (code.usage() - 0xe0);
+            }
+        }
+        (all, mask)
+    }
+
     /// 与期望集合对齐；失败项登记后不反复重试，直到期望集合变化。
     pub(super) fn apply(&mut self, desired: &Desired, hotkeys: &[KeyChord]) {
         let target = desired.bindings(hotkeys);

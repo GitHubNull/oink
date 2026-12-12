@@ -80,6 +80,13 @@ impl Modes {
         self.passive.suppresses(keycode)
     }
 
+    /// 发布给路由线程的抓取事实：守卫的整键盘被动抓取是同步模式，事件冻结期间
+    /// keymap 不反映物理事实，必须阻止作证；Remote 主动抓取是异步模式
+    /// （`XIGrabModeAsync`），设备不冻结，XQueryKeymap 仍反映物理事实，探针继续可信。
+    pub(super) fn modifier_gate(&self) -> (bool, u8) {
+        self.passive.modifier_gate()
+    }
+
     pub(super) fn query_devices(&self) -> Result<devices::Devices, InputError> {
         devices::query(&self.xi, self.dpy)
     }

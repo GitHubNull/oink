@@ -23,6 +23,11 @@ pub(crate) struct Ledger {
 }
 
 impl Ledger {
+    /// 修饰键探针只读快照：本应用经 XTEST 按下、尚未释放的键码。
+    pub(crate) fn held_keys(&self) -> BTreeSet<u32> {
+        self.keys.clone()
+    }
+
     fn clear(&mut self) {
         self.keys.clear();
         self.buttons.clear();
@@ -230,6 +235,7 @@ mod tests {
             mode: Arc::new(Mutex::new(oink_foundation::input::CaptureMode::Local)),
             scroll: Mutex::new((0.0, 0.0)),
             ledger: Mutex::new(Ledger::default()),
+            modifier_gate: Arc::new(Mutex::new(crate::linux::modifier_reconcile::GrabGate::default())),
             capture: Mutex::new(None),
             safety: Arc::new(crate::session_gate::SessionGate::default()),
             locked: Arc::new(std::sync::atomic::AtomicI8::new(0)),

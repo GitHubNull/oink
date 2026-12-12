@@ -842,14 +842,26 @@ fn passed_modifier_release_retires_old_remote_before_new_destination() {
 }
 
 #[test]
-fn modifier_probe_does_not_run_on_ticks_or_for_swallowed_remote_presses() {
+fn modifier_probe_runs_on_heartbeat_boundaries_but_never_for_swallowed_remote_presses() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
     let mut source = router(Os::Windows);
     source.test_connect(SOURCE, 0);
     physical(&mut source, KeyCode::LEFT_GUI, true);
-    source.set_modifier_release_probe(Arc::new(|_| panic!("not a retarget boundary")));
+    let calls = Arc::new(AtomicUsize::new(0));
+    let counted = Arc::clone(&calls);
+    source.set_modifier_release_probe(Arc::new(move |_| {
+        counted.fetch_add(1, Ordering::SeqCst);
+        0
+    }));
+    // 丢掉的物理抬起不必等下一次过界：心跳节奏（默认 250ms）上校验一次，
+    // 节奏之间的 tick 不打扰探针。
     source.tick(1_000_000);
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    source.tick(1_100_000);
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    source.tick(1_250_000);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
     source.drain_outputs();
-    source.set_modifier_release_probe(Arc::new(|_| 0));
     source.holder = SOURCE;
     source.retarget_modifiers();
     assert!(source.keys.contains_key(&KeyCode::LEFT_GUI));
@@ -858,7 +870,126 @@ fn modifier_probe_does_not_run_on_ticks_or_for_swallowed_remote_presses() {
     source.set_modifier_release_probe(Arc::new(|_| panic!("swallowed DOWN is not async-observable")));
     source.holder = ME;
     source.retarget_modifiers();
+    source.tick(2_000_000);
     assert!(source.keys.contains_key(&KeyCode::LEFT_GUI));
+}
+
+/// X11 raw 观察不吞键，keymap 对转发目标同样可信：源端丢掉的物理抬起由探针作证退休。
+#[test]
+fn reconcile_retires_forwarded_modifier_when_probe_attests_up() {
+    let mut source = router(Os::Other);
+    source.test_connect(SOURCE, 0);
+    source.holder = SOURCE;
+    physical(&mut source, KeyCode::LEFT_ALT, true);
+    source.drain_outputs();
+    assert_eq!(source.keys[&KeyCode::LEFT_ALT], [Target::Remote(SOURCE)]);
+    assert!(source.physical_keys.contains(&KeyCode::LEFT_ALT));
+    source.set_modifier_release_probe(Arc::new(|mask| mask));
+    source.reconcile_passed_modifiers();
+    let out = source.drain_outputs();
+    assert!(out.iter().any(|o| matches!(
+        o,
+        Output::Send {
+            to: SOURCE,
+            msg: Message::Input(InputMsg::Key {
+                code: KeyCode::LEFT_ALT,
+                pressed: false
+            }),
+            ..
+        }
+    )));
+    assert!(!out.iter().any(|o| matches!(o, Output::Inject(InjectEvent::Key { .. }))));
+    assert!(!source.keys.contains_key(&KeyCode::LEFT_ALT));
+    assert!(!source.physical_keys.contains(&KeyCode::LEFT_ALT));
+    assert!(!source.lock_escape_keys.contains(&KeyCode::LEFT_ALT));
+    assert!(!source.pause_all_consumed.contains(&KeyCode::LEFT_ALT));
+    assert!(!source.keyboard_pointer_modifiers().contains(&KeyCode::LEFT_ALT));
+    assert!(!source.gap_input.modifiers.contains_key(&(ME, KeyCode::LEFT_ALT)));
+}
+
+#[test]
+fn reconcile_never_releases_without_probe_or_on_zero_sample() {
+    let probes: Vec<Option<Arc<dyn Fn(u8) -> u8 + Send + Sync>>> = vec![None, Some(Arc::new(|_| 0))];
+    for probe in probes {
+        let mut source = router(Os::Other);
+        source.test_connect(SOURCE, 0);
+        source.holder = SOURCE;
+        physical(&mut source, KeyCode::LEFT_ALT, true);
+        source.drain_outputs();
+        if let Some(probe) = probe {
+            source.set_modifier_release_probe(probe);
+        }
+        source.reconcile_passed_modifiers();
+        assert!(source.drain_outputs().is_empty());
+        assert_eq!(source.keys[&KeyCode::LEFT_ALT], [Target::Remote(SOURCE)]);
+        assert!(source.physical_keys.contains(&KeyCode::LEFT_ALT));
+    }
+}
+
+#[test]
+fn reconcile_runs_on_heartbeat_without_focus_change() {
+    let mut source = router(Os::Other);
+    source.test_connect(SOURCE, 0);
+    source.holder = SOURCE;
+    physical(&mut source, KeyCode::LEFT_ALT, true);
+    source.drain_outputs();
+    source.set_modifier_release_probe(Arc::new(|mask| mask));
+    // 没有过界，只有心跳节奏上的 tick。
+    source.tick(1_000_000);
+    assert!(!source.keys.contains_key(&KeyCode::LEFT_ALT));
+    assert!(source.drain_outputs().iter().any(|o| matches!(
+        o,
+        Output::Send {
+            to: SOURCE,
+            msg: Message::Input(InputMsg::Key {
+                code: KeyCode::LEFT_ALT,
+                pressed: false
+            }),
+            ..
+        }
+    )));
+    assert!(source.heartbeat_messages(SOURCE).iter().all(|m| !matches!(
+        m,
+        Message::Input(InputMsg::HeldSync { keys, .. }) if keys.contains(&KeyCode::LEFT_ALT)
+    )));
+}
+
+/// 改动 A 的防回归护栏：含活目标的按住修饰键照旧跟随过界，并补菜单遮罩。
+#[test]
+fn held_modifier_still_follows_across_border_with_menu_mask() {
+    const OTHER: DeviceId = DeviceId([3; 32]);
+    let mut source = router(Os::Windows);
+    source.test_connect(SOURCE, 0);
+    source.test_connect(OTHER, 0);
+    source.holder = SOURCE;
+    physical(&mut source, KeyCode::LEFT_ALT, true);
+    source.drain_outputs();
+    source.holder = OTHER;
+    source.retarget_modifiers();
+    let out = source.drain_outputs();
+    assert!(out.iter().any(|o| matches!(
+        o,
+        Output::Send {
+            to: OTHER,
+            msg: Message::Input(InputMsg::Key {
+                code: KeyCode::LEFT_ALT,
+                pressed: true
+            }),
+            ..
+        }
+    )));
+    assert!(source.keys[&KeyCode::LEFT_ALT].contains(&Target::Remote(OTHER)));
+    assert!(out.iter().any(|o| matches!(
+        o,
+        Output::Send {
+            to: OTHER,
+            msg: Message::Input(InputMsg::Key {
+                code: KeyCode::MENU_MASK,
+                pressed: true
+            }),
+            ..
+        }
+    )));
 }
 
 #[test]

@@ -22,6 +22,7 @@ mod devices;
 mod event;
 mod hotkeys;
 mod inject;
+mod modifier_reconcile;
 mod session;
 
 use crate::linux_keymap as keymap;
@@ -63,6 +64,7 @@ fn make_backend() -> Result<X11Input, InputError> {
         mode: Arc::new(Mutex::new(CaptureMode::Local)),
         scroll: Mutex::new((0.0, 0.0)),
         ledger: Mutex::new(inject::Ledger::default()),
+        modifier_gate: Arc::new(Mutex::new(modifier_reconcile::GrabGate::default())),
         capture: Mutex::new(None),
         safety: Arc::new(SessionGate::default()),
         locked: Arc::new(AtomicI8::new(-1)),
@@ -110,6 +112,7 @@ pub(super) struct X11Input {
     pub(super) mode: Arc<Mutex<CaptureMode>>,
     pub(super) scroll: Mutex<(f64, f64)>,
     pub(super) ledger: Mutex<inject::Ledger>,
+    pub(super) modifier_gate: modifier_reconcile::SharedGate,
     pub(super) capture: Mutex<Option<capture::CaptureThread>>,
     pub(super) safety: Arc<SessionGate>,
     /// -1 未知、0 解锁、1 锁定；未知绝不当作解锁。
@@ -210,6 +213,10 @@ impl X11Input {
 }
 
 impl InputBackend for X11Input {
+    fn reconcile_passed_modifiers(&self, candidates: u8) -> u8 {
+        modifier_reconcile::reconcile(self, candidates)
+    }
+
     fn start(&self, handler: EventHandler) -> Result<(), InputError> {
         // 先在普通线程完成一次 D-Bus/Xss 查询，截获线程只读缓存。
         let _ = self.observe_lock();

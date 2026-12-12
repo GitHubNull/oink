@@ -101,6 +101,100 @@ fn tap(backend: &X11Input, usage: u16) {
     }
 }
 
+/// 第二条 X 连接上的 XTEST：模拟别的进程（物理键盘）按键，不进本进程的注入台账。
+struct ForeignKeys {
+    xlib: Xlib,
+    xtest: x11_dl::xtest::Xf86vmode,
+    dpy: *mut Display,
+}
+
+impl ForeignKeys {
+    fn open() -> Option<Self> {
+        let xlib = Xlib::open().ok()?;
+        let xtest = x11_dl::xtest::Xf86vmode::open().ok()?;
+        // SAFETY: NULL 让 Xlib 读取 DISPLAY；空指针表示连接失败。
+        let dpy = unsafe { (xlib.XOpenDisplay)(std::ptr::null()) };
+        if dpy.is_null() {
+            return None;
+        }
+        Some(Self { xlib, xtest, dpy })
+    }
+
+    fn key(&self, keycode: u32, pressed: bool) {
+        // SAFETY: dpy 是本对象独占的有效连接；keycode 是 X11 键码。
+        unsafe { (self.xtest.XTestFakeKeyEvent)(self.dpy, keycode, std::ffi::c_int::from(pressed), 0) };
+        // SAFETY: 同上；XSync 等服务器处理完请求，键位图随即反映这次按键。
+        unsafe { (self.xlib.XSync)(self.dpy, 0) };
+    }
+}
+
+impl Drop for ForeignKeys {
+    fn drop(&mut self) {
+        // SAFETY: 连接只由本对象持有，只关闭一次。
+        unsafe { (self.xlib.XCloseDisplay)(self.dpy) };
+    }
+}
+
+#[test]
+#[ignore = "需要私有 Xephyr：见 xephyr_raw_observation..."]
+fn xephyr_probe_attests_physical_modifier_release() {
+    let Ok(backend) = crate::linux::test_backend() else {
+        return;
+    };
+    backend.force_lock_state(Some(false));
+    let counters = Arc::new(Counters::default());
+    backend
+        .start_loop(Box::new(Probe::plain(&counters)))
+        .expect("截获线程启动");
+    assert!(
+        wait_for(&counters.available_true, 1, Duration::from_millis(1500)),
+        "截获线程须先接管"
+    );
+    let Some(foreign) = ForeignKeys::open() else {
+        backend.stop();
+        return;
+    };
+    // Alt_L = evdev 56 + 8；HID E2 的位是 4。
+    foreign.key(64, true);
+    std::thread::sleep(Duration::from_millis(150));
+    assert_eq!(backend.reconcile_passed_modifiers(4), 0, "物理按住期间不得作证");
+    foreign.key(64, false);
+    std::thread::sleep(Duration::from_millis(150));
+    assert_eq!(backend.reconcile_passed_modifiers(4), 4, "物理抬起后作证");
+
+    // 本应用经 XTEST 按下的键不是物理事实。
+    backend
+        .inject(&InjectEvent::Key {
+            code: KeyCode::keyboard(0xe2),
+            pressed: true,
+        })
+        .expect("注入 Alt");
+    assert_eq!(backend.reconcile_passed_modifiers(4), 0, "自注入不得被当作物理释放");
+    backend
+        .inject(&InjectEvent::Key {
+            code: KeyCode::keyboard(0xe2),
+            pressed: false,
+        })
+        .expect("抬起 Alt");
+
+    // Remote 主动抓取是异步模式：设备不冻结，keymap 仍反映物理事实，探针继续作证。
+    backend
+        .set_mode(CaptureMode::Remote {
+            park: Point::new(40.0, 30.0),
+        })
+        .expect("进入 Remote");
+    std::thread::sleep(Duration::from_millis(700));
+    foreign.key(64, true);
+    std::thread::sleep(Duration::from_millis(150));
+    assert_eq!(backend.reconcile_passed_modifiers(4), 0, "Remote 期间物理按住不得作证");
+    foreign.key(64, false);
+    std::thread::sleep(Duration::from_millis(150));
+    assert_eq!(backend.reconcile_passed_modifiers(4), 4, "Remote 期间物理抬起须作证");
+
+    backend.stop();
+    assert_eq!(backend.reconcile_passed_modifiers(4), 0, "停止后失去作证资格");
+}
+
 /// 只允许在私有 Xephyr 中运行；绝不对宿主 DISPLAY=:0 注入。
 #[test]
 #[ignore = "需要私有 Xephyr：DISPLAY=:0 python3 build-support/linux-native-test.py --timeout 120 -- \
