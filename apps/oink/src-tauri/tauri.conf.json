@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Oink",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "identifier": "com.hachiwii.oink.ui",
   "build": {
     "frontendDist": "../dist",
@@ -26,7 +26,7 @@
     ],
     "targets": "all",
     "category": "Utility",
-    "shortDescription": "Share keyboard, mouse and clipboard between Mac and Windows",
+    "shortDescription": "Share keyboard, mouse, audio and clipboard between Windows, Mac and Linux",
     "macOS": {
       "minimumSystemVersion": "14.2",
       "infoPlist": "Info.plist"

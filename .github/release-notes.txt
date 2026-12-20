@@ -1,18 +1,22 @@
-Oink 0.4.1 lets another computer use its keyboard and mouse on this Linux machine's sign-in screen, before anyone logs in.
-
-New
-
-- Linux: with "Launch at login" enabled, the sign-in screen (LightDM and MDM) joins your Oink network, so another computer can move the pointer and type the password there; the machine-level helper starts with the system, hands over to Oink as soon as you log in, and resumes when you log out;
-- The administrator authorization prompt appears once per machine; turning the switch off releases the machine-level access immediately, without a second confirmation;
-- When the sign-in screen can't be shared (Wayland-only display managers), Settings explains why instead of offering the authorization button;
+Oink 0.4.2 refreshes the multilingual READMEs and hero banners for Linux desktop support and visual audio/microphone wiring, and fixes stuck modifier keys after disconnects and hidden offline wires on the wiring canvas.
 
 Fixes
 
-- Linux uninstall guidance now mentions that purging the package also removes the machine-level sign-in identity;
+- Input & routing: modifiers dropped when a peer disconnects no longer resurrect as stuck keys; passed modifiers are reconciled periodically using the OS key-state probe;
+- Cable wiring: offline devices that still hold an audio or microphone seat stay visible as dimmed cards with dashed wires, so you can see why forwarding is blocked and re-plug or cut the wire from the live end;
 
-Compatibility: 0.4.1 can connect to 0.3.0 and later.
+Docs
+
+- README (English, 简体中文, 日本語, 한국어): document Linux X11 desktop and pre-login support, the Cable wiring canvas for audio and microphone routing, clipboard sharing and drag and drop; regenerate all 8 light/dark hero banners from `build-support/render-readme-banners.py`;
+
+Compatibility: 0.4.2 can connect to 0.3.0 and later.
 
 ## Downloads
 
 - **Windows:** the `.msi` file — x64, Windows 10 version 1809 (build 17763) or later, or Windows 11. Windows 10 versions before 22H2 are untested.
-- **Linux:** the `.deb` file — x86_64 (PulseAudio or pipewire-pulse), X11 session.
+- **Linux:** the `.deb` file — x86_64 (PulseAudio or pipewire-pulse), X11 session. Wayland (including XWayland) is not supported.
+
+## Known limitations
+
+- The Windows `.msi` is unsigned: if SmartScreen says "Windows protected your PC", use **More info → Run anyway** only if offered, and UAC may show an unknown publisher.
+- macOS packages are not published from this fork; see [upstream releases](https://github.com/oinkvm/oink/releases).
