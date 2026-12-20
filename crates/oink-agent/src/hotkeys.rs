@@ -723,6 +723,26 @@ mod tests {
     }
 
     #[test]
+    fn duplicate_chord_warns_once_and_keeps_first_binding() {
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("warnings.log");
+        let subscriber = tracing_subscriber::fmt()
+            .with_ansi(false)
+            .with_max_level(tracing::Level::WARN)
+            .with_writer(std::fs::File::create(&log).unwrap())
+            .finish();
+        let list = [
+            hk(HotkeyAction::LockFocus, &["Ctrl", "Alt", "L"], true),
+            hk(HotkeyAction::ToggleSharing, &["Alt", "Ctrl", "L"], true),
+        ];
+        let bound = tracing::subscriber::with_default(subscriber, || bindings(&list));
+        assert_eq!(bound.len(), 1);
+        assert_eq!(bound[0].action, "lock_focus");
+        let warnings = std::fs::read_to_string(log).unwrap();
+        assert_eq!(warnings.matches("hotkey duplicates another one").count(), 1);
+    }
+
+    #[test]
     fn saved_chords_are_preserved_and_new_hold_default_is_enabled() {
         let list = configured(Some(vec![hk(HotkeyAction::ToggleSharing, &["Ctrl", "Alt", "S"], true)]));
         assert_eq!(list.len(), 1);

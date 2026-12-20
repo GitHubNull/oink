@@ -108,7 +108,10 @@ jobs:
       - name: Packaging pure tests
         shell: bash
         run: |
-          if [[ "$RUNNER_OS" == Windows ]]; then export PATH="/c/Program Files/Git/usr/bin:$PATH"; fi
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            export PATH="/c/Program Files/OpenSSL/bin:/c/Program Files/Git/usr/bin:$PATH"
+            [[ "$(openssl version)" == OpenSSL\ 3.* ]] || { echo '::error::OpenSSL 3.x is required for feed signature tests'; exit 1; }
+          fi
           openssl version
           python -m unittest discover -s packaging/tests -v
       - name: Compile and inspect Windows MSI without installation

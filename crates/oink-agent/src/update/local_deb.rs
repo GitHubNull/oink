@@ -247,12 +247,41 @@ mod tests {
 
     fn script(dir: &Path, body: &str) -> std::path::PathBuf {
         use std::os::unix::fs::PermissionsExt;
-        let path = dir.join("tool.sh");
+        static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let path = dir.join(format!(
+            "tool-{}.sh",
+            NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
         let mut file = std::fs::File::create(&path).unwrap();
         writeln!(file, "#!/bin/sh\n{body}").unwrap();
         drop(file);
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).unwrap();
         path
+    }
+
+    // A concurrent Command::spawn in another test thread can briefly inherit
+    // this script's write fd across fork/clone, so execve reports ETXTBSY.
+    fn spawn_script(tool: &Path, arg: &Path) -> std::io::Result<Child> {
+        for _ in 0..50 {
+            match Command::new(tool).arg(arg).spawn() {
+                Err(error) if error.kind() == std::io::ErrorKind::ExecutableFileBusy => {
+                    std::thread::sleep(Duration::from_millis(2));
+                }
+                result => return result,
+            }
+        }
+        Command::new(tool).arg(arg).spawn()
+    }
+
+    fn control_text_of_script(tool: &str, package: &Path, budget: Duration) -> Result<String, Error> {
+        for _ in 0..50 {
+            let result = control_text(tool, package, budget);
+            if !matches!(result, Err(Error::OsUnsupported)) || !Path::new(tool).exists() {
+                return result;
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        control_text(tool, package, budget)
     }
 
     #[test]
@@ -261,22 +290,22 @@ mod tests {
         let package = dir.path().join("package.deb");
         std::fs::write(&package, b"not really a deb").unwrap();
         let tool = script(dir.path(), "cat >/dev/null; printf 'Package: oink\\nVersion: 0.3.8\\n'");
-        let text = control_text(tool.to_str().unwrap(), &package, Duration::from_secs(10)).unwrap();
+        let text = control_text_of_script(tool.to_str().unwrap(), &package, Duration::from_secs(10)).unwrap();
         assert!(text.starts_with("Package: oink"));
         let failing = script(dir.path(), "exit 2");
         assert!(matches!(
-            control_text(failing.to_str().unwrap(), &package, Duration::from_secs(10)),
+            control_text_of_script(failing.to_str().unwrap(), &package, Duration::from_secs(10)),
             Err(Error::CorruptPackage)
         ));
         let huge = script(dir.path(), "head -c 70000 /dev/zero | tr '\\0' 'x'");
         assert!(matches!(
-            control_text(huge.to_str().unwrap(), &package, Duration::from_secs(10)),
+            control_text_of_script(huge.to_str().unwrap(), &package, Duration::from_secs(10)),
             Err(Error::CorruptPackage)
         ));
         let slow = script(dir.path(), "sleep 5");
         let start = Instant::now();
         assert!(matches!(
-            control_text(slow.to_str().unwrap(), &package, Duration::from_millis(100)),
+            control_text_of_script(slow.to_str().unwrap(), &package, Duration::from_millis(100)),
             Err(Error::CorruptPackage)
         ));
         assert!(start.elapsed() < Duration::from_secs(2));
@@ -292,28 +321,16 @@ mod tests {
         let package = dir.path().join("package.deb");
         std::fs::write(&package, b"deb").unwrap();
         let quick = script(dir.path(), "exit 0");
-        assert!(
-            open_installer_with(&package, Duration::from_secs(10), |path| Command::new(&quick)
-                .arg(path)
-                .spawn())
-            .is_ok()
-        );
+        assert!(open_installer_with(&package, Duration::from_secs(10), |path| spawn_script(&quick, path)).is_ok());
         let refusing = script(dir.path(), "exit 3");
         assert!(matches!(
-            open_installer_with(&package, Duration::from_secs(10), |path| Command::new(&refusing)
-                .arg(path)
-                .spawn()),
+            open_installer_with(&package, Duration::from_secs(10), |path| spawn_script(&refusing, path)),
             Err(Error::Busy)
         ));
         // A slow opener counts as accepted instead of blocking the shutdown.
         let slow = script(dir.path(), "sleep 5");
         let start = Instant::now();
-        assert!(
-            open_installer_with(&package, Duration::from_millis(100), |path| Command::new(&slow)
-                .arg(path)
-                .spawn())
-            .is_ok()
-        );
+        assert!(open_installer_with(&package, Duration::from_millis(100), |path| spawn_script(&slow, path)).is_ok());
         assert!(start.elapsed() < Duration::from_secs(2));
         assert!(matches!(
             open_installer_with(&package, Duration::from_secs(1), |_| {
