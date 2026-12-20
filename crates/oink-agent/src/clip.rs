@@ -469,6 +469,13 @@ impl Task {
             self.capture_discard(D::Inactive, before);
             return;
         }
+        // A native publication can still replace this snapshot after capture returns.
+        if self.native_write.is_some() {
+            self.echo_base = base;
+            self.capture_again = true;
+            self.capture_discard(D::CaptureAgain, before);
+            return;
+        }
         if std::mem::take(&mut self.capture_again) {
             self.echo_base = base;
             self.capture_discard(D::CaptureAgain, before);
@@ -1092,6 +1099,10 @@ impl Task {
             && self.may_write(next)
         {
             self.enqueue_native_write(next, spec);
+        }
+        if self.capture_again && self.native_write.is_none() && self.capture.is_none() {
+            self.capture_again = false;
+            self.capture();
         }
     }
     fn written(&mut self, id: ClipId, count: u64) {
