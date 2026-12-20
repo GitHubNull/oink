@@ -1,15 +1,10 @@
-Oink 0.4.2 refreshes the multilingual READMEs and hero banners for Linux desktop support and visual audio/microphone wiring, and fixes stuck modifier keys after disconnects and hidden offline wires on the wiring canvas.
+Oink 0.4.3 fixes clipboard convergence when resuming sharing.
 
 Fixes
 
-- Input & routing: modifiers dropped when a peer disconnects no longer resurrect as stuck keys; passed modifiers are reconciled periodically using the OS key-state probe;
-- Cable wiring: offline devices that still hold an audio or microphone seat stay visible as dimmed cards with dashed wires, so you can see why forwarding is blocked and re-plug or cut the wire from the live end;
+- Clipboard: a resume capture no longer announces a snapshot while a remote native write is still in flight. Capture resumes after publication completes, preventing two connected devices from remaining out of sync.
 
-Docs
-
-- README (English, 简体中文, 日本語, 한국어): document Linux X11 desktop and pre-login support, the Cable wiring canvas for audio and microphone routing, clipboard sharing and drag and drop; regenerate all 8 light/dark hero banners from `build-support/render-readme-banners.py`;
-
-Compatibility: 0.4.2 can connect to 0.3.0 and later.
+Compatibility: 0.4.3 can connect to 0.3.0 and later.
 
 ## Downloads
 

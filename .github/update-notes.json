@@ -1,9 +1,9 @@
 {
   "severity": "normal",
   "notes": {
-    "zh-Hans": "修复对端断开后修饰键可能残留为卡住按键的问题，并定期校对已过界的修饰键状态\n修复接线画布中目标设备离线后连线不可见的问题：离线占位卡片和虚线连线保持可见，可从在线一端重新接线或剪断\n更新英、简中、日、韩四语 README 与顶部宣传图，补充 Linux 桌面支持和音频/麦克风可视化连线说明",
-    "en": "Fixed modifiers potentially getting stuck after a peer disconnects, with periodic reconciliation of passed modifier state\nFixed wires disappearing on the Cable wiring canvas when a target went offline: dimmed offline cards and dashed wires stay visible so you can re-plug or cut the wire from the live end\nUpdated the English, Simplified Chinese, Japanese and Korean READMEs and hero banners to cover Linux desktop support and visual audio/microphone wiring",
-    "ja": "相手デバイスの切断後に修飾キーが押しっぱなしになる可能性がある問題を修正し、引き継いだ修飾キー状態を定期的に照合するようになりました\nケーブル接続キャンバスで接続先がオフラインになるとケーブルが見えなくなる問題を修正しました。オフラインのカードと破線ケーブルが表示され、オンライン側からつなぎ直しや切断ができます\n英語・簡体字中国語・日本語・韓国語の README とヒーローバナーを更新し、Linux デスクトップ対応と音声・マイクのビジュアル配線を紹介しました",
-    "ko": "상대 기기 연결이 끊긴 후 보조 키가 눌린 채로 남을 수 있는 문제를 수정하고, 전달된 보조 키 상태를 주기적으로 확인합니다\n케이블 연결 캔버스에서 대상 기기가 오프라인이 되면 케이블이 보이지 않던 문제를 수정했습니다. 오프라인 카드와 점선 케이블이 표시되어 온라인 쪽에서 다시 연결하거나 끊을 수 있습니다\n영어, 중국어 간체, 일본어, 한국어 README와 상단 배너를 업데이트하여 Linux 데스크톱 지원과 시각적 오디오/마이크 연결을 소개합니다"
+    "zh-Hans": "修复恢复共享时剪贴板抓取与远端写入交错可能导致两端内容长期不一致的问题",
+    "en": "Fixed clipboards remaining out of sync when resume capture overlapped a remote clipboard write",
+    "ja": "共有再開時のクリップボード取得と相手からの書き込みが重なると、両端の内容が一致しなくなる問題を修正しました",
+    "ko": "공유 재개 시 클립보드 캡처와 원격 쓰기가 겹치면 양쪽 내용이 계속 일치하지 않을 수 있는 문제를 수정했습니다"
   }
 }
