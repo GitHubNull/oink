@@ -1102,7 +1102,9 @@ impl Task {
         }
         if self.capture_again && self.native_write.is_none() && self.capture.is_none() {
             self.capture_again = false;
-            self.capture();
+            if self.ordering.deadline().is_none() {
+                self.capture();
+            }
         }
     }
     fn written(&mut self, id: ClipId, count: u64) {
