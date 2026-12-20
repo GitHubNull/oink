@@ -82,6 +82,9 @@ pub use volume_diagnostics::{VolumeAction, VolumeDecision, VolumeDestination, Vo
 /// 单调时钟，微秒。由调用方提供（服务进程用真实时钟，模拟器用虚拟时钟）。
 pub type Micros = u64;
 
+/// Capture-owner boundary probe; returns released HID E0..E7 bits after retiring their native source holds.
+pub type ModifierReleaseProbe = Arc<dyn Fn(u8) -> u8 + Send + Sync>;
+
 /// 光标离屏幕边缘多近（本机单位）算「停在边上」：macOS 光标最多到 `right - ε`，Windows 到 `right - 1`。
 const EDGE_UNITS: f64 = 1.0;
 
@@ -552,7 +555,7 @@ pub struct Router {
     escape_consumed: bool,
     pause_all_consumed: HashSet<KeyCode>,
     volume_exit: Option<Arc<dyn Fn() -> Option<crate::input::VolumeRoute> + Send + Sync>>,
-    modifier_release_probe: Option<Arc<dyn Fn(u8) -> u8 + Send + Sync>>,
+    modifier_release_probe: Option<ModifierReleaseProbe>,
     volume_press_id: u64,
     volume_keep_local: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
     volume_notifications:
@@ -948,7 +951,7 @@ impl Router {
     }
     /// Capture-owner boundary probe, never called by periodic HeldSync/tick.
     /// Returns released HID E0..E7 bits after retiring their native source holds.
-    pub fn set_modifier_release_probe(&mut self, probe: Arc<dyn Fn(u8) -> u8 + Send + Sync>) {
+    pub fn set_modifier_release_probe(&mut self, probe: ModifierReleaseProbe) {
         self.modifier_release_probe = Some(probe);
     }
 

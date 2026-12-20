@@ -909,7 +909,7 @@ fn reconcile_retires_forwarded_modifier_when_probe_attests_up() {
 
 #[test]
 fn reconcile_never_releases_without_probe_or_on_zero_sample() {
-    let probes: Vec<Option<Arc<dyn Fn(u8) -> u8 + Send + Sync>>> = vec![None, Some(Arc::new(|_| 0))];
+    let probes: Vec<Option<ModifierReleaseProbe>> = vec![None, Some(Arc::new(|_| 0))];
     for probe in probes {
         let mut source = router(Os::Other);
         source.test_connect(SOURCE, 0);
