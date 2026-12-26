@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "exclusive_floor": 900028,
-  "note": "Local .deb builds must exceed this build number; the fork's local sequence (900001=0.3.5 MSI, 900002/900003=0.3.7 debs, 900017=0.3.8 deb shipped as v0.3.8, 900018=0.4.0 deb shipped as v0.4.0, 900027=0.4.1 deb shipped as v0.4.1, 900028=0.4.2 deb shipped as v0.4.2) does not encode the version like build.py's public scheme, so monotonicity against already-installed packages is enforced here instead. Raise the floor when a build ships."
+  "exclusive_floor": 900030,
+  "note": "Local .deb builds must exceed this build number; the fork's local sequence (900001=0.3.5 MSI, 900002/900003=0.3.7 debs, 900017=0.3.8 deb shipped as v0.3.8, 900018=0.4.0 deb shipped as v0.4.0, 900027=0.4.1 deb shipped as v0.4.1, 900028=0.4.2 deb shipped as v0.4.2, 900030=0.4.3 deb shipped as v0.4.3; 900029 was an unshipped local build) does not encode the version like build.py's public scheme, so monotonicity against already-installed packages is enforced here instead. Raise the floor when a build ships."
 }
