@@ -244,9 +244,16 @@ async fn simultaneous_dials_and_all_direct_modes_have_complementary_roles() {
         a.network
             .dial(b.network.id(), vec![b.network.local_addr()], mode, DialOrigin::Initial)
             .unwrap();
-        b.network
-            .dial(a.network.id(), vec![a.network.local_addr()], mode, DialOrigin::Initial)
-            .unwrap();
+        // The first dial can install the link before this call runs on a slow
+        // runner; the idempotence guard is then the correct answer.
+        assert!(
+            matches!(
+                b.network
+                    .dial(a.network.id(), vec![a.network.local_addr()], mode, DialOrigin::Initial),
+                Ok(()) | Err(DialRefused::AlreadyLinked)
+            ),
+            "{mode:?}: only an existing link may refuse the answering dial"
+        );
         let (ac, bc) = tokio::join!(a.connected(), b.connected());
         assert_ne!(ac.direction, bc.direction);
         assert_eq!(ac.path, LinkPath::Direct);
@@ -255,6 +262,36 @@ async fn simultaneous_dials_and_all_direct_modes_have_complementary_roles() {
         assert_eq!(b.network.links().links.len(), 1);
         tokio::join!(a.network.stop(), b.network.stop());
     }
+}
+
+/// Callers treat this refusal as success (`pairing_api`), so a link that the
+/// peer opened inbound must not be replaced by a second transport.
+#[tokio::test]
+async fn dialing_an_installed_peer_reports_already_linked() {
+    let mut a = Node::start().await;
+    let mut b = Node::start().await;
+    a.network
+        .dial(
+            b.network.id(),
+            vec![b.network.local_addr()],
+            DialMode::DirectOnly,
+            DialOrigin::Initial,
+        )
+        .unwrap();
+    let (ac, bc) = tokio::join!(a.connected(), b.connected());
+    assert_eq!(ac.path, LinkPath::Direct);
+    assert_eq!(bc.path, LinkPath::Direct);
+    assert_eq!(
+        b.network.dial(
+            a.network.id(),
+            vec![a.network.local_addr()],
+            DialMode::DirectOnly,
+            DialOrigin::Initial
+        ),
+        Err(DialRefused::AlreadyLinked)
+    );
+    assert_eq!(b.network.links().links.len(), 1);
+    tokio::join!(a.network.stop(), b.network.stop());
 }
 
 struct Relayed {
